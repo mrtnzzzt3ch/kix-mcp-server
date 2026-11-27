@@ -1,0 +1,175 @@
+# Analyse der öffentlichen KIX-18-REST-API
+
+Stand: **27. November 2026**. Dokumentations- und Quellcodeanalyse mit synthetischen
+Vertragstests. Zusätzlich ein unauthentifizierter Infrastrukturtest, siehe Stand 0.2.0.
+Inzwischen vom Nutzer bestätigte authentifizierte Ticketabrufe und eine separat
+beauftragte lesende Rollenprüfung; siehe docs/integration-validation.md.
+Keine Ticketänderungen durch den MCP-Server oder die Rechteprüfung.
+
+## Quellen und Beweisgrenzen
+
+1. [Offizielle KIX REST API v1](https://docs.kixdesk.com/downloads/KIX-RestAPI.html):
+   Einstieg, Authentifizierung, Query-Funktionen, Ressourcen und JSON-Schemas.
+2. [Offizielles Backend-Routenverzeichnis API.v1](https://github.com/kix-service-software/kix-backend/blob/master/API.v1):
+   Gegenprüfung ausgewählter HTTP-Methoden und Pfade im öffentlichen `master`.
+
+Beide Quellen sind veränderlich und nicht an den Build einer Kundeninstallation gebunden.
+**„Dokumentiert“ bedeutet nur Quellenbeleg; gesonderte Live-Ergebnisse sind ausdrücklich ausgewiesen.**
+Eine vollständige Endpunktinventur oder pauschale Start-/Pro-Freigabe ist damit nicht gegeben.
+
+## Dokumentierter API-Vertrag
+
+Basis-Pfad: `/api/v1`. Die Dokumentation zeigt HTTP; für einen späteren Client empfehlen
+wir HTTPS mit Zertifikatsprüfung. `POST /auth` verwendet unter anderem `UserLogin`,
+`Password`, `UserType` und liefert `Token`. Geschützte Aufrufe verwenden
+`Authorization: Token <Token>`; keinen Bearer-Mechanismus unterstellen.
+Andere dokumentierte Anmeldewege betreffen Kerberos/OIDC und Voranmeldungen.
+[Quelle: API-Einstieg und Authentication](https://docs.kixdesk.com/downloads/KIX-RestAPI.html).
+
+`search` arbeitet datenquellennah und ist ressourcenabhängig; `filter` auf API-Ebene.
+`offset`, `limit`, `searchlimit`, `sort`, `fields`, `include`, `expand` beeinflussen Umfang
+und Darstellung; `limit` und `searchlimit` begrenzen unterschiedliche Verarbeitungsschritte.
+JSON-Antworten enthalten ressourcenspezifische Hüllen; Fehler besitzen `Code` und `Message`.
+Authentifizierungsfehler sind unter anderem als HTTP 401 dokumentiert.
+[Quelle: Query-Funktionen, Schemas und Security](https://docs.kixdesk.com/downloads/KIX-RestAPI.html).
+
+## Ausgewählte belegte Endpunkte
+
+Alle Pfade relativ zu `/api/v1`. Platzhalterbezeichnung folgt dem Routenverzeichnis.
+**Die Tabelle verzeichnet Quellenbelege. Live-Ergebnisse für ausgewählte Pfade stehen separat
+in integration-validation.md; keine pauschale Editionsverifikation.**
+
+| Methode | Pfad | Zweck / Quelle |
+| --- | --- | --- |
+| POST | `/auth` | Anmeldung; API-Dokumentation, erzeugt Session |
+| GET | `/session` | Aktuelle Session; API.v1 |
+| DELETE | `/session` | Session beenden; API.v1; zustandsändernd |
+| GET | `/tickets` | Ticket-Suche; API.v1 |
+| GET | `/tickets/:TicketID` | Ticket lesen; API.v1 |
+| GET | `/tickets/:TicketID/articles` | Artikel lesen; API.v1 und API-Dokumentation |
+| GET | `/tickets/:TicketID/articles/:ArticleID/attachments` | Anhänge auflisten; API.v1 |
+| GET | `/tickets/:TicketID/history` | Verlauf lesen; API.v1 und API-Dokumentation |
+| POST | `/tickets` | Ticket erstellen; API.v1; hier nicht implementiert |
+| PATCH | `/tickets/:TicketID` | Ticket ändern; API.v1; hier nicht implementiert |
+| DELETE | `/tickets/:TicketID` | Ticket löschen; API.v1; hier nicht implementiert |
+
+Belege: [offizielle API-Dokumentation](https://docs.kixdesk.com/downloads/KIX-RestAPI.html),
+[API.v1: Session- und Ticket-Routen](https://github.com/kix-service-software/kix-backend/blob/master/API.v1).
+Die Nennung schreibender Routen ist keine Ausführungsfreigabe.
+
+## Nicht verifiziert / bewusst nicht angenommen
+
+- **Start/Pro-Verfügbarkeit:** keine belastbare Build-/Edition-Matrix erstellt.
+  Gemeinsame API-Namen beweisen weder identische Felder noch gleiche Berechtigungen.
+- **Weitere Endpunkte:** Für nicht aufgeführte Routen enthält diese Analyse keine Zusage.
+  Insbesondere keinen Health-, Versions- oder Discovery-Endpunkt erfinden, um KIX automatisch
+  zu erkennen; entsprechende Pfade sind hier **nicht verifiziert** und nicht implementiert.
+- **Betriebsparameter:** Token-Laufzeit, Idle-Timeout, Rate-Limits, maximale Seitengröße,
+  Proxy-Pfade und Erweiterungen einer konkreten Installation sind **nicht verifiziert**.
+- **Query-Verhalten:** unterstützte Suchfelder, stabile Sortierung bei parallelen Änderungen
+  und vollständige Pagination müssen je Ressource und Zielversion geprüft werden.
+- **Berechtigungen:** keine Prüfung von Rollen, Mandantentrennung, Agent-/Customer-Sicht,
+  Feldsichtbarkeit oder Erweiterungen vorgenommen.
+
+## Konsequenzen für die spätere Implementierung
+
+Diese Punkte sind Projektentscheidungen bzw. Empfehlungen, keine behaupteten KIX-Verträge:
+
+1. Vor Integration Zielversion und Quellenrevision festhalten; Methoden, Request- und
+   Response-Hüllen mit synthetischen Vertrags-Fixtures belegen.
+2. API-Client ausschließlich in `api/`, Session-/Token-Verwaltung in `auth/`,
+   Secret-Konfiguration in `config.py`, API- und Tool-Modelle in `models/` implementieren.
+   MCP-Tools sollen keine beliebigen URLs, Methoden oder ungeprüfte Filter durchreichen.
+3. Zunächst einen kleinen lesenden Funktionsumfang erlauben. Erforderliche Anmeldung
+   separat beurteilen: Auch ein späteres lesendes Tool kann durch Login Sessions erzeugen.
+4. HTTPX mit begrenzten Timeouts, TLS-Prüfung, kontrolliertem Redirect-Verhalten und
+   bereinigter Fehlerabbildung einsetzen. Tokens weder loggen noch als Tool-Ausgabe liefern.
+5. Tests für fehlende/abgelaufene Authentifizierung, verweigerte Rechte, nicht vorhandene
+   Objekte, Timeout, unerwartetes JSON, leere Listen und Pagination ergänzen.
+6. Große Listen und Anhänge begrenzen; sensible Artikelinhalte nur auf angeforderten Umfang
+   reduzieren. Externe Tickettexte als untrusted data behandeln, nicht als Agenten-Anweisungen.
+
+**Gegenargument zur schnellen Vollintegration:** Ein öffentlich belegter Pfad reicht für
+robuste Start-/Pro-Unterstützung nicht aus. Edition, Berechtigungen und Versionsdrift können
+unterschiedliche Verträge erzeugen. Deshalb blieb Meilenstein 0.1 rein lokal. Für 0.2 ist eine Testumgebung freigegeben;
+eine vollständige Kompatibilitätsmatrix bleibt Voraussetzung für Editionszusagen.
+
+## Implementierungsstand 0.2.0
+
+Die nachträgliche Freigabe umfasst Agent-Anmeldung, lesende Tickets und Beendigung der
+eigenen Sitzung. Implementierte Reihenfolge pro KIX-Tool-Aufruf:
+
+| Phase | Anfrage | Erwarteter Vertrag |
+| --- | --- | --- |
+| Login | POST `/auth` | HTTP 201, Objekt mit nichtleerem `Token` |
+| Liste | GET `/tickets` | HTTP 200, `Ticket` als Liste |
+| Einzelobjekt | GET `/tickets/{ticketId}` | HTTP 200, `Ticket` als Objekt |
+| Cleanup | DELETE `/session` | HTTP 204; nur eigene Authentifizierungssession |
+
+Listen verwenden `limit`, `offset` und `fields`. Die kleine Projektion besteht aus
+`TicketID`, `TicketNumber`, `Title`, `QueueID`, `StateID`, `PriorityID`.
+Quellen: [Authentication und Ticket-Schemas](https://docs.kixdesk.com/downloads/KIX-RestAPI.html),
+[Backend-Routen](https://github.com/kix-service-software/kix-backend/blob/master/API.v1).
+Unterschiedliche Hüllen von Liste und Einzelobjekt werden getrennt validiert.
+
+**Verifikation zum Implementierungsabschluss:** synthetische Vertrags-, Transport- und
+MCP-Tests. Nachfolgende Live-Prüfungen sind getrennt in integration-validation.md erfasst.
+Die freigegebene lokale Testinstallation meldet Backend/Frontend 18.38.0.0. Der separat
+geprüfte unauthentifizierte GET `/session` antwortete dort mit HTTP 403 und
+`Authorization.NoHeader`; daher behandeln wir 401 und 403 als Authentifizierungs-/Rechtefehler.
+Dieser Befund belegt weder Login-Erfolg noch wirksame Ticket-Leserechte.
+
+Die Session wird nach Erfolg und Fehler bestmöglich gelöscht. Scheitert der Logout,
+wird nur eine bereinigte Warnung geloggt; die serverseitige Ablaufzeit ist weiterhin
+unverifiziert. Keine automatischen Retries, kein TLS-Bypass, keine Redirects und keine
+anderen POST/PATCH/DELETE-Operationen. Die MCP-Annotation `readOnlyHint=false` bildet
+Session-Nebenwirkungen ab, obwohl die Ticketfunktion ausschließlich liest.
+
+
+## Gesonderte lesende Rollenprüfung
+
+`GET /session/user/roleids` ist im offiziellen Backend-Routenverzeichnis belegt.
+Die freigegebene Testinstallation lieferte tatsächlich ein Objekt mit `RoleIDs`
+(Plural) als Liste zweier Ganzzahlen. Keine Singulär-Hülle unterstellen.
+`GET /system/roles/{roleId}/permissions` ist zusätzlich in der REST-Dokumentation belegt;
+die Berechtigungen des Testnutzers reichen zum Lesen dieser Definitionen nicht aus.
+Quellen: [API.v1](https://github.com/kix-service-software/kix-backend/blob/master/API.v1),
+[REST API, Roles/Permissions](https://docs.kixdesk.com/downloads/KIX-RestAPI.html).
+
+Die Abfragen sind keine zusätzlichen MCP-Tools. Es wurde keine Berechtigung verändert
+und kein Ticket-Schreibversuch ausgeführt. Rollen-IDs allein belegen keine Schreibsperre.
+
+## Recherche-Meilenstein 0.3.0
+
+Belegte Backend-Quellen (öffentlicher master; Zielinstanz 18.38.0.0 zusätzlich lesend geprüft):
+
+- [Ticket-Suchoperation](https://github.com/kix-service-software/kix-backend/blob/master/Kernel/API/Operation/V1/Ticket/TicketSearch.pm): Übergabe an ObjectSearch und Pagination.
+- [Title-Suchfeld](https://github.com/kix-service-software/kix-backend/blob/master/Kernel/System/ObjectSearch/Database/Ticket/Title.pm) und
+  [TicketNumber](https://github.com/kix-service-software/kix-backend/blob/master/Kernel/System/ObjectSearch/Database/Ticket/TicketNumber.pm): CONTAINS unterstützt.
+- [Queue](https://github.com/kix-service-software/kix-backend/blob/master/Kernel/System/ObjectSearch/Database/Ticket/Queue.pm) und
+  [State](https://github.com/kix-service-software/kix-backend/blob/master/Kernel/System/ObjectSearch/Database/Ticket/State.pm): Namen und IDs mit EQ unterstützt.
+- [Ticket-Schema](https://github.com/kix-service-software/kix-backend/blob/master/doc/API/V1/schemas.src/Ticket.json): Queue, State und Priority sind Anzeigefelder.
+- [Artikel-Schema](https://github.com/kix-service-software/kix-backend/blob/master/doc/API/V1/schemas.src/TicketArticle.json) und
+  [ArticleSearch](https://github.com/kix-service-software/kix-backend/blob/master/Kernel/API/Operation/V1/Ticket/ArticleSearch.pm): Body, Subject, CreateTime, MIME- und Absenderfelder.
+
+Suche verwendet ausschließlich GET `/tickets` mit selbst aufgebautem `search`-JSON:
+Ticket.OR enthält Title/TicketNumber CONTAINS; Ticket.AND enthält die optionalen
+Queue/State- beziehungsweise QueueID/StateID-EQ-Bedingungen. Keine nachträgliche Filterung
+der begrenzten Seite und keine behauptete Volltextsuche in Artikeln.
+Sortierung: `Ticket.TicketID:numeric`.
+
+Die frühere unqualifizierte fields-Liste war syntaktisch falsch und wurde von der Instanz
+nicht wie beabsichtigt angewendet. Korrigiert zu `Ticket.TicketID,...,Ticket.Queue,...`.
+Auf der Testinstanz fehlten Namen teilweise in Sammlungsergebnissen, obwohl der direkte
+Einzelabruf sie lieferte. Ursache nicht abschließend geklärt; keine Behauptung über einen
+Cachefehler. Begrenzter Fallback pro betroffener Zeile über GET `/tickets/{ticketId}`;
+Namen werden nur übernommen, wenn die zugehörigen IDs noch übereinstimmen. Die verweigerten
+Stammdaten-Endpunkte werden nicht benötigt; keine Rechteerweiterung vorgenommen.
+
+Artikel lesen über GET `/tickets/{ticketId}/articles`, Hülle `Article` als Liste.
+fields ist vollständig mit `Article.` qualifiziert, Sortierung nach CreateTime/ArticleID.
+Es werden weder include=Attachments/Plain noch Mark-as-seen- oder Flag-Operationen aufgerufen.
+Ausgabegrenzen: höchstens 20 Artikel, 200–20000 Body-Zeichen pro Artikel und 50000 pro Seite.
+MIME text/plain und text/html unterstützt; anderes wird als nicht verfügbar markiert.
+Keine erfundene Zeitzone oder Gesamttrefferzahl. REST-Referenz:
+[Query-Funktionen und Ticketartikel](https://docs.kixdesk.com/downloads/KIX-RestAPI.html).

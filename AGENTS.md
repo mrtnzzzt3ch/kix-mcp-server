@@ -1,0 +1,62 @@
+# Verbindliche Entwicklungsregeln
+
+## Umfang und Architektur
+
+- Ausschließlich im vorhandenen Repository arbeiten; keine Commits oder Pushes ohne Auftrag.
+- Python 3.13, uv und src-Layout beibehalten. Abhängigkeiten in pyproject.toml und uv.lock pflegen.
+- MCP-Komposition: server.py; Tools: tools/; HTTPX-Client: api/;
+  Authentifizierung: auth/; Konfiguration: config.py; Pydantic-Modelle: models/.
+- Aktuell STDIO, server_info, kix_list_tickets, kix_get_ticket, kix_search_tickets
+  und kix_list_ticket_articles.
+- KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
+- Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
+  auf /tickets, /tickets/{ticketId}, deren /articles-Unterressourcen und die belegten
+  /system/ticket/queues, /system/ticket/states, /system/ticket/priorities.
+  Suchparameter ausschließlich aus validierten Tool-Argumenten erzeugen. Keine Ticket-Schreiboperationen.
+- Für die gesondert beauftragte Rechteprüfung sind außerdem lesende GET-Abfragen auf
+  /session/user/roleids, /system/roles/{roleId}/permissions und /watchers erlaubt. Keine zusätzlichen
+  Administratorrechte vergeben, um die Prüfung zu ermöglichen.
+- Die Freigabe zur Anmeldung/Session-Bereinigung umfasst keine anderen Schreiboperationen.
+- API-Feldauswahl immer objektqualifiziert, z. B. Ticket.Title und Article.Body.
+- Artikel nur als begrenzten Klartext ausgeben; keine externen Links oder Bilder abrufen.
+  Trunkierung und fehlende Inhalte ausdrücklich markieren. Kein Mark-as-seen oder Flag-Schreiben.
+- Keine Verbindung zu KIX beim Import, Serverstart oder Aufruf lokaler Diagnosetools.
+- STDOUT ausschließlich für MCP verwenden; Protokollierung nur nach STDERR, ohne Secrets.
+
+## KIX-API und Sicherheit
+
+- Keine erfundenen KIX-API-Endpunkte, HTTP-Methoden, Parameter oder Response-Felder.
+  Neue Integration erst anhand offizieller Dokumentation bzw. belegtem Backend-Quellcode
+  begründen. Quelle, Version und Verifikationsstatus in docs/kix-api-analysis.md ergänzen.
+- Nicht verifizierte Endpunkte ausdrücklich kennzeichnen. Dokumentationsbeleg ist kein
+  Nachweis der Verfügbarkeit in jeder KIX-18-Start-/Pro-Installation.
+- Keine Secrets im Repository: keine echten Passwörter, Tokens, privaten Schlüssel,
+  Kundendaten, unbereinigten Logs oder Test-Fixtures. .env bleibt lokal und ignoriert.
+- Keine produktiven KIX-Schreiboperationen ohne explizite, operationsbezogene Freigabe.
+  Auch Session-Erzeugung, Artikelversand und indirekte Nebenwirkungen berücksichtigen.
+  Ein Entwicklungsauftrag oder MCP-Tool-Hinweis ist keine solche Freigabe.
+- Tests verwenden synthetische Daten und lokale Mocks; niemals produktive KIX-Instanzen.
+- Künftige Clients: TLS-Verifikation, begrenzte Timeouts, minimale Berechtigungen,
+  redigierte Fehler; keine blinden Wiederholungen schreibender Requests.
+- Keine Lizenzdatei und keine Lizenzbehauptung ergänzen, solange die Entscheidung offen ist.
+
+## Qualität
+
+- Neue Funktionen vollständig mit Tests absichern: Erfolgsfälle, Validierungsfehler,
+  Fehlerpfade und Sicherheitsgrenzen. Verhalten vor Implementierung als Test festhalten.
+- Neue MCP-Tools zusätzlich durch MCP-Discovery und Tool-Aufruf testen;
+  Transportänderungen mit echtem STDIO-Prozess prüfen.
+- Vor Abschluss ausführen:
+  `uv sync --locked`, `uv run --frozen ruff check .`,
+  `uv run --frozen ruff format --check .`, `uv run --frozen pytest --cov`, `uv build`.
+- Testergebnisse, Warnungen und nicht ausführbare Prüfungen ehrlich berichten.
+  Coverage ergänzt Verhaltensprüfungen und ersetzt sie nicht.
+
+## Advocatus-Diaboli-Prinzip
+
+Bei Einschätzungen, Entscheidungen, Strategien, Planungen und komplexen Problemlösungen
+asymmetrisch Gegenargumente, Schwachstellen, Risiken, alternative Erklärungen,
+Fehlannahmen und Confirmation Bias prüfen. Intensität proportional zu Tragweite und
+Unsicherheit wählen. Nicht um des Widerspruchs willen widersprechen und gesicherte
+Fakten nicht künstlich relativieren. Relevante Gegenargumente klar kennzeichnen und
+in Empfehlung bzw. Schlussfolgerung einbeziehen.

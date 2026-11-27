@@ -1,0 +1,32 @@
+"""Exercise actual child processes through the MCP STDIO transport."""
+
+import sys
+from pathlib import Path
+
+import pytest
+from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
+
+
+@pytest.mark.parametrize("entrypoint", ["module", "console"])
+async def test_stdio_initialize_discover_and_call(entrypoint):
+    command = sys.executable
+    args = ["-m", "kix_mcp_server"]
+    if entrypoint == "console":
+        command = str(Path(sys.executable).with_name("kix-mcp-server"))
+        args = []
+    transport = StdioTransport(command=command, args=args, keep_alive=False)
+    async with Client(transport, timeout=15) as client:
+        assert await client.ping()
+        assert [tool.name for tool in await client.list_tools()] == [
+            "server_info",
+            "kix_list_tickets",
+            "kix_get_ticket",
+            "kix_search_tickets",
+            "kix_list_ticket_articles",
+        ]
+        result = await client.call_tool("server_info", {})
+        assert result.is_error is False
+        assert result.structured_content["status"] == "ready"
+        assert result.structured_content["kix_connection"] == "not_checked"
+        assert result.structured_content["transport"] == "stdio"

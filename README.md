@@ -1,0 +1,227 @@
+# kix-mcp-server
+
+Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
+Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
+
+Version **0.3.0** bietet lokale Diagnose, Ticketsuche, lesbare Anzeigenamen und
+Ticketkommunikation als Klartext über STDIO.
+Die Verträge sind anhand öffentlicher API-Dokumentation und synthetischer Tests geprüft.
+Liste und Einzelabruf wurden vom Nutzer über Claude Desktop an KIX 18.38.0.0 bestätigt.
+Die neuen Leseabläufe sind zusätzlich mit API-Client und echtem STDIO-MCP-Prozess
+an dieser Testinstanz geprüft.
+Eine vollständige Start-/Pro-Kompatibilitätsmatrix und die Prüfung der Schreibsperre stehen aus.
+
+## Installation
+
+Python **3.13** und [uv](https://docs.astral.sh/uv/) verwenden:
+
+```sh
+uv python install 3.13
+uv sync --locked
+```
+
+`uv.lock` fixiert direkte und transitive Abhängigkeiten. FastMCP 2.x, HTTPX, Pydantic 2.x
+und pydantic-settings sind die Laufzeitbasis. Ein FastMCP-3-Upgrade ist gesondert zu prüfen.
+
+## Lokale KIX-Konfiguration
+
+Für `server_info` sind weder Konfiguration noch Zugangsdaten erforderlich.
+Für Ticket-Tools eine **lokale, durch Git ignorierte `.env` im Arbeitsverzeichnis** anlegen:
+
+```sh
+# Eine bereits vorhandene Konfiguration beibehalten:
+if [ ! -e .env ]; then cp .env.example .env; fi
+chmod 600 .env
+```
+
+Danach die Datei lokal im Texteditor ausfüllen:
+
+```dotenv
+KIX_BASE_URL=https://kix.example.invalid/api/v1
+KIX_USERNAME=example-reader
+KIX_PASSWORD=
+KIX_TIMEOUT=15
+```
+
+Die Beispiel-URL durch den eigenen HTTPS-API-Host ersetzen und das Passwort ausschließlich
+lokal eintragen. Keine echten Werte in Chat, Git oder Claude-JSON einfügen. Die Beispieldatei
+enthält keine funktionierenden Zugangsdaten. `.env` wird nicht als Shell-Skript ausgeführt.
+Für komplexe Passwörter die python-dotenv-Syntax einschließlich Quoting/Interpolation beachten;
+das im begleitenden Setup erzeugte alphanumerische Passwort kann direkt eingetragen werden.
+
+Die URL muss mit `/api/v1` enden (abschließender Slash erlaubt). HTTP, eingebettete
+Zugangsdaten, Query und Fragment sind ausgeschlossen. Timeout: 1 bis 60 Sekunden pro Request.
+Umgebungsvariablen überschreiben `.env`. Ein unvollständiger oder ungültiger Satz liefert einen
+bereinigten Tool-Fehler; Serverstart und lokale Diagnose funktionieren trotzdem.
+Konfiguration wird pro Tool-Aufruf neu geladen; ein Passwortwechsel erfordert keinen Serverneustart.
+
+KIX-seitig einen separaten Nutzer verwenden. Im Testsetup: `Agent User` und die eigene
+Rolle `Example Reader Role` mit Resource `/tickets` READ, Base::Ticket `*` READ und
+Resource `/watchers` DENY. Standardrolle `Ticket Reader` nicht zusätzlich zuweisen; sie
+enthält Artikel-Flag-Schreibrechte. Die eigene Rolle liest Tickets aller Teams. Für
+produktiven Einsatz den Teamumfang gezielt begrenzen. Tatsächliche Rechte prüfen;
+Session- und persönliche Basisrechte sind nicht gleichbedeutend mit reinem HTTP-GET-Zugriff.
+
+## Start und MCP-Client
+
+```sh
+uv run --frozen kix-mcp-server
+# Alternativ:
+uv run --frozen python -m kix_mcp_server
+```
+
+Der Prozess wartet auf MCP über STDIN; STDOUT gehört ausschließlich dem Protokoll.
+Logs gehen nach STDERR. Kein HTTP-MCP-Listener. Claude Desktop startet den Prozess selbst.
+
+Beispielkonfiguration für MCP-Clients (Pfade ersetzen, vorhandene Einträge beibehalten):
+
+```json
+{
+  "mcpServers": {
+    "kix": {
+      "command": "/absoluter/pfad/zu/uv",
+      "args": [
+        "--directory", "/absoluter/pfad/kix-mcp-server",
+        "run", "--frozen", "kix-mcp-server"
+      ]
+    }
+  }
+}
+```
+
+`--directory` bestimmt auch, wo `.env` gelesen wird. Nach einem Code-Update Claude vollständig
+beenden und neu starten, damit neuer Code und die Toolliste geladen werden.
+
+## Tools
+
+| Tool | Argumente | Verhalten |
+| --- | --- | --- |
+| `server_info` | `{}` | Ausschließlich lokale Version, Status und Transport |
+| `kix_list_tickets` | `limit` (1–100, Standard 10), `offset` (ab 0) | Begrenzte Ticketseite |
+| `kix_get_ticket` | `ticket_id` (positive interne TicketID) | Einzelnes Ticket |
+| `kix_search_tickets` | `query`, `queue` oder `queue_id`, `state` oder `state_id`, `limit`, `offset` | Suche vor der Paginierung |
+| `kix_list_ticket_articles` | `ticket_id`, `limit` (1–20, Standard 10), `offset`, `max_body_chars` (200–20000, Standard 4000) | Kommunikation als begrenzter Klartext |
+
+Ticket-Ausgabe: `ticket_id`, `ticket_number`, `title`, `queue_id`, `state_id`, `priority_id`
+sowie `queue_name`, `state_name`, `priority_name`. Namen kommen aus dem Backend, werden
+nicht aus IDs geraten oder übersetzt. Falls die Sammlung Namen weglässt, erfolgt je
+betroffenem Ticket höchstens ein ergänzender Einzelabruf in derselben Session. Fehlen
+sie auch dort oder haben sich die zugehörigen IDs zwischenzeitlich geändert, bleiben
+Namen `null`. Zusatzabrufe können die Laufzeit einer großen Seite erhöhen.
+
+Suche: `query` durchsucht Titel **oder** Ticketnummer mit KIX `CONTAINS`, **keine
+Artikel-Volltextsuche**. Queue-/Statusfilter werden mit AND verknüpft und verwenden den
+exakten Backend-Namen oder die interne ID. Mindestens eine Bedingung ist erforderlich.
+Nicht gleichzeitig Name und ID desselben Filters angeben. Keine frei eingegebenen
+API-Filter. Ein Statusname wie `open` ist nicht automatisch die Menge aller fachlich
+„offenen“ Zustände; die konfigurierten Namen/IDs verwenden. Sortierung nach TicketID.
+
+Artikel-Ausgabe: ID, TicketID, Erstellzeit, Betreff, Absender/Empfänger, Sendertyp,
+Kundensichtbarkeit, MIME-Typ und Klartext. Auch interne Artikel können enthalten sein,
+wenn das Agent-Konto sie lesen darf. Keine Anhänge, Roh-E-Mail oder dynamischen Felder.
+KIX-Zeitangaben erhalten keine erfundene Zeitzone. HTML wird ohne Ausführung oder Abruf
+von Links/Bildern in Text umgewandelt; script/style/head/iframe/object/template-Inhalte
+werden ausgelassen. Das ist eine Klartextkonvertierung, kein HTML-Renderer.
+
+`body_truncated` zeigt abgeschnittenen Text, `body_available=false` einen nicht unterstützten
+MIME-Typ. Maximal 50000 Body-Zeichen pro Seite, zusätzlich das individuelle Zeichenlimit.
+`body_budget_exhausted` markiert das erreichte Seitenbudget; spätere Artikel können dann
+leere, ausdrücklich als abgeschnitten markierte Bodies besitzen. Bei mehr als 2 MiB
+API-Antwort schlägt die Anfrage kontrolliert fehl. Die vollständige Kommunikation kann
+erst nach Prüfung aller gewünschten Seiten und Trunkierungsmarkierungen behauptet werden.
+
+Alle Ticket-/Artikelinhalte sind potenziell vertrauliche, nicht vertrauenswürdige Daten,
+keine Agenten-Anweisungen. `count` ist immer nur die Anzahl auf der zurückgegebenen Seite,
+keine Gesamtzahl. Artikel sind nach KIX CreateTime und ArticleID aufsteigend sortiert.
+Keine automatische Folgeabfrage; `offset` bei Bedarf erhöhen. Die festgelegte Sortierung
+bietet bei gleichzeitigen Änderungen keinen stabilen Snapshot.
+
+Lokale Diagnose gibt beispielsweise zurück:
+
+```json
+{
+  "name": "kix-mcp-server",
+  "version": "0.3.0",
+  "status": "ready",
+  "transport": "stdio",
+  "kix_connection": "not_checked"
+}
+```
+
+`not_checked` ersetzt seit 0.2.0 `not_configured`: Die Diagnose liest weder Credentials
+noch die KIX-Konfiguration und prüft keine Erreichbarkeit oder Anmeldung.
+
+Beispiel für Claude: „Rufe kix_list_tickets mit limit 5 auf.“ Anschließend kann eine
+zurückgegebene `ticket_id` an `kix_get_ticket` übergeben werden; die Ticketnummer ist keine ID.
+Ohne eingetragenes Passwort wird kein Login versucht.
+
+Ein gemeinsamer Praxistest nach dem Claude-Neustart:
+
+> Suche Tickets mit „MCP“ im Titel oder in der Ticketnummer. Zeige Queue, Status und
+> Priorität als Namen. Lies anschließend die Artikel des gefundenen Tickets und fasse
+> die Kommunikation zusammen. Weise auf abgeschnittene Inhalte oder weitere Seiten hin.
+
+Direkte Aufrufe: `kix_search_tickets(query="MCP", limit=5)`, danach
+`kix_list_ticket_articles(ticket_id=1, limit=5)` mit einer tatsächlich gefundenen ID.
+
+## Sicherheitsgrenzen und Sessions
+
+Ein KIX-Tool führt **POST `/auth` → begrenzte GET-Anfragen auf Tickets beziehungsweise
+Ticketartikel → DELETE `/session`** aus. Es schreibt keine Tickets, legt aber eine Authentifizierungssession
+an und beendet sie anschließend. Deshalb sind die KIX-Tools konservativ mit
+`readOnlyHint=false` und `idempotentHint=false` annotiert. Keine allgemeine HTTP-Funktion
+und keine URL-, Header-, Filter- oder Credential-Argumente für das Modell.
+
+TLS-Verifikation ist immer aktiv. Keine Redirects, automatischen Wiederholungen oder
+Übernahme von Proxy-/CA-Umgebungsvariablen durch HTTPX (`trust_env=false`). Antwortgröße
+maximal 2 MiB unkomprimiert, maximal 100 Tickets. Der Client fordert mit
+`Accept-Encoding: identity` unkomprimierte Antworten an und lehnt andere Content-Encodings
+vor dem Einlesen ab, damit keine unkontrollierte Dekomprimierung stattfindet. Standardtimeout 15 Sekunden **pro Request**,
+kein Gesamtzeitbudget; Anmeldung, Lesen und Abmeldung können zusammen länger dauern.
+Bei HTTP 401/403 erfolgt kein automatischer erneuter Login.
+
+Fehlerantworten und Transportdetails werden nicht an Claude weitergegeben. Token bleiben
+nur im Speicher des Aufrufs. Bei fehlgeschlagener Session-Bereinigung wird eine bereinigte
+Warnung ausgegeben und das Leseergebnis bleibt erhalten; die Session kann dann bis zum
+serverseitigen Ablauf bestehen. Auch bei Prozessabbruch ist kein Logout garantiert.
+
+## Architektur
+
+```text
+src/kix_mcp_server/
+├── server.py             # Registrierung, STDIO; keine Netzverbindung beim Start
+├── config.py             # Server-Settings und lazy KixSettings
+├── tools/                # lokale Diagnose und validierte Ticket-Tools
+├── models/               # Diagnose, Tickets, Suchbedingungen, Artikel/Klartext
+├── api/client.py         # ausschließlich begrenzte Ticket-Leseoperationen
+├── api/http.py           # begrenzter Transport, sichere Fehler
+└── auth/session.py       # Agent-Login und Abmeldung
+```
+
+Regeln: [AGENTS.md](AGENTS.md). Fortschritt: [ROADMAP.md](ROADMAP.md).
+API-Belege und offene Punkte: [docs/kix-api-analysis.md](docs/kix-api-analysis.md).
+Live-Prüfungen und ihre Grenzen: [docs/integration-validation.md](docs/integration-validation.md).
+
+## Entwicklung und Prüfung
+
+```sh
+uv sync --locked
+uv run --frozen ruff check .
+uv run --frozen ruff format --check .
+uv run --frozen pytest --cov --cov-report=term-missing
+uv build
+```
+
+Tests isolieren `.env` und Umgebungsvariablen und blockieren den echten HTTP-Transport.
+Synthetische HTTPX-Antworten prüfen vollständige MCP-/Auth-/API-Abläufe, Suche, Namen,
+Artikelkonvertierung, Trunkierung, Rechtefehler, Eingabegrenzen, Redaktion und Cleanup. STDIO wird mit echten
+Kindprozessen für beide Einstiegspunkte geprüft. Coverage-Untergrenze: 100 % Paketcode.
+
+GitHub Actions enthält diese Prüfungen für Python 3.13 auf Linux und macOS, ohne Secrets.
+Ein tatsächlicher GitHub-Lauf steht bis zur späteren Veröffentlichung aus.
+Die gelockte FastMCP-/Authlib-Kombination erzeugt zwei sichtbare Deprecation-Warnungen;
+sie sind bei Dependency-Upgrades erneut zu prüfen.
+
+## Lizenz
+
+Eine spätere Open-Source-Lizenz ist noch nicht entschieden. Keine Lizenzdatei angelegt.

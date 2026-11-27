@@ -1,0 +1,40 @@
+# Roadmap
+
+## 0.1 – Lokales Fundament
+
+- [x] Python 3.13, uv-Lockfile, src-Layout und getrennte Paketgrenzen.
+- [x] FastMCP mit STDIO und lokaler Diagnose.
+- [x] Unit-, MCP- und STDIO-Tests, Ruff und CI-Workflow.
+- [x] Öffentliche API-Quellen und Unsicherheiten dokumentiert.
+
+## 0.2 – Lesender Ticketzugriff
+
+- [x] Lazy .env-/Umgebungskonfiguration, HTTPS-Validierung und Secret-Redaktion.
+- [x] HTTPX mit TLS-Verifikation, Timeouts, Größenbegrenzung und sicheren Fehlern.
+- [x] Getrennte Agent-Authentifizierung; eigene Session pro Aufruf mit best-effort Logout.
+- [x] kix_list_tickets und kix_get_ticket mit validierten Parametern und kleinen Ausgaben.
+- [x] Synthetische Verträge für Auth, Ticket-Lesen und Fehler-/Rechtepfade.
+- [x] Tests von MCP-Aufrufen, Session-Cleanup und Diagnose ohne Netzverbindung.
+- [ ] Zielversions- und Start-/Pro-Kompatibilitätsmatrix erstellen.
+- [ ] CI nach späterer Prüfung und Veröffentlichung auf GitHub tatsächlich ausführen.
+
+## 0.3 – Tickets recherchieren und Kommunikation lesen
+
+- [x] kix_search_tickets: Titel/Ticketnummer, Queue-/Statusnamen oder IDs, begrenzte Seiten.
+- [x] Suchbedingungen vor Pagination, feste Sortierung, keine frei übergebenen Filter.
+- [x] Backend-Anzeigenamen in Liste, Suche und Einzelabruf; bei Bedarf gezielter Einzelabruf.
+- [x] Objektqualifizierte API-Feldauswahl korrigiert und gegen 18.38.0.0 geprüft.
+- [x] kix_list_ticket_articles: Datum, Betreff, Absender/Empfänger und Klartext, keine Anhänge.
+- [x] HTML-Konvertierung ohne externe Abrufe, Zeichenbudgets und sichtbare Trunkierung.
+## Später – getrennt zu beauftragen
+
+- [ ] Teambezogene Einschränkung und weitere lesende Ressourcen nach Bedarf.
+- [ ] Größere, veränderliche Datenbestände prüfen; Sortierung ist fest, Pagination kein Snapshot.
+- [ ] Bei Bedarf Artikel-Volltextsuche und Anhänge gesondert entwickeln.
+- [ ] Schreibende Tools nur mit Sicherheitskonzept und expliziter Freigabe.
+- [ ] Weitere MCP-Transporte nur nach eigener Authentifizierungs-/Expositionsanalyse.
+- [ ] Lizenzentscheidung vor einer geplanten Open-Source-Veröffentlichung treffen.
+
+Keine Ticket-Schreiboperationen oder produktiven Versuche zur Rechteprüfung. Die erlaubten
+Session-Operationen sind keine Freigabe für Änderungen an Geschäftsobjekten. Aus Tests mit
+synthetischen Antworten folgen weder bestätigte Live-Rechte noch universelle Editionskompatibilität.
