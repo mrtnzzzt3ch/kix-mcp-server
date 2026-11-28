@@ -217,3 +217,22 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   nur HTTP 403/404 unavailable. HTTP 401 und andere Fehler nicht als Teil-Erfolg tarnen.
 - limit1..100, offset>=0, feste Contact.ID-Sortierung; count nur Seitengröße. Keine garantierte
   Gesamtzahl, vollständige Berechtigungssicht oder atomare Momentaufnahme behaupten.
+
+
+## Lesende Organisationen 0.13
+
+- Freigegebener Entwicklungsumfang: kix_list_organisations, kix_search_organisations,
+  kix_get_organisation und kix_get_contact_organisations. Ausschließlich belegte GETs
+  /organisations, /organisations/{organisationId}, /contacts/{contactId}; keine Geschäfts-Writes.
+- Organisationsprojektion nur ID/Name/Number, keine Adressen/Kommentare/Kontaktlisten/
+  ParentID-Hierarchie/Assets/Tickets/DynamicFields. Nummern als Strings, Namen nicht ergänzen.
+- Namenssuche CONTAINS und exakte Number EQ mit AND; limit1..100, offset>=0, feste numerische
+  ID-Sortierung, count nur Seitengröße; keine Rohfilter/Includes oder Vollständigkeitsgarantie.
+- Kontaktauflösung liest nur ID/PrimaryOrganisationID/OrganisationIDs; zusätzliche sensible
+  Felder lokal verwerfen. Primärzuordnung und weitere Mitgliedschaften getrennt halten.
+  Keine Zuordnung zum Ticket erfinden; Mitgliedschaft verleiht keine vollständigen Zugriffsrechte.
+- Zusätzliche Mitgliedschaften pro Seite höchstens20, eindeutige sortierte IDs ohne bekannte
+  Primär-ID, keine rekursive Expansion. Maximal22GETs inkl. Kontakt/Primärorganisation.
+  Fehlende/null Mitgliedschaftsliste unbekannt, leere Liste explizit leer; IDs nicht ergänzen.
+- Einzelorganisation403/404 unavailable mit ID; 401/Transport/Server-/Datenfehler abbrechen.
+  Frische Objekt-ID-Bindung je Abruf, keine automatische Rollenänderung oder Live-Zuordnung.

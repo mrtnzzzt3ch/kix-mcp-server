@@ -520,3 +520,24 @@ Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## 0.13 – lesende Organisationen und Kontaktmitgliedschaften
+
+Öffentlicher Referenzstand weiter b048c26e3e569bcbecd35b221663ff79c83506ef,
+am 28.11.2026 geprüft. Ergänzt zu den belegten Einzelabrufen aus 0.12:
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1): GET /organisations und /organisations/:OrganisationID.
+- [OrganisationSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Organisation/OrganisationSearch.pm): Organisation-Liste; objektbezogenes Search/Sort und rechteabhängiger Einzelabruf der Treffer.
+- [General-Suchfelder](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Organisation/General.pm): Name CONTAINS und Number EQ, Nummer als String; zwei Bedingungen als AND. Kein aus dem Nummernformat abgeleiteter Integer.
+- [OrganisationID-Suche/Sort](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Organisation/OrganisationID.pm): ID numerisch sortierbar, daher feste Organisation.ID:numeric-Reihenfolge.
+- [Organisation-Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/Organisation.json): Ausgabe nur ID/Name/Number; keine ParentID-/Adress-/Kontakt-/DynamicFields-Erweiterung.
+- [Kontakt-Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/Contact.json): ID/PrimaryOrganisationID/OrganisationIDs für explizite Mitgliedschaftsauflösung. Keine spezielle erfundene Kontakt-Organisations-Unterressource und kein Include nötig. Die IDs werden einzeln über den belegten Organisations-Endpoint mit separater Sichtprüfung aufgelöst.
+
+Vor Live-Prüfung: Verträge öffentlich belegt und mit synthetischen Antworten getestet;
+**positive Verfügbarkeit auf dieser Installation für 0.13 noch nicht live verifiziert**.
+Keine pauschale Start-/Pro-Kompatibilität oder vollständige Kunden-/Objektsicht abgeleitet.
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

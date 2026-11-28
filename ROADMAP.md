@@ -96,11 +96,20 @@
 - [x] 673 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
 - [x] Veröffentlichung als 0.12.0 mit Commit/Push/CI ausdrücklich beauftragt.
 
+## 0.13 – Organisationen lesen und Kontaktmitgliedschaften
+
+- [x] Minimale Organisationsliste, Name/Nummer-Suche und gebundener Einzelabruf.
+- [x] Primärzuordnung getrennt von begrenzter Auflösung weiterer Kontaktmitgliedschaften.
+- [x] Keine automatische Ticket-/Asset-/Kontakt-/Hierarchieexpansion oder Geschäfts-Writes.
+- [x] 724 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
+- [ ] Positiver Organisationsabruf am Ticket erst bei geeignetem bereits zugewiesenem Testticket.
+- [x] Veröffentlichung als 0.13.0 mit Commit/Push/CI ausdrücklich beauftragt.
+
 ## Weitere Reihenfolge
 
-1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibabläufe lokal umgesetzt.
-2. Kontakte.
-3. Organisationen.
+1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
+2. Kontakte – 0.12 veröffentlicht und lesend live bestätigt.
+3. Organisationen – 0.13 lokal geprüft und über STDIO lesend bestätigt; Veröffentlichung beauftragt.
 
 Konkreter Umfang und API-Verträge werden jeweils gesondert festgelegt.
 
