@@ -9,7 +9,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from kix_mcp_server.api.client import TICKET_FIELDS, KixClient
+from kix_mcp_server.api.client import TICKET_DETAIL_FIELDS, KixClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.config import KixSettings
 
@@ -149,7 +149,7 @@ async def test_get_ticket_projects_fields_and_uses_internal_id(settings):
         ticket = await client.get_ticket(4)
     assert ticket.ticket_number == "T4"
     assert requests[1].url.path == "/api/v1/tickets/4"
-    assert requests[1].url.params["fields"] == (TICKET_FIELDS)
+    assert requests[1].url.params["fields"] == (TICKET_DETAIL_FIELDS)
     assert requests[-1].url.path == "/api/v1/session"
 
 

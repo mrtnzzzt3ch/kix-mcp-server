@@ -15,9 +15,9 @@ from kix_mcp_server.models.articles import ArticleCollection, ArticlePage, build
 from kix_mcp_server.models.search import TicketSearch
 from kix_mcp_server.models.tickets import (
     TicketCollection,
+    TicketDetails,
     TicketEnvelope,
     TicketPage,
-    TicketSummary,
 )
 
 logger = logging.getLogger(__name__)
@@ -33,6 +33,25 @@ TICKET_FIELDS = ",".join(
         "Queue",
         "State",
         "Priority",
+    )
+)
+TICKET_DETAIL_FIELDS = (
+    TICKET_FIELDS
+    + ","
+    + ",".join(
+        "Ticket." + field
+        for field in (
+            "OwnerID",
+            "Owner",
+            "ResponsibleID",
+            "Responsible",
+            "TypeID",
+            "Type",
+            "LockID",
+            "Lock",
+            "Created",
+            "Changed",
+        )
     )
 )
 ARTICLE_FIELDS = ",".join(
@@ -153,7 +172,7 @@ class KixClient(HistoryMixin):
             enriched.append(ticket)
         return TicketPage(tickets=enriched, count=len(enriched), limit=limit, offset=offset)
 
-    async def get_ticket(self, ticket_id: int) -> TicketSummary:
+    async def get_ticket(self, ticket_id: int) -> TicketDetails:
         if type(ticket_id) is not int or ticket_id < 1:
             raise KixError("Expected a positive integer ticket ID.")
         data = await request_json(
@@ -161,7 +180,7 @@ class KixClient(HistoryMixin):
             "GET",
             f"tickets/{ticket_id}",
             headers=self._headers(),
-            params={"fields": TICKET_FIELDS},
+            params={"fields": TICKET_DETAIL_FIELDS},
         )
         try:
             ticket = TicketEnvelope.model_validate(data).ticket

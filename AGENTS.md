@@ -13,7 +13,13 @@
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
   (nur UserID/UserLogin zur Bearbeiterauflösung) und die belegten
   /system/ticket/queues, /system/ticket/states, /system/ticket/priorities.
-  Suchparameter ausschließlich aus validierten Tool-Argumenten erzeugen. Keine Ticket-Schreiboperationen.
+  Suchparameter ausschließlich aus validierten Tool-Argumenten erzeugen.
+  Erlaubte zusätzliche Suchfelder: TicketNumber (EQ), Owner/OwnerID und
+  Responsible/ResponsibleID (EQ), CreateTime/LastChangeTime (GTE/LT).
+  Zeitfenster: KIX-Serverzeit ohne Zeitzonenumrechnung, inklusive Start/exklusives Ende.
+  Besitzer/Verantwortlicher sind aktuelle Zuordnungen, keine historischen Bearbeiter.
+  Zusätzliche Einzelabruf-Felder: Owner/OwnerID, Responsible/ResponsibleID, Type/TypeID,
+  Lock/LockID, Created/Changed. Fehlende Werte nicht ergänzen oder aus IDs erraten. Keine Ticket-Schreiboperationen.
 - Für die gesondert beauftragte Rechteprüfung sind außerdem lesende GET-Abfragen auf
   /session/user/roleids, /system/roles/{roleId}/permissions und /watchers erlaubt. Keine zusätzlichen
   Administratorrechte vergeben, um die Prüfung zu ermöglichen.

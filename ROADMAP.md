@@ -32,6 +32,12 @@
 - [x] Gemeinsame Zeitleiste mit Kommunikation, begrenzten Folgeabfragen und Quellenfortsetzung.
 - [x] Getrennte Hinweise für Pagination, Inhaltskürzung, fehlende Namen und unbekannte Zeitzone.
 - [x] Synthetische API-/MCP-/STDIO-Prüfungen einschließlich ungleicher Quellenlängen.
+## 0.5 – Gezielte Ticket-Recherche
+
+- [x] Exakte Ticketnummer als String, kombinierbar mit bisherigen Filtern.
+- [x] Erstellungs-/letzter Änderungszeitraum in KIX-Serverzeit, inklusive Start/exklusives Ende.
+- [x] Aktueller Besitzer und Verantwortlicher getrennt nach Login oder ID.
+- [x] Einzelabruf ergänzt um Zuordnungen, Typ, Sperre und Created/Changed; null bei Abwesenheit.
 ## Später – getrennt zu beauftragen
 
 - [ ] Teambezogene Einschränkung und weitere lesende Ressourcen nach Bedarf.

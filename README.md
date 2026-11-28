@@ -3,13 +3,15 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.4.0** ergänzt die Ticket-Recherche um protokollierte Änderungen und eine
-gemeinsame Zeitleiste aus Kommunikation und Historie über STDIO.
+Version **0.5.0** bietet gezielte Ticket-Recherche nach exakter Nummer, Zeiträumen,
+Besitzer und Verantwortlichem sowie zusätzliche Ticketdetails. Historie und gemeinsame
+Zeitleiste aus 0.4 bleiben verfügbar.
 Die Verträge sind anhand öffentlicher API-Dokumentation und synthetischer Tests geprüft.
 Liste und Einzelabruf wurden vom Nutzer über Claude Desktop an KIX 18.38.0.0 bestätigt.
 Die Leseabläufe aus 0.3 sind zusätzlich mit API-Client und echtem STDIO-MCP-Prozess
-an dieser Testinstanz geprüft. Die neuen 0.4-Verträge sind mit lokalen Mocks und nach Wiederherstellung des vorgesehenen
-Compose-Stacks auch mit dem API-Client an der Testinstanz geprüft.
+an dieser Testinstanz geprüft. Die 0.4- und 0.5-Erweiterungen sind mit lokalen Mocks und der KIX-18.38-Testinstanz
+über den tatsächlichen MCP-STDIO-Prozess geprüft. Der Nutzer hat Version 0.5.0 und die kombinierte Zeitraum-/Besitzer-ID-Suche
+auch in Claude Desktop bestätigt.
 Eine vollständige Start-/Pro-Kompatibilitätsmatrix und die Prüfung der Schreibsperre stehen aus.
 
 ## Installation
@@ -99,8 +101,8 @@ beenden und neu starten, damit neuer Code und die Toolliste geladen werden.
 | --- | --- | --- |
 | `server_info` | `{}` | Ausschließlich lokale Version, Status und Transport |
 | `kix_list_tickets` | `limit` (1–100, Standard 10), `offset` (ab 0) | Begrenzte Ticketseite |
-| `kix_get_ticket` | `ticket_id` (positive interne TicketID) | Einzelnes Ticket |
-| `kix_search_tickets` | `query`, `queue` oder `queue_id`, `state` oder `state_id`, `limit`, `offset` | Suche vor der Paginierung |
+| `kix_get_ticket` | `ticket_id` (positive interne TicketID) | Einzelnes Ticket mit zusätzlichen Details |
+| `kix_search_tickets` | `query`, `ticket_number`, Queue-/Statusfilter, Besitzer-/Verantwortlichenfilter, Zeitfenster, `limit`, `offset` | Suche vor der Paginierung |
 | `kix_list_ticket_history` | `ticket_id`, `limit` (1–100, Standard 50), `offset` | Protokollierte Änderungen mit Bearbeiter-ID und optionalem Login |
 | `kix_get_ticket_timeline` | `ticket_id`, `max_pages` (1–5, Standard 3), `history_offset`, `article_offset`, `max_body_chars` | Historie und Kommunikation gemeinsam, mit begrenzten Folgeabfragen |
 | `kix_list_ticket_articles` | `ticket_id`, `limit` (1–20, Standard 10), `offset`, `max_body_chars` (200–20000, Standard 4000) | Kommunikation als begrenzter Klartext |
@@ -118,6 +120,32 @@ exakten Backend-Namen oder die interne ID. Mindestens eine Bedingung ist erforde
 Nicht gleichzeitig Name und ID desselben Filters angeben. Keine frei eingegebenen
 API-Filter. Ein Statusname wie `open` ist nicht automatisch die Menge aller fachlich
 „offenen“ Zustände; die konfigurierten Namen/IDs verwenden. Sortierung nach TicketID.
+
+Gezielte Suche ab 0.5:
+
+- `ticket_number`: exakte Nummer als String, einschließlich führender Nullen. Anders als `query`
+  wird kein Teilstring gesucht. Bei gemeinsamer Angabe müssen beide Bedingungen erfüllt sein.
+- `owner_login` oder `owner_id`: aktueller Besitzer, anhand des exakten Logins oder der Benutzer-ID.
+- `responsible_login` oder `responsible_id`: aktueller Verantwortlicher, getrennt vom Besitzer.
+  Je Zuordnung entweder Login oder ID; keine Klarnamen oder historischen Bearbeiter.
+- `created_from`/`created_before`: Erstellungszeitraum.
+- `changed_from`/`changed_before`: Zeitraum der **letzten Ticketänderung**, keine Suche nach
+  irgendeinem Ereignis in der Historie.
+
+Zeitwerte strikt als `YYYY-MM-DD HH:MM:SS` in KIX-Serverzeit ohne Zeitzone angeben.
+`*_from` ist einschließlich, `*_before` ausschließlich. Beispielsweise
+`created_from="2026-11-01 00:00:00", created_before="2026-12-01 00:00:00"` für den November.
+Einseitige Grenzen sind erlaubt; bei zwei Grenzen muss der Start vor dem Ende liegen.
+Keine automatische Umrechnung aus UTC, Mac-Zeit oder Sommer-/Winterzeit; bei unbekannter
+KIX-Zeitzone die gewünschte zeitliche Bedeutung vor der Abfrage klären.
+Alle zusätzlichen Filter werden mit AND verknüpft, auch mit der bisherigen query-OR-Gruppe.
+
+`kix_get_ticket` liefert zusätzlich `owner_id`, `owner_login`, `responsible_id`,
+`responsible_login`, `type_id`, `type_name`, `lock_id`, `lock_name`, `created_at` und `changed_at`.
+Das sind aktuelle Backend-Werte; fehlende optionale Felder bleiben `null`. Namen, Sperrzustände
+und Zeitangaben werden nicht aus IDs geraten. Logins sind keine verifizierten Personennamen.
+Die Felder entsprechen `Ticket.Created`/`Ticket.Changed`; die gleichartig benannten Suchfelder
+heißen in der API dagegen `CreateTime`/`LastChangeTime`. Die kleine Listenprojektion bleibt erhalten.
 
 Artikel-Ausgabe: ID, TicketID, Erstellzeit, Betreff, Absender/Empfänger, Sendertyp,
 Kundensichtbarkeit, MIME-Typ und Klartext. Auch interne Artikel können enthalten sein,
@@ -184,7 +212,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
@@ -270,3 +298,16 @@ sie sind bei Dependency-Upgrades erneut zu prüfen.
 ## Lizenz
 
 Eine spätere Open-Source-Lizenz ist noch nicht entschieden. Keine Lizenzdatei angelegt.
+
+
+## Gemeinsamer Praxistest für 0.5
+
+Nach vollständigem Beenden und Neustarten von Claude Desktop:
+
+> Suche Tickets, die ab dem 27.11.2026 00:00:00 und vor dem 28.11.2026 00:00:00
+> in KIX-Serverzeit erstellt wurden. Lies die Details des Verbindungstest-Tickets und zeige
+> Besitzer, Verantwortlichen, Typ, Sperrstatus und Erstellungs-/Änderungszeit. Suche es danach
+> nochmals anhand seiner exakten Ticketnummer und seiner aktuellen Besitzer-ID. Verwende
+> ausschließlich gelieferte Werte; kennzeichne fehlende Angaben und die unbekannte Zeitzone.
+
+Keine Aussage über Vollständigkeit aus einer einzelnen begrenzten Trefferseite ableiten.

@@ -17,12 +17,29 @@ class TicketSummary(BaseModel):
     priority_name: str | None = Field(default=None, validation_alias="Priority", max_length=1024)
 
 
+class TicketDetails(TicketSummary):
+    """Optional backend fields: absence is unknown, never an inferred value."""
+
+    owner_id: int | None = Field(default=None, validation_alias="OwnerID", ge=0)
+    owner_login: str | None = Field(default=None, validation_alias="Owner", max_length=1024)
+    responsible_id: int | None = Field(default=None, validation_alias="ResponsibleID", ge=0)
+    responsible_login: str | None = Field(
+        default=None, validation_alias="Responsible", max_length=1024
+    )
+    type_id: int | None = Field(default=None, validation_alias="TypeID", ge=0)
+    type_name: str | None = Field(default=None, validation_alias="Type", max_length=1024)
+    lock_id: int | None = Field(default=None, validation_alias="LockID", ge=0)
+    lock_name: str | None = Field(default=None, validation_alias="Lock", max_length=1024)
+    created_at: str | None = Field(default=None, validation_alias="Created", max_length=128)
+    changed_at: str | None = Field(default=None, validation_alias="Changed", max_length=128)
+
+
 class TicketCollection(BaseModel):
     tickets: list[TicketSummary] = Field(validation_alias="Ticket", max_length=100)
 
 
 class TicketEnvelope(BaseModel):
-    ticket: TicketSummary = Field(validation_alias="Ticket")
+    ticket: TicketDetails = Field(validation_alias="Ticket")
 
 
 class TicketPage(BaseModel):

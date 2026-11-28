@@ -200,3 +200,41 @@ Zeitstempel werden ohne erfundene Zeitzone wiedergegeben. Texte sind nicht vertr
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+## Erweiterung 0.5: gezielte Recherche und Ticketdetails (28.11.2026)
+
+Quellenbasis: offizielles Repository `kix-service-software/kix-backend`, festgehaltener
+Commit `b048c26e3e569bcbecd35b221663ff79c83506ef` (Abruf 28.11.2026).
+Keine neuen Endpunkte, Methoden oder Berechtigungen; bestehendes GET /tickets und
+GET /tickets/{ticketId} mit erweiterten erlaubten Feldern und Suchbedingungen.
+
+- [TicketNumber](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Ticket/TicketNumber.pm):
+  EQ für exakte Ticketnummer. Nummer bleibt String; führende Nullen bleiben erhalten.
+- [OwnerResponsible](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Ticket/OwnerResponsible.pm):
+  Owner/Responsible suchen Benutzer-Logins, OwnerID/ResponsibleID numerische Benutzer-IDs.
+  Je Zuordnung wird nur Login oder ID zugelassen, mit EQ. Keine historischen Bearbeiterfilter.
+- [TicketTimes](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Ticket/TicketTimes.pm):
+  Suchfelder CreateTime und LastChangeTime mit DATETIME und GTE/LT belegt.
+  CreateTime wird intern in Systemzeit umgewandelt; LastChangeTime bezieht sich auf die
+  letzte Änderung am Ticket. Kein Nachweis einer beliebigen Änderung im Zeitraum.
+- [Ticket-Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/Ticket.json) und
+  [Ticket-Kern](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/Ticket.pm):
+  Einzelabruf liefert optional Ticket.OwnerID/Owner, ResponsibleID/Responsible, TypeID/Type,
+  LockID/Lock, Created/Changed. Owner/Responsible entstehen durch UserLookup(UserID),
+  werden als aktuelle Logins ausgegeben. Antwortfelder Created/Changed unterscheiden sich
+  ausdrücklich von den Suchfeldern CreateTime/LastChangeTime.
+
+Neue Suchbedingungen sind AND-verknüpft; die bisherige query-OR-Gruppe bleibt unverändert.
+Zeitformat strikt YYYY-MM-DD HH:MM:SS ohne Zeitzone, von einschließlich bis ausschließlich;
+ungültige oder umgekehrte/leere Intervalle werden vor Anmeldung abgewiesen. Keine automatische
+Umrechnung von Mac-, UTC- oder lokaler Zeitzone. Fehlende optionale Details bleiben null.
+Die kleine Listenprojektion bleibt unverändert. Quellenbeleg und Mock-Tests ersetzen weder
+Live-Verifikation noch eine Start-/Pro-Kompatibilitätsmatrix. Live-Status folgt separat.
+
+
+Die allgemeine [REST-Filterdefinition](https://docs.kixdesk.com/downloads/KIX-RestAPI.html)
+fordert für Zeitvergleiche zusätzlich `Type: DATETIME`; ohne Type ist der Standard STRING,
+für den GTE/LT nicht erlaubt sind. Das wurde am Testsystem als HTTP 400 reproduziert.
+Zeitbedingungen setzen deshalb Type fest auf DATETIME; der Aufrufer kann keinen Typ oder
+Operator frei vorgeben. Ein Regressionstest sichert jede der vier Zeitgrenzen ab.
