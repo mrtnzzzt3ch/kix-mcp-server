@@ -349,6 +349,8 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - KIX_ATTACHMENTS_ENABLED=false; vor Credentials/Auth/Netzwerk prüfen. Backend kann bei
   article.attachment_count IS NULL Legacy-Metadaten migrieren (INSERT/UPDATE). Keine
   Live-GETs ohne Betreiberprüfung/Aktivierungsentscheidung; keine automatische Migration.
+- Aktivierungsprüfung zusätzlich in der Anhangs-Client-Methode unmittelbar vor GET;
+  ein direkter interner Clientaufruf ersetzt nicht die vor Auth prüfende Tool-Grenze.
 - Keine Content-/ZIP-/Einzeldateiabfragen, Includes/Expands oder externen Abrufe.
   ContentToken und unerwartete sensible Felder lokal verwerfen; Dateinamen untrusted.
 - Positive Integer-IDs, limit1..100/offset>=0, numerische Attachment.ID-Sortierung;

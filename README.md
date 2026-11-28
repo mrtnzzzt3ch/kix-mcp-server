@@ -3,7 +3,11 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.19.0** ergänzt [Anhangsmetadaten](docs/attachments.md) für Ticketartikel.
+Version **0.19.1** härtet die Anhangs-Aktivierungsgrenze und prüft zusammenhängende
+Rechercheabläufe. [Einsatzvorbereitung](docs/use-case-readiness.md) und
+[Kompatibilitätsmatrix](docs/compatibility.md) trennen Funktion, Live-Nachweis und offene Punkte.
+
+0.19 ergänzt [Anhangsmetadaten](docs/attachments.md) für Ticketartikel.
 Standardmäßig deaktiviert: Der KIX-GET kann alte Metadaten migrieren. Keine Downloads.
 
 0.18 ergänzt die Ticketsuche nach direkt zugewiesenem Kontakt und Organisation:
@@ -237,7 +241,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

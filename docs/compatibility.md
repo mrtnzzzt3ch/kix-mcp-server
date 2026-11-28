@@ -1,0 +1,43 @@
+# Kompatibilitäts- und Nachweismatrix
+
+Stand: 28.11.2026. Unterstützungsziel sind KIX 18 Start und Pro. Getestet wurde eine
+KIX-18.38.0.0-Installation; eine unabhängige Vergleichsprüfung beider Editionen fehlt.
+Ein öffentlicher Backend-Vertrag belegt weder identischen Lieferumfang noch konfigurierte
+Rollen, Plugins, Seiteneffekte oder Daten auf jeder Installation.
+
+## Betrieb des MCP-Servers
+
+| Umgebung | Nachweis |
+| --- | --- |
+| Python 3.13, uv, STDIO | Automatische Tests einschließlich echtem Prozess |
+| Ubuntu/macOS | GitHub Actions: locked Sync, Ruff, Tests, Build |
+| Claude Desktop/macOS | Nutzerbestätigte Ticket-Recherche; kein Nachweis aller 39 Werkzeuge in jedem Client |
+| Andere MCP-Clients | Protokoll-/Discovery-Tests; keine pauschale Client-Matrix |
+| HTTP-/Remote-MCP-Transport | Nicht implementiert |
+
+## KIX-Funktionen
+
+Alle aufgeführten Funktionen besitzen synthetische Tests. „Live“ bezeichnet ausschließlich
+die im [Integrationsnachweis](integration-validation.md) protokollierten begrenzten Proben.
+
+| Bereich | Öffentlicher Vertrag | Live an 18.38.0.0 | KIX Start separat | KIX Pro separat |
+| --- | --- | --- | --- | --- |
+| Tickets, Artikel, Historie, Zeitleiste | Belegt | Positive Kernabläufe | Ungeprüft | Ungeprüft |
+| Zeit-/Besitzer-/Verantwortlichenfilter | Belegt | Positive/negative Proben | Ungeprüft | Ungeprüft |
+| Ticketkontakt-/Organisationsfilter | Belegt | Kontakt positiv/negativ; Organisation negativ | Ungeprüft | Ungeprüft |
+| Asset-Liste, Suche, Details, Attribute | Belegt | Positive Proben | Ungeprüft | Ungeprüft |
+| Kontakte und expliziter Ticketkontakt | Belegt | Positive Kernabläufe | Ungeprüft | Ungeprüft |
+| Organisationen und Kontaktmitgliedschaft | Belegt | Primärzuordnung positiv; weitere Mitgliedschaften ohne positive Live-Seite | Ungeprüft | Ungeprüft |
+| Ticket–Asset-Links | Belegt | Beide Richtungen leer; positive Zielauflösung offen | Ungeprüft | Ungeprüft |
+| FAQ-Kategorien | Belegt | Liste und Einzelabruf positiv | Ungeprüft | Ungeprüft |
+| FAQ-Artikel | Belegt; GET kann Nummern ergänzen | Liste/negative Suche leer; positiver Inhalt offen; dauerhaft aus | Ungeprüft | Ungeprüft |
+| Ticket-Anhangsmetadaten | Belegt; GET kann Metadaten migrieren | Kein GET; dauerhaft aus | Ungeprüft | Ungeprüft |
+| Ticketanlage, Notiz, Statusänderung | Belegt, lokal freigabegebunden | Gesondert freigegebene Piloten | Ungeprüft | Ungeprüft |
+| Asset-Anlage/-Änderung | Belegt, lokal freigabegebunden | Gesondert freigegebener Pilot | Ungeprüft | Ungeprüft |
+| Verbundene Diagnose | Fünf feste belegte Sammlungen | Fünf Endpunkte bestätigt; kein vollständiger Rechtenachweis | Ungeprüft | Ungeprüft |
+
+API-Belege mit Quellstand und Einschränkungen: [kix-api-analysis.md](kix-api-analysis.md).
+Ältere/neue KIX-Versionen, weitere Daten-/Rollen-/Plugin-Konstellationen und Lastverhalten
+sind nicht durch diese Matrix abgedeckt. Es gibt keine behauptete vollständige
+Start-/Pro-Zertifizierung. Die Übersicht schließt die Dokumentationslücke; die fehlenden
+Editionsprüfungen bleiben ausdrücklich offen.

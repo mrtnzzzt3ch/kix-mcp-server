@@ -6,6 +6,7 @@ from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.contacts import positive_id
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
+from kix_mcp_server.attachment_config import check_enabled
 from kix_mcp_server.models.attachments import AttachmentMetadata, AttachmentPage
 from kix_mcp_server.models.contacts import ContactPageRequest
 
@@ -18,6 +19,7 @@ class AttachmentClient(KixClient):
     async def list_attachments(
         self, ticket_id: int, article_id: int, *, limit=10, offset=0
     ) -> AttachmentPage:
+        check_enabled()
         positive_id(ticket_id)
         positive_id(article_id)
         try:

@@ -100,6 +100,15 @@ async def test_default_gate_before_credentials_or_network():
         await kix_list_ticket_article_attachments(1, 3)
 
 
+async def test_client_rechecks_policy_before_get(attachment_api, monkeypatch):
+    state, factory = attachment_api
+    async with factory() as client:
+        monkeypatch.setenv("KIX_ATTACHMENTS_ENABLED", "false")
+        with pytest.raises(KixError, match="disabled locally"):
+            await client.list_attachments(1, 3)
+    assert [r.method for r in state["requests"]] == ["POST", "DELETE"]
+
+
 @pytest.mark.parametrize(
     "args", [dict(ticket_id=True), dict(article_id="3"), dict(limit=0), dict(offset=-1)]
 )

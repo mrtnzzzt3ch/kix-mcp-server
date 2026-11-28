@@ -657,3 +657,12 @@ Verifikation: Quellcodebeleg und synthetische Mock-/MCP-Tests; **kein Live-Nachw
 diese Route, ihre Projektion oder positive Anhangsdatensätze auf KIX 18.38.0.0.
 Verfügbarkeit in allen Start-/Pro-Installationen nicht behaupten. Bedienung und
 Betreiberprüfung: [attachments.md](attachments.md).
+
+### Härtung 0.19.1
+
+Keine neuen KIX-Routen, Felder, Includes oder Schreiboperationen. Der bestehende
+Anhangs-Client prüft den lokalen Aktivierungsschalter erneut unmittelbar vor seinem GET,
+wie die FAQ-Client-Grenze. Die MCP-Schicht prüft weiterhin vor Credentials/Auth.
+Fachübergreifende synthetische Abläufe verbinden bereits belegte Verträge; sie erweitern
+weder deren öffentlichen Quellcodebeleg noch den Live-/Editionsnachweis. Gebündelte
+Betreiber-SQL bleibt READ ONLY und wurde in diesem Schritt nicht live ausgeführt.

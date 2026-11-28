@@ -9,7 +9,9 @@ Fehlende optionale Werte bleiben null. Dateinamen sind fremde Daten, keine siche
 ## Aktivierung und bekannte GET-Nebenwirkung
 
 Standardmäßig `KIX_ATTACHMENTS_ENABLED=false`. Die Prüfung erfolgt vor Lesekonfiguration,
-Auth und Netzwerk. Der Schalter ist unabhängig von FAQ-/Schreibschaltern; kein Fallback
+Auth und Netzwerk sowie erneut in der Client-Methode vor dem GET. Ein direkter interner
+Clientaufruf kann bereits eine Session geöffnet haben, führt bei deaktiviertem Schalter
+aber keinen Anhangs-GET aus. Der Schalter ist unabhängig von FAQ-/Schreibschaltern; kein Fallback
 auf den Schreibzugang und keine automatische Rechteänderung.
 
 Belegter Backend-Code ruft vor Metadatenzugriff `_CheckAndSwitchArticleAttachmentMeta` auf.

@@ -15,7 +15,8 @@
 - [x] kix_list_tickets und kix_get_ticket mit validierten Parametern und kleinen Ausgaben.
 - [x] Synthetische Verträge für Auth, Ticket-Lesen und Fehler-/Rechtepfade.
 - [x] Tests von MCP-Aufrufen, Session-Cleanup und Diagnose ohne Netzverbindung.
-- [ ] Zielversions- und Start-/Pro-Kompatibilitätsmatrix erstellen.
+- [x] Zielversions-/Editionsnachweise in docs/compatibility.md explizit gegenübergestellt.
+- [ ] KIX Start und Pro unabhängig vergleichen; öffentliche Verträge sind kein Editionsnachweis.
 - [x] Erster Push und GitHub Actions für historical-commit: Linux-/macOS-Jobs erfolgreich.
 
 ## 0.3 – Tickets recherchieren und Kommunikation lesen
@@ -151,15 +152,28 @@
 - [x] v0.18.0 als historical-commit veröffentlicht; main-/Tag-CI auf Ubuntu/macOS erfolgreich.
   Tatsächliche CI-Links im Integrationsnachweis ergänzt.
 
-## Weitere Reihenfolge
-
-### 0.19 – Ticketartikel-Anhangsmetadaten
+## 0.19 – Ticketartikel-Anhangsmetadaten
 
 - [x] Belegter API-Vertrag und Legacy-Migrationsnebenwirkung untersucht.
 - [x] Metadatenliste ohne Downloads, eigener standardmäßig deaktivierter Schalter.
 - [x] 900 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Prüfung.
 - [x] v0.19.0 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
   Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
+## 0.19.1 – Lücken gezielt vor dem ersten Use-Case schließen
+
+- [x] Anhangs-Client prüft Aktivierung erneut vor GET, auch nach Sessionaufbau.
+- [x] Gemeinsame synthetische MCP-Abläufe über Tickets/Kontakte/Organisationen/Links/Assets.
+- [x] Positive FAQ-Recherche mit Klartext/Trunkierung im isolierten Mock-Ablauf.
+- [x] Pagination, getrennte Zuordnungen, fehlende Zielrechte und falsche IDs kombiniert geprüft.
+- [x] Einsatzvorbereitung, priorisierte Lücken und ehrliche Kompatibilitätsmatrix dokumentiert.
+- [x] 908 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
+- [ ] Release-/CI-Nachweis nach Veröffentlichung ergänzen.
+- [x] Erster Use-Case erfasst: audit → systemanalyse → Aufbau/Pflege der CMDB.
+- [ ] Beide Claude-Skills samt Ausgabevorlagen auswerten; Identität/Feldmapping/Konflikte
+  konkretisieren, dann synthetischen Gesamtfluss und gesondert freigegebenen Live-Pilot abnehmen.
+
+## Weitere Reihenfolge
+
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
 2. Kontakte – 0.12 veröffentlicht und lesend live bestätigt.
 3. Organisationen – 0.13 als historical-commit veröffentlicht, main/Tag-CI Ubuntu/macOS grün.
