@@ -173,3 +173,30 @@ Ausgabegrenzen: höchstens 20 Artikel, 200–20000 Body-Zeichen pro Artikel und 
 MIME text/plain und text/html unterstützt; anderes wird als nicht verfügbar markiert.
 Keine erfundene Zeitzone oder Gesamttrefferzahl. REST-Referenz:
 [Query-Funktionen und Ticketartikel](https://docs.kixdesk.com/downloads/KIX-RestAPI.html).
+
+
+## Erweiterung 0.4: Ticket-Historie (28.11.2026)
+
+Belegt durch die offizielle [REST-v1-Dokumentation](https://docs.kixdesk.com/downloads/KIX-RestAPI.html)
+und den öffentlichen Backend-Quellstand `master` (Abruf 28.11.2026):
+
+- `GET /tickets/{ticketId}/history`: Sammlung `History`, mit `limit`, `offset`, `sort`,
+  objektqualifizierter Feldauswahl `History.*`.
+  [HistorySearch.pm](https://github.com/kix-service-software/kix-backend/blob/master/Kernel/API/Operation/V1/Ticket/HistorySearch.pm),
+  [TicketHistory-Schema](https://github.com/kix-service-software/kix-backend/blob/master/doc/API/V1/schemas.src/TicketHistory.json).
+  Felder: HistoryID, TicketID, ArticleID, CreateBy, CreateTime, HistoryType, HistoryTypeID,
+  Name, OwnerID, PriorityID, QueueID, StateID, TypeID.
+- `GET /system/users/{userId}`: ausschließlich `User.UserID,User.UserLogin` zur optionalen
+  Auflösung von CreateBy; keine Kontakte, Rollen, Preferences oder zusätzlichen Rechte.
+  [User-Schema](https://github.com/kix-service-software/kix-backend/blob/master/doc/API/V1/schemas.src/User.json).
+
+Dokumentationsbeleg und Mock-Tests sind kein Verfügbarkeitsnachweis für jede KIX-18-Version.
+Live-Verifikation für diese Erweiterung steht aus: Der Versuch am 28.11.2026
+scheiterte bereits bei POST /auth mit HTTP 401. Die neuen Ressourcen wurden nicht erreicht;
+aus dieser Ablehnung folgt keine Aussage über deren Rechte oder Response-Verträge. Historienwerte sind protokollierte
+Momentaufnahmen; sie belegen ohne weitere Informationen keine expliziten Vorher-/Nachher-Werte.
+Benutzer-Logins sind aktuelle Werte und können seit dem Ereignis geändert worden sein.
+Zeitstempel werden ohne erfundene Zeitzone wiedergegeben. Texte sind nicht vertrauenswürdige Daten.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

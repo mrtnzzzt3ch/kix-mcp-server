@@ -7,6 +7,7 @@ import httpx
 from pydantic import SecretStr, ValidationError
 
 from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.api.history import HistoryMixin
 from kix_mcp_server.api.http import request_json
 from kix_mcp_server.auth.session import login, logout
 from kix_mcp_server.config import KixSettings
@@ -52,12 +53,13 @@ ARTICLE_FIELDS = ",".join(
 )
 
 
-class KixClient:
+class KixClient(HistoryMixin):
     """No general-purpose request method is exposed to MCP callers."""
 
     def __init__(self, settings: KixSettings, *, transport: httpx.AsyncBaseTransport | None = None):
         self._settings = settings
         self._token: SecretStr | None = None
+        self._actor_logins: dict[int, str | None] = {}
         self._http = httpx.AsyncClient(
             base_url=str(settings.base_url).rstrip("/") + "/",
             timeout=httpx.Timeout(settings.timeout),

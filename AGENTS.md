@@ -7,10 +7,11 @@
 - MCP-Komposition: server.py; Tools: tools/; HTTPX-Client: api/;
   Authentifizierung: auth/; Konfiguration: config.py; Pydantic-Modelle: models/.
 - Aktuell STDIO, server_info, kix_list_tickets, kix_get_ticket, kix_search_tickets
-  und kix_list_ticket_articles.
+  kix_list_ticket_articles, kix_list_ticket_history und kix_get_ticket_timeline.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
-  auf /tickets, /tickets/{ticketId}, deren /articles-Unterressourcen und die belegten
+  auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
+  (nur UserID/UserLogin zur Bearbeiterauflösung) und die belegten
   /system/ticket/queues, /system/ticket/states, /system/ticket/priorities.
   Suchparameter ausschließlich aus validierten Tool-Argumenten erzeugen. Keine Ticket-Schreiboperationen.
 - Für die gesondert beauftragte Rechteprüfung sind außerdem lesende GET-Abfragen auf

@@ -26,6 +26,12 @@
 - [x] Objektqualifizierte API-Feldauswahl korrigiert und gegen 18.38.0.0 geprüft.
 - [x] kix_list_ticket_articles: Datum, Betreff, Absender/Empfänger und Klartext, keine Anhänge.
 - [x] HTML-Konvertierung ohne externe Abrufe, Zeichenbudgets und sichtbare Trunkierung.
+## 0.4 – Änderungen nachvollziehen
+
+- [x] Belegter Historien-Endpunkt, protokollierte Ereignisse und Bearbeiter-IDs/optionale Logins.
+- [x] Gemeinsame Zeitleiste mit Kommunikation, begrenzten Folgeabfragen und Quellenfortsetzung.
+- [x] Getrennte Hinweise für Pagination, Inhaltskürzung, fehlende Namen und unbekannte Zeitzone.
+- [x] Synthetische API-/MCP-/STDIO-Prüfungen einschließlich ungleicher Quellenlängen.
 ## Später – getrennt zu beauftragen
 
 - [ ] Teambezogene Einschränkung und weitere lesende Ressourcen nach Bedarf.

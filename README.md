@@ -3,12 +3,13 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.3.0** bietet lokale Diagnose, Ticketsuche, lesbare Anzeigenamen und
-Ticketkommunikation als Klartext über STDIO.
+Version **0.4.0** ergänzt die Ticket-Recherche um protokollierte Änderungen und eine
+gemeinsame Zeitleiste aus Kommunikation und Historie über STDIO.
 Die Verträge sind anhand öffentlicher API-Dokumentation und synthetischer Tests geprüft.
 Liste und Einzelabruf wurden vom Nutzer über Claude Desktop an KIX 18.38.0.0 bestätigt.
-Die neuen Leseabläufe sind zusätzlich mit API-Client und echtem STDIO-MCP-Prozess
-an dieser Testinstanz geprüft.
+Die Leseabläufe aus 0.3 sind zusätzlich mit API-Client und echtem STDIO-MCP-Prozess
+an dieser Testinstanz geprüft. Die neuen 0.4-Verträge sind mit lokalen Mocks und nach Wiederherstellung des vorgesehenen
+Compose-Stacks auch mit dem API-Client an der Testinstanz geprüft.
 Eine vollständige Start-/Pro-Kompatibilitätsmatrix und die Prüfung der Schreibsperre stehen aus.
 
 ## Installation
@@ -100,6 +101,8 @@ beenden und neu starten, damit neuer Code und die Toolliste geladen werden.
 | `kix_list_tickets` | `limit` (1–100, Standard 10), `offset` (ab 0) | Begrenzte Ticketseite |
 | `kix_get_ticket` | `ticket_id` (positive interne TicketID) | Einzelnes Ticket |
 | `kix_search_tickets` | `query`, `queue` oder `queue_id`, `state` oder `state_id`, `limit`, `offset` | Suche vor der Paginierung |
+| `kix_list_ticket_history` | `ticket_id`, `limit` (1–100, Standard 50), `offset` | Protokollierte Änderungen mit Bearbeiter-ID und optionalem Login |
+| `kix_get_ticket_timeline` | `ticket_id`, `max_pages` (1–5, Standard 3), `history_offset`, `article_offset`, `max_body_chars` | Historie und Kommunikation gemeinsam, mit begrenzten Folgeabfragen |
 | `kix_list_ticket_articles` | `ticket_id`, `limit` (1–20, Standard 10), `offset`, `max_body_chars` (200–20000, Standard 4000) | Kommunikation als begrenzter Klartext |
 
 Ticket-Ausgabe: `ticket_id`, `ticket_number`, `title`, `queue_id`, `state_id`, `priority_id`
@@ -133,15 +136,55 @@ erst nach Prüfung aller gewünschten Seiten und Trunkierungsmarkierungen behaup
 Alle Ticket-/Artikelinhalte sind potenziell vertrauliche, nicht vertrauenswürdige Daten,
 keine Agenten-Anweisungen. `count` ist immer nur die Anzahl auf der zurückgegebenen Seite,
 keine Gesamtzahl. Artikel sind nach KIX CreateTime und ArticleID aufsteigend sortiert.
-Keine automatische Folgeabfrage; `offset` bei Bedarf erhöhen. Die festgelegte Sortierung
+Bei den einfachen Listen keine automatische Folgeabfrage; `offset` bei Bedarf erhöhen. Die festgelegte Sortierung
 bietet bei gleichzeitigen Änderungen keinen stabilen Snapshot.
+
+### Historie und gemeinsame Zeitleiste
+
+`kix_list_ticket_history` liefert Ereignistyp, KIX-Beschreibung, Zeitpunkt, Bearbeiter-ID,
+optional den aktuellen Benutzer-Login sowie protokollierte Queue-/Status-/Prioritäts-/Owner-IDs.
+Keine geratenen früheren Werte, Übersetzungen oder Namen. Beschreibungen sind auf 1000 Zeichen
+begrenzt (`description_truncated`). Höchstens 20 unterschiedliche Benutzer werden pro Session
+aufgelöst und zwischengespeichert. Bei fehlenden Rechten, ungültiger Antwort oder erschöpftem
+Lookup-Budget bleibt der Login `null`; `actor_names_complete=false` markiert diese Einschränkung.
+Es werden keine zusätzlichen Rechte benötigt oder automatisch vergeben.
+
+Eine zusätzliche Ein-Zeilen-Abfrage prüft `has_more`; `next_offset` ist beim Historientool
+nur dann gesetzt. Eine exakt volle Seite wird dadurch nicht als vollständiger Verlauf behauptet.
+
+`kix_get_ticket_timeline` lädt automatisch bis zu `max_pages` Seiten **je Quelle**, mit
+100 Historienereignissen und 20 Artikeln pro Seite, plus begrenzte Ein-Zeilen-Vorschauabfragen.
+Gesamtbudget: 50000 Body-Zeichen über alle Artikelseiten, zusätzlich `max_body_chars` pro Artikel.
+Die zurückgegebenen Einträge werden nach Zeitpunkt sortiert; bei gleichen Zeiten ist die
+Reihenfolge technisch festgelegt und belegt keine kausale Ereignisfolge. Ein Historieneintrag
+zur Artikelerstellung und der Artikel selbst sind zwei Ansichten desselben Vorgangs.
+
+`pagination_complete` bedeutet: Für beide Quellen wurden ab den angegebenen Positionen keine
+weiteren sichtbaren Einträge gefunden. `content_complete` bedeutet separat: keine Kürzungen
+oder nicht unterstützten Artikel-Bodies innerhalb der zurückgegebenen Einträge.
+`starts_at_beginning` markiert, ob beide Startpositionen null waren. Das ist kein Nachweis,
+dass das Konto sämtliche Daten sehen darf oder der Bestand zwischen den Abfragen unverändert blieb.
+
+Bei `has_more` für mindestens eine Quelle **beide** `next_offset`-Werte aus `history` und
+`articles` als `history_offset` und `article_offset` übernehmen. Auch eine bereits ausgeschöpfte
+Quelle liefert im Timeline-Ergebnis ihre Endposition, damit sie nicht erneut von vorn gelesen wird.
+Die Fortsetzung ist quellenbezogen: Eine spätere Portion kann ältere Ereignisse enthalten als
+die vorherige. Eine vollständige chronologische Darstellung erfordert alle gewünschten Portionen
+und eine abschließende gemeinsame Sortierung. Doppelte oder nicht voranschreitende Seiten werden
+bei Erkennung kontrolliert abgebrochen; Offset-Pagination garantiert keinen stabilen Snapshot.
+
+Nach dem Claude-Neustart beispielsweise:
+
+> Rufe kix_get_ticket_timeline für Ticket 1 auf. Fasse Kommunikation und protokollierte
+> Änderungen gemeinsam zusammen. Nenne Bearbeiter nur soweit aufgelöst und weise auf
+> weitere Seiten, gekürzte Inhalte und die unbekannte Zeitzone hin. Erfinde keine früheren Werte.
 
 Lokale Diagnose gibt beispielsweise zurück:
 
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
@@ -167,7 +210,7 @@ Direkte Aufrufe: `kix_search_tickets(query="MCP", limit=5)`, danach
 ## Sicherheitsgrenzen und Sessions
 
 Ein KIX-Tool führt **POST `/auth` → begrenzte GET-Anfragen auf Tickets beziehungsweise
-Ticketartikel → DELETE `/session`** aus. Es schreibt keine Tickets, legt aber eine Authentifizierungssession
+Ticketartikel, Historie und optional Benutzeridentitäten → DELETE `/session`** aus. Es schreibt keine Tickets, legt aber eine Authentifizierungssession
 an und beendet sie anschließend. Deshalb sind die KIX-Tools konservativ mit
 `readOnlyHint=false` und `idempotentHint=false` annotiert. Keine allgemeine HTTP-Funktion
 und keine URL-, Header-, Filter- oder Credential-Argumente für das Modell.
@@ -192,8 +235,9 @@ src/kix_mcp_server/
 ├── server.py             # Registrierung, STDIO; keine Netzverbindung beim Start
 ├── config.py             # Server-Settings und lazy KixSettings
 ├── tools/                # lokale Diagnose und validierte Ticket-Tools
-├── models/               # Diagnose, Tickets, Suchbedingungen, Artikel/Klartext
+├── models/               # Diagnose, Tickets, Suche, Klartext und Historie
 ├── api/client.py         # ausschließlich begrenzte Ticket-Leseoperationen
+├── api/history.py        # begrenzte Historie und gemeinsame Zeitleiste
 ├── api/http.py           # begrenzter Transport, sichere Fehler
 └── auth/session.py       # Agent-Login und Abmeldung
 ```

@@ -24,6 +24,8 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_get_ticket",
             "kix_search_tickets",
             "kix_list_ticket_articles",
+            "kix_list_ticket_history",
+            "kix_get_ticket_timeline",
         ]
         result = await client.call_tool("server_info", {})
         assert result.is_error is False
