@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.api.errors import KixError, KixHTTPError
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
@@ -44,9 +44,13 @@ async def request_json(
         async with client.stream(method, path, **kwargs) as response:
             if response.status_code not in ((expected,) if isinstance(expected, int) else expected):
                 if response.status_code in (401, 403):
-                    raise KixError("KIX authentication failed or permission was denied.")
+                    raise KixHTTPError(
+                        "KIX authentication failed or permission was denied.", response.status_code
+                    )
                 if response.status_code == 404:
-                    raise KixError("KIX resource not found or not visible to this user.")
+                    raise KixHTTPError(
+                        "KIX resource not found or not visible to this user.", response.status_code
+                    )
                 raise KixError(f"Unexpected KIX HTTP status: {response.status_code}.")
             if expected == 204:
                 return {}

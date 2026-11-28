@@ -88,6 +88,14 @@
 - [x] Frische Ziel-/Schema-/Freigabeprüfung, Pending-Zielsperren und strenge Rückprüfung.
 - [x] 609 Tests, 100 % Coverage, unabhängige Nachprüfung, Ruff/STDIO/Build erfolgreich.
 - [x] 0.11.0 als historical-commit auf main und Tag veröffentlicht; CI auf Ubuntu/macOS grün.
+## 0.12 – Kontakte lesen und Ticketzuordnung
+
+- [x] Kontaktliste, Vor-/Nachnamensuche und Einzelabruf, minimale Projektion.
+- [x] E-Mail nur mit lokalem und aufrufbezogenem Opt-in; keine weiteren Personendatenfelder.
+- [x] Synthetische Unit-/MCP-/STDIO-Prüfungen, feste ID-/Fehler-/Paginationgrenzen.
+- [x] 673 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
+- [x] Veröffentlichung als 0.12.0 mit Commit/Push/CI ausdrücklich beauftragt.
+
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibabläufe lokal umgesetzt.

@@ -31,6 +31,10 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_get_asset",
             "kix_get_asset_schema",
             "kix_get_asset_attributes",
+            "kix_list_contacts",
+            "kix_search_contacts",
+            "kix_get_contact",
+            "kix_get_ticket_contact",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",
@@ -102,3 +106,18 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             disabled = await client.call_tool(name, arguments, raise_on_error=False)
             assert disabled.is_error
             assert "disabled locally" in disabled.content[0].text
+
+
+async def test_contact_stdio_validation_and_privacy_gate():
+    transport = StdioTransport(
+        command=sys.executable, args=["-m", "kix_mcp_server"], keep_alive=False
+    )
+    async with Client(transport, timeout=15) as client:
+        for name, arguments in (
+            ("kix_list_contacts", {"include_email": True}),
+            ("kix_search_contacts", {"query": "synthetic", "include_email": True}),
+            ("kix_get_contact", {"contact_id": 1, "include_email": True}),
+            ("kix_get_ticket_contact", {"ticket_id": 1, "include_email": True}),
+        ):
+            result = await client.call_tool(name, arguments, raise_on_error=False)
+            assert result.is_error and "disabled locally" in result.content[0].text

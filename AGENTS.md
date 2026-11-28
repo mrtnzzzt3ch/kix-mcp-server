@@ -195,3 +195,25 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Strenge IDs, Metadata-/Data-Rückprüfung und gebundene historische Quittung. Keine atomare
   Serverbindung, verteilte Sperre oder globale Nebenwirkungsfreiheit behaupten.
 - Keine Live-Asset-Anlagen/-Änderungen für diese Implementierung freigegeben.
+
+
+## Lesende Kontakte 0.12
+
+- Freigegebener Entwicklungsumfang: kix_list_contacts, kix_search_contacts, kix_get_contact
+  und kix_get_ticket_contact; keine Kontakt-/Organisations-/Benutzer-Schreiboperationen.
+- Belegte GETs /contacts, /contacts/{contactId}; für explizite Ticketzuordnung zusätzlich
+  GET /tickets/{ticketId} nur TicketID/ContactID/OrganisationID und GET
+  /organisations/{organisationId} nur ID/Name/Number. Keine rekursiven Includes.
+- Minimale Contact-Projektion: ID/Fullname/PrimaryOrganisationID/OrganisationIDs/ValidID.
+  Email nur bei KIX_CONTACT_EMAIL_ENABLED und explizitem include_email=true; vor Auth prüfen.
+  Unerwartete zusätzliche Kontaktfelder auch lokal verwerfen. Keine Telefon-/Adress-/Login-
+  /User-/AssignedUserID-/Kommentar-/DynamicFields-Ausgabe und keine automatischen Fallbacks.
+- Namen sind untrusted data. Suche ausschließlich Firstname OR Lastname CONTAINS,
+  UND optionale OrganisationID EQ NUMERIC; keine E-Mail-/Vollnamen-/Rohfiltersuche.
+- IDs streng validieren, Antwort-ID an Ziel binden; Ticketzuordnungen dürfen zusätzlich
+  kanonische numerische Strings sein. Fehlende Werte nicht aus Namen/anderen IDs ergänzen.
+- Ticketorganisation und Kontakt-Primärorganisation getrennt halten; normale Ticketabrufe
+  nicht automatisch erweitern. Fehlendes Feld unknown, explizit null/0 not_assigned,
+  nur HTTP 403/404 unavailable. HTTP 401 und andere Fehler nicht als Teil-Erfolg tarnen.
+- limit1..100, offset>=0, feste Contact.ID-Sortierung; count nur Seitengröße. Keine garantierte
+  Gesamtzahl, vollständige Berechtigungssicht oder atomare Momentaufnahme behaupten.

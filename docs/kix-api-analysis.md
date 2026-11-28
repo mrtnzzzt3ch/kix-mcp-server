@@ -497,3 +497,26 @@ Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## 0.12 – lesende Kontakte und explizite Ticketzuordnung
+
+Referenz: offizielles Repository kix-service-software/kix-backend, unveränderlicher Stand
+`b048c26e3e569bcbecd35b221663ff79c83506ef`. Öffentliche Quellen am 28.11.2026 gelesen;
+keine Endpunkte/Felder aus dem internen Objektnamen geraten.
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1): GET /contacts, /contacts/:ContactID und /organisations/:OrganisationID.
+- [ContactGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Contact/ContactGet.pm) und [ContactSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Contact/ContactSearch.pm): Einzelobjekt Contact versus Liste Contact, objektbezogene Such-/Sortieranweisung, sichtbare IDs/Objekte können rechtebedingt gefiltert werden.
+- [Kontaktschema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/Contact.json): ID, Fullname, PrimaryOrganisationID, OrganisationIDs, ValidID; Email nur nach doppeltem Opt-in. AssignedUserID/Login/User sind ausdrücklich keine Kontaktidentität dieser Integration.
+- [General-Suchfelder](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Contact/General.pm): Firstname/Lastname CONTAINS. [Kontakt-ID](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Contact/ContactID.pm): ID ist numerisch sortierbar. [Organisationsfilter](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Contact/OrganisationID.pm): OrganisationID EQ NUMERIC berücksichtigt Mitgliedschaft; PrimaryOrganisationID ist ein anderes Suchfeld.
+- [Ticketschema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/Ticket.json): TicketID sowie ContactID und OrganisationID (letztere als String beschrieben). Ausschließlich kanonische numerische Strings werden als Zuordnungs-IDs akzeptiert; keine freie URL-/Pfadverwendung.
+- [OrganisationGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Organisation/OrganisationGet.pm) und [Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/Organisation.json): gezielter Einzelabruf nur für die vom Ticket referenzierte Organisation; Ausgabe ID/Name/Number ohne Adressen, Elternauflösung oder Kontaktlisten.
+
+Verifikationsstand zunächst: durch öffentliche Backendquellen und synthetische Tests belegt,
+**noch nicht live für diese Version verifiziert**. Keine allgemeine Verfügbarkeitszusage für
+jede Start-/Pro-Installation. Liste/Einzelabruf/Search und Ticketbeziehungen werden getrennt
+bewertet; ein erfolgreicher Kontaktabruf beweist keinen Organisationszugriff.
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
