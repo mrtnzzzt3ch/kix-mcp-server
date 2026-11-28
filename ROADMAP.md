@@ -158,7 +158,8 @@
 - [x] Belegter API-Vertrag und Legacy-Migrationsnebenwirkung untersucht.
 - [x] Metadatenliste ohne Downloads, eigener standardmäßig deaktivierter Schalter.
 - [x] 900 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Prüfung.
-- [ ] Release-/CI-Nachweis nach Veröffentlichung ergänzen.
+- [x] v0.19.0 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
+  Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
 2. Kontakte – 0.12 veröffentlicht und lesend live bestätigt.
 3. Organisationen – 0.13 als historical-commit veröffentlicht, main/Tag-CI Ubuntu/macOS grün.
