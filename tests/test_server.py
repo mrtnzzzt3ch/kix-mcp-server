@@ -53,6 +53,8 @@ async def test_mcp_exposes_diagnostics_and_ticket_reads():
             "kix_create_ticket",
             "kix_prepare_ticket_note",
             "kix_add_ticket_note",
+            "kix_prepare_ticket_state",
+            "kix_set_ticket_state",
         ]
         tool = tools[0]
         assert not tool.inputSchema.get("required")

@@ -3,8 +3,8 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.8.0** ergänzt interne Notizen an bestehenden Tickets mit zielgebundener
-Vorschau und unabhängiger Freigabe. Die kontrollierte Ticketanlage bleibt verfügbar. Das separate Testdaten-CLI bleibt verfügbar.
+Version **0.9.0** ergänzt gezielte Statusänderungen mit zielgebundener Vorschau und
+unabhängiger Freigabe. Interne Notizen an bestehenden Tickets bleiben verfügbar. Die kontrollierte Ticketanlage bleibt verfügbar. Das separate Testdaten-CLI bleibt verfügbar.
 Der MCP-Server bietet weiterhin gezielte Ticket-Recherche nach exakter Nummer, Zeiträumen,
 Besitzer und Verantwortlichem sowie zusätzliche Ticketdetails. Historie und gemeinsame
 Zeitleiste aus 0.4 bleiben verfügbar.
@@ -214,7 +214,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
@@ -336,7 +336,8 @@ lokaler Prüfung/Freigabe mit `kix-write show` und `kix-write approve` kann
 separate Schreibkonfiguration, keine Owner-/Mail-/Attachment-Funktionen.
 
 Ablauf, Konfiguration und Grenzen: [docs/mcp-ticket-creation.md](docs/mcp-ticket-creation.md).
-Die sieben Recherchewerkzeuge bleiben erhalten; 0.8 ergänzt zwei weitere Notizwerkzeuge.
+Die sieben Recherchewerkzeuge bleiben erhalten; 0.8 ergänzt zwei weitere Notizwerkzeuge,
+0.9 zwei Werkzeuge für gezielte Statusänderungen.
 Die neue Freigabekette ist mit synthetischen Mocks und nach eigener Freigabe mit genau
 einer Live-Anlage über MCP-STDIO geprüft. Dauerhaft bleibt Schreiben deaktiviert.
 Der Pilot ist keine weitere Schreibfreigabe.
@@ -347,7 +348,21 @@ Der Pilot ist keine weitere Schreibfreigabe.
 `kix_prepare_ticket_note` liest und bindet das Zielticket; `kix_add_ticket_note` hängt nach
 lokaler show/approve-Freigabe genau eine interne Klartextnotiz an. Eigener zusätzlicher
 Notizschalter, vor Ausführung frischer Zielvergleich, keine blinden Wiederholungen.
-Insgesamt elf MCP-Werkzeuge sichtbar; Schreiben bleibt standardmäßig deaktiviert.
+Insgesamt dreizehn MCP-Werkzeuge sichtbar; Schreiben bleibt standardmäßig deaktiviert.
 
 Details und Grenzen: [docs/internal-ticket-notes.md](docs/internal-ticket-notes.md).
-Neue Live-Notizen sind noch nicht geprüft und brauchen eine eigene konkrete Freigabe.
+Der separat freigegebene 0.8-Live-Notizpilot ist bestätigt; weitere Live-Notizen brauchen
+eine eigene konkrete Freigabe.
+
+
+## Gezielte Statusänderungen (0.9)
+
+`kix_prepare_ticket_state(ticket_id, state_id)` bindet Ticket und Statusdefinition an einen
+privaten Vorschlag. Nach unabhängiger lokaler Freigabe führt `kix_set_ticket_state(plan_id,
+sha256)` genau einen StateID-PATCH aus und prüft ihn lesend nach. Standardmäßig deaktiviert,
+eigener Schalter und Zielstatusliste; keine Wartestatus. Mögliche Entsperrung beim Schließen
+wird in der Vorschau angezeigt. Unklare Ergebnisse blockieren weitere Statuspläne für
+dasselbe lokale API-Ziel/Ticket. Der separat freigegebene Pilot open → closed an einem
+synthetischen Testticket ist bestätigt; weitere Live-Wechsel brauchen eine eigene Freigabe.
+
+Konfiguration, Freigabeablauf, Nebenwirkungen und Grenzen: [Statusänderungen](docs/ticket-state-changes.md).

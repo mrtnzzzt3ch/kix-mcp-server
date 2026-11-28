@@ -363,3 +363,31 @@ Live auf KIX 18.38.0.0 am 28.11.2026: Notiz zunächst abgewiesen bei CR ohne U; 
 betreiberseitiger Ergänzung von Resource /tickets/{ticketId} UPDATE und Base::Ticket * UPDATE
 erfolgreich. Das bestätigt diese konkrete Konstellation, keine universelle minimale
 Rechtekonfiguration aller Start-/Pro-Versionen. Keine Rollenänderung durch MCP.
+
+
+## Gezielte Statusänderungen (0.9)
+
+Quellen: offizieller Backend-Stand b048c26e3e569bcbecd35b221663ff79c83506ef.
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+  PATCH /tickets/{TicketID}, GET /system/ticket/states/{StateID} und
+  GET /system/ticket/states/types/{StateTypeID}.
+- [TicketPatchRequest](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketPatchRequest.json):
+  Ticket.StateID ist belegtes Ganzzahlfeld. Diese Integration sendet keine weiteren Felder.
+- [TicketUpdate](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/TicketUpdate.pm):
+  Rückgabe TicketID als String, close-Präfix löst TicketLockSet(unlock) aus, bevor StateSet
+  abgeschlossen ist; pending-Präfix benötigt PendingTime. Fehler können Teilwirkungen haben.
+  MarkAsSeen würde Flags schreiben und wird niemals gesendet.
+- [TicketStateGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/TicketState/TicketStateGet.pm):
+  Envelope TicketState; belegte Felder ID, Name, TypeID, ValidID aus TicketState-Schema.
+- [StateTypeGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/StateType/StateTypeGet.pm):
+  Envelope StateType mit ID (direkt aus Route, ggf. String) und Name. IDs werden streng
+  auf positive Ganzzahlen bzw. kanonische positive Dezimalstrings geprüft und rückgebunden.
+
+Status: Quellen und synthetische Vertrags-/Fehler-/Sicherheitsgrenztests geprüft.
+Kein Live-PATCH ausgeführt; diese Schreibberechtigung und Editionskompatibilität bleiben
+auf der Zielinstallation unbestätigt. Der erfolgreiche 0.8-Notizpilot beweist sie nicht.
+Keine Status-ID oder Statustyp-ID wird installationsübergreifend fest angenommen.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

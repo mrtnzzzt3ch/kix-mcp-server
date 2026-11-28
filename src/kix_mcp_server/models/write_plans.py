@@ -6,6 +6,7 @@ from pydantic import Field, HttpUrl
 
 from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
 from kix_mcp_server.models.seed import SeedModel
+from kix_mcp_server.models.states import StateDefinition, StateReceipt
 
 
 class TicketProposal(SeedModel):
@@ -37,11 +38,38 @@ class NoteProposal(SeedModel):
     payload: CreateArticle
 
 
+class StateTarget(NoteTarget):
+    state_name: str | None = Field(default=None, max_length=1024)
+    changed_at: str = Field(min_length=1, max_length=128)
+    owner_id: int = Field(gt=0)
+    responsible_id: int = Field(gt=0)
+    lock_id: int = Field(gt=0)
+    lock_name: str = Field(min_length=1, max_length=1024)
+
+
+class StateProposal(SeedModel):
+    operation: Literal["set_state"]
+    plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    target_url: HttpUrl
+    writer_login: str
+    expires_at: int
+    target: StateTarget
+    new_state: StateDefinition
+    may_unlock: bool
+
+
+class StatePreview(StateProposal):
+    sha256: str
+    approval_required: bool = True
+    state: Literal["planned", "pending", "confirmed"] = "planned"
+
+
 class StoredTicketPlan(SeedModel):
-    proposal: TicketProposal | NoteProposal
+    proposal: TicketProposal | NoteProposal | StateProposal
     status: Literal["planned", "pending", "confirmed"] = "planned"
     ticket_id: int | None = Field(default=None, gt=0)
     article_id: int | None = Field(default=None, gt=0)
+    state_receipt: StateReceipt | None = None
 
 
 class PlanApproval(SeedModel):

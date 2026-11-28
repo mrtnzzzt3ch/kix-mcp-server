@@ -16,6 +16,8 @@ from kix_mcp_server.models.write_plans import (
     NotePreview,
     NoteProposal,
     PlanApproval,
+    StatePreview,
+    StateProposal,
     StoredTicketPlan,
     TicketCreationReceipt,
     TicketPreview,
@@ -38,7 +40,7 @@ def settings_for_writing() -> WriteSettings:
     return WriteSettings()
 
 
-def digest(proposal: TicketProposal | NoteProposal) -> str:
+def digest(proposal: TicketProposal | NoteProposal | StateProposal) -> str:
     raw = json.dumps(proposal.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode()).hexdigest()
 
@@ -82,10 +84,22 @@ def _check(stored: StoredTicketPlan, sha256: str, settings: WriteSettings) -> No
         raise KixError("Ticket plan, target or writer binding changed.")
     if isinstance(proposal, NoteProposal) and not settings.notes_enabled:
         raise KixError("Internal note writing is disabled locally.")
-    payload = proposal.target if isinstance(proposal, NoteProposal) else proposal.payload
+    payload = (
+        proposal.target if isinstance(proposal, (NoteProposal, StateProposal)) else proposal.payload
+    )
     for key in ("queue", "state", "priority", "type"):
         if getattr(payload, key + "_id") not in getattr(settings, "allowed_" + key + "_ids"):
             raise KixError("Ticket assignment is not in the local allowlist.")
+    if isinstance(proposal, StateProposal):
+        if not settings.state_change_enabled:
+            raise KixError("Ticket state changes are disabled locally.")
+        if proposal.new_state.state_id not in settings.allowed_target_state_ids:
+            raise KixError("Target state is not in the local allowlist.")
+        if proposal.may_unlock != proposal.new_state.type_name.lower().startswith("close"):
+            raise KixError("State side-effect binding is invalid.")
+        if stored.status != "confirmed" and proposal.expires_at <= int(time.time()):
+            raise KixError("Ticket plan expired; do not retry an uncertain write with a new plan.")
+        return
     article = proposal.payload if isinstance(proposal, NoteProposal) else payload.articles[0]
     if (
         article.channel_id != settings.note_channel_id
@@ -140,12 +154,20 @@ def prepare_ticket(
     return persist_proposal(proposal)
 
 
-def preview_of(stored: StoredTicketPlan) -> TicketPreview | NotePreview:
-    cls = NotePreview if isinstance(stored.proposal, NoteProposal) else TicketPreview
+def preview_of(stored: StoredTicketPlan) -> TicketPreview | NotePreview | StatePreview:
+    cls = (
+        StatePreview
+        if isinstance(stored.proposal, StateProposal)
+        else NotePreview
+        if isinstance(stored.proposal, NoteProposal)
+        else TicketPreview
+    )
     return cls(**stored.proposal.model_dump(), sha256=digest(stored.proposal), state=stored.status)
 
 
-def persist_proposal(proposal: TicketProposal | NoteProposal) -> TicketPreview | NotePreview:
+def persist_proposal(
+    proposal: TicketProposal | NoteProposal | StateProposal,
+) -> TicketPreview | NotePreview | StatePreview:
     stored = StoredTicketPlan(proposal=proposal)
     secure_directory(DIRECTORY)
     path = _path(proposal.plan_id)
@@ -158,13 +180,13 @@ def persist_proposal(proposal: TicketProposal | NoteProposal) -> TicketPreview |
     return preview_of(stored)
 
 
-def inspect_plan(plan_id: str) -> TicketPreview | NotePreview:
+def inspect_plan(plan_id: str) -> TicketPreview | NotePreview | StatePreview:
     # Inspection is available even after opt-in is disabled or a plan expires.
     with _locked(plan_id) as (_, stored):
         return preview_of(stored)
 
 
-def approve_plan(plan_id: str, sha256: str) -> TicketPreview | NotePreview:
+def approve_plan(plan_id: str, sha256: str) -> TicketPreview | NotePreview | StatePreview:
     settings = settings_for_writing()
     with _locked(plan_id) as (_, stored):
         _check(stored, sha256, settings)

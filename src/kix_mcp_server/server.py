@@ -10,6 +10,7 @@ from kix_mcp_server.tools.creation import kix_create_ticket, kix_prepare_ticket
 from kix_mcp_server.tools.diagnostics import server_info
 from kix_mcp_server.tools.history import kix_get_ticket_timeline, kix_list_ticket_history
 from kix_mcp_server.tools.notes import kix_add_ticket_note, kix_prepare_ticket_note
+from kix_mcp_server.tools.states import kix_prepare_ticket_state, kix_set_ticket_state
 from kix_mcp_server.tools.tickets import (
     kix_get_ticket,
     kix_list_ticket_articles,
@@ -73,7 +74,12 @@ def create_server() -> FastMCP:
             openWorldHint=True,
         )
     )(kix_create_ticket)
-    for tool in (kix_prepare_ticket_note, kix_add_ticket_note):
+    for tool in (
+        kix_prepare_ticket_note,
+        kix_add_ticket_note,
+        kix_prepare_ticket_state,
+        kix_set_ticket_state,
+    ):
         server.tool(
             annotations=ToolAnnotations(
                 readOnlyHint=False,

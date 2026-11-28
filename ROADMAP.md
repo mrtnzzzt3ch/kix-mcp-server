@@ -67,12 +67,18 @@
 - [x] 358 Tests, 100 % Coverage, unabhängige Nachprüfung, STDIO/Ruff/Build und Dokumentation.
 - [x] 0.8 committed/gepusht mit v0.8.0; GitHub-CI auf Linux/macOS erfolgreich.
 
+## 0.9 – Gezielte Statusänderungen
+
+- [x] Zielgebundene Vorschau und unabhängige lokale Freigabe mit separatem Opt-in.
+- [x] Nur StateID-PATCH, keine Wartestatus; mögliche Entsperrung beim Schließen sichtbar.
+- [x] Frische Ticket-/Statusprüfung, persistentes Pending und Rückprüfung.
+- [x] Lokale Zielsperre über Statuspläne hinweg; keine automatische Wiederholung.
+- [x] 423 Tests, 100 % Coverage, unabhängige Nachprüfung, Ruff/STDIO/Build erfolgreich.
 ## Weitere Reihenfolge
 
-1. Gezielte Statusänderungen mit eigener Vorschau/Freigabe.
-2. Assets – auf Nutzerwunsch vor Kontakten und Organisationen.
-3. Kontakte.
-4. Organisationen.
+1. Assets – auf Nutzerwunsch vor Kontakten und Organisationen.
+2. Kontakte.
+3. Organisationen.
 
 Konkreter Umfang und API-Verträge werden jeweils gesondert festgelegt.
 

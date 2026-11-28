@@ -126,3 +126,23 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   bestätigter Wiederholung ist historisch. Unklare Ergebnisse nicht durch Ersatzplan umgehen.
 - Neue Live-Notizen benötigen eigene operationsbezogene Freigabe. Keine Rechte automatisch
   erweitern; bisherige Ticket-Create-Rechte beweisen keine Artikel-Create-Berechtigung.
+
+
+## Gezielte Statusänderungen 0.9
+
+- Freigegebener Entwicklungsumfang: kix_prepare_ticket_state und kix_set_ticket_state.
+  Ausschließlich PATCH /tickets/{ticketId} mit Ticket.StateID; kein freier Ticket-Patch.
+- Zusätzliche belegte GETs /system/ticket/states/{stateId} und
+  /system/ticket/states/types/{stateTypeId} nur für ID/Name/Typ/Gültigkeit.
+- Eigener standardmäßig deaktivierter Schalter, getrennte Zielstatus-Freigabeliste.
+  Nur gültige new/open/close-Typen; pending und andere Typen ausgeschlossen.
+- Vorschau bindet Ticket samt Changed/Owner/Responsible/Lock und Statusdefinition.
+  Mögliche Entsperrung beim Schließen anzeigen; keine atomare Zielbindung behaupten.
+- Lokale unabhängige show/approve-Freigabe, 15-Minuten-TTL, frische Ticket-/Metadatenprüfung,
+  persistentes Pending vor PATCH, strenge Rückprüfung und historische Quittung.
+- Zusätzlich lokale Zielsperre über Statuspläne derselben API-URL/Ticket-ID hinweg.
+  Unklare Ergebnisse blockieren neue Statusvorbereitungen/-ausführungen; kein automatisches
+  Entfernen des Pending-Markers oder Ersatzplan als Retry. Keine verteilte Sperrgarantie.
+- Statuswechsel können weitere Jobs/Benachrichtigungen auslösen und bei Fehlern bereits
+  entsperrt haben. Keine globale Nebenwirkungsfreiheit behaupten.
+- Keine Live-Statusänderung durch Entwicklungsfreigabe erlaubt; konkrete Freigabe separat.

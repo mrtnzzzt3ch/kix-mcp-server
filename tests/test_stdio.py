@@ -30,6 +30,8 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_create_ticket",
             "kix_prepare_ticket_note",
             "kix_add_ticket_note",
+            "kix_prepare_ticket_state",
+            "kix_set_ticket_state",
         ]
         result = await client.call_tool("server_info", {})
         assert result.is_error is False
@@ -55,6 +57,8 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
                 {"ticket_id": 1, "subject": "Synthetic", "body": "Synthetic"},
             ),
             ("kix_add_ticket_note", {"plan_id": "a" * 32, "sha256": "b" * 64}),
+            ("kix_prepare_ticket_state", {"ticket_id": 1, "state_id": 2}),
+            ("kix_set_ticket_state", {"plan_id": "a" * 32, "sha256": "b" * 64}),
         ):
             disabled = await client.call_tool(name, arguments, raise_on_error=False)
             assert disabled.is_error
