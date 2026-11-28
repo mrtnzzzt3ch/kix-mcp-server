@@ -13,6 +13,8 @@ from kix_mcp_server.api.creation import TicketCreateClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
 from kix_mcp_server.models.write_plans import (
+    NotePreview,
+    NoteProposal,
     PlanApproval,
     StoredTicketPlan,
     TicketCreationReceipt,
@@ -36,7 +38,7 @@ def settings_for_writing() -> WriteSettings:
     return WriteSettings()
 
 
-def digest(proposal: TicketProposal) -> str:
+def digest(proposal: TicketProposal | NoteProposal) -> str:
     raw = json.dumps(proposal.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode()).hexdigest()
 
@@ -78,11 +80,13 @@ def _check(stored: StoredTicketPlan, sha256: str, settings: WriteSettings) -> No
         or proposal.writer_login != settings.username
     ):
         raise KixError("Ticket plan, target or writer binding changed.")
-    payload = proposal.payload
+    if isinstance(proposal, NoteProposal) and not settings.notes_enabled:
+        raise KixError("Internal note writing is disabled locally.")
+    payload = proposal.target if isinstance(proposal, NoteProposal) else proposal.payload
     for key in ("queue", "state", "priority", "type"):
         if getattr(payload, key + "_id") not in getattr(settings, "allowed_" + key + "_ids"):
             raise KixError("Ticket assignment is not in the local allowlist.")
-    article = payload.articles[0]
+    article = proposal.payload if isinstance(proposal, NoteProposal) else payload.articles[0]
     if (
         article.channel_id != settings.note_channel_id
         or article.sender_type_id != settings.agent_sender_type_id
@@ -133,6 +137,16 @@ def prepare_ticket(
     )
     stored = StoredTicketPlan(proposal=proposal)
     _check(stored, digest(proposal), settings)
+    return persist_proposal(proposal)
+
+
+def preview_of(stored: StoredTicketPlan) -> TicketPreview | NotePreview:
+    cls = NotePreview if isinstance(stored.proposal, NoteProposal) else TicketPreview
+    return cls(**stored.proposal.model_dump(), sha256=digest(stored.proposal), state=stored.status)
+
+
+def persist_proposal(proposal: TicketProposal | NoteProposal) -> TicketPreview | NotePreview:
+    stored = StoredTicketPlan(proposal=proposal)
     secure_directory(DIRECTORY)
     path = _path(proposal.plan_id)
     # UUID name must never replace an existing plan.
@@ -141,18 +155,16 @@ def prepare_ticket(
         output.write(stored.model_dump_json())
         output.flush()
         os.fsync(output.fileno())
-    return TicketPreview(**proposal.model_dump(), sha256=digest(proposal))
+    return preview_of(stored)
 
 
-def inspect_plan(plan_id: str) -> TicketPreview:
+def inspect_plan(plan_id: str) -> TicketPreview | NotePreview:
     # Inspection is available even after opt-in is disabled or a plan expires.
     with _locked(plan_id) as (_, stored):
-        return TicketPreview(
-            **stored.proposal.model_dump(), sha256=digest(stored.proposal), state=stored.status
-        )
+        return preview_of(stored)
 
 
-def approve_plan(plan_id: str, sha256: str) -> TicketPreview:
+def approve_plan(plan_id: str, sha256: str) -> TicketPreview | NotePreview:
     settings = settings_for_writing()
     with _locked(plan_id) as (_, stored):
         _check(stored, sha256, settings)
@@ -166,12 +178,14 @@ def approve_plan(plan_id: str, sha256: str) -> TicketPreview:
             output.write(approval.model_dump_json())
             output.flush()
             os.fsync(output.fileno())
-        return TicketPreview(**stored.proposal.model_dump(), sha256=sha256)
+        return preview_of(stored)
 
 
 async def create_ticket(plan_id: str, sha256: str) -> TicketCreationReceipt:
     settings = settings_for_writing()
     with _locked(plan_id) as (path, stored):
+        if not isinstance(stored.proposal, TicketProposal):
+            raise KixError("This plan is not a ticket creation plan.")
         _check(stored, sha256, settings)
         approval = PlanApproval.model_validate_json(
             read_private(DIRECTORY / f"{plan_id}.approval.json")
@@ -187,6 +201,7 @@ async def create_ticket(plan_id: str, sha256: str) -> TicketCreationReceipt:
                 "Ticket creation is uncertain; manual review required. No new write sent."
             )
         async with TicketCreateClient(settings) as client:
+            _check(stored, sha256, settings)
             stored = stored.model_copy(update={"status": "pending"})
             save_journal(path, stored)
             ticket_id = await client.create_ticket(stored.proposal.payload)

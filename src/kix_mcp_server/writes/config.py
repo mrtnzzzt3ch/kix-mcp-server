@@ -24,6 +24,7 @@ class WriteSwitch(BaseSettings):
 
 class WriteSettings(KixSettings):
     model_config = CONFIG
+    notes_enabled: bool = False
     note_channel_id: int = Field(gt=0)
     agent_sender_type_id: int = Field(gt=0)
     allowed_queue_ids: tuple[PositiveID, ...] = Field(min_length=1, max_length=100)

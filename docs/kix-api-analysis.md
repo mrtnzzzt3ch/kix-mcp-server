@@ -318,3 +318,32 @@ und keine weitere Ticket-Schreibfreigabe aus dem Entwicklungsauftrag abgeleitet.
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+## 0.8: interne Notizen an bestehenden Tickets
+
+Neue Geschäftsoperation: POST /tickets/{ticketId}/articles, Body {"Article": ...},
+HTTP 201 mit positiver ganzzahliger ArticleID. Belegt durch die offizielle
+[REST-v1-Dokumentation](https://docs.kixdesk.com/downloads/KIX-RestAPI.html) und
+[ArticleCreate.pm](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/ArticleCreate.pm),
+Response Code Object.Created mit ArticleID. Die verwendeten Artikel-Payloadfelder entsprechen
+dem bereits in 0.6/0.7 belegten TicketArticlePostItem; keine freien Empfänger, Attachments,
+Owner- oder DynamicField-Parameter.
+
+Gezielter GET /tickets/{ticketId}/articles/{articleId} belegt durch
+[ArticleGet.pm](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/ArticleGet.pm).
+Bei einer Artikel-ID liefert die Operation ein einzelnes Article-Objekt. In der geprüften
+Operation keine ArticleFlagSet-/ArticleFlagDelete-/MarkAsSeen-Aufrufe. Es werden weder
+Seen-/Flag-Parameter noch zusätzliche schreibende Unterressourcen verwendet.
+
+Vorbereitung liest das vorhandene Ticket und bindet seine ID/Nummer/Titel/Zuordnungen/Changed
+an den lokalen Plan; vor POST wird erneut verglichen. Keine API-seitige Atomizität/If-Match
+behauptet. Lokale Freigabe/TTL sind keine KIX-Protokollparameter. Artikelanlage kann weitere
+Berechtigungen und installierte Automatisierungen betreffen, die durch Dokumentation/Mocks
+nicht als live bestätigt gelten. Keine Rechteänderung im Entwicklungsauftrag vorgenommen.
+
+Verifikationsstatus: öffentliche Quellen, synthetische Erfolgs-/Fehler-/Grenztests und
+MCP-Verträge. Noch keine Live-Notiz über diese neue Kette; keine Editions-/Versionsgarantie.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

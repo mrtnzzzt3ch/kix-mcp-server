@@ -308,3 +308,26 @@ def test_private_mcp_write_files_are_ignored():
         check=True,
     )
     assert set(result.stdout.splitlines()) == {".kix-mcp-writes/proposal.json", ".env.write"}
+
+
+async def test_ticket_plan_expiring_during_login_is_not_sent(creation, monkeypatch):
+    from kix_mcp_server.api.creation import TicketCreateClient
+    from kix_mcp_server.writes import service
+
+    async with Client(create_server()) as client:
+        plan = (await client.call_tool("kix_prepare_ticket", ARGS)).structured_content
+        approve_plan(plan["plan_id"], plan["sha256"])
+        original = TicketCreateClient.__aenter__
+
+        async def enter_and_expire(self):
+            result = await original(self)
+            monkeypatch.setattr(service.time, "time", lambda: plan["expires_at"])
+            return result
+
+        monkeypatch.setattr(TicketCreateClient, "__aenter__", enter_and_expire)
+        result = await client.call_tool(
+            "kix_create_ticket",
+            {key: plan[key] for key in ["plan_id", "sha256"]},
+            raise_on_error=False,
+        )
+    assert result.is_error and creation["created"] is None

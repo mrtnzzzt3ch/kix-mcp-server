@@ -56,7 +56,25 @@
 - [x] Einmalige Anlage mit strengem GET-Nachweis und dauerhaftem Pending bei Unsicherheit.
 - [x] Gemeinsamer fester API-Vertrag für Seed-CLI und neue MCP-Funktion.
 - [x] 321 Tests mit 100 % Coverage, unabhängige Nachprüfung, Ruff und Paketbau erfolgreich.
+- [x] 0.7 committed/gepusht mit v0.7.0; GitHub-CI auf Linux/macOS erfolgreich.
+
+## 0.8 – Interne Notizen an bestehenden Tickets
+
+- [x] Zielgebundene Vorschau mit Ticketnummer/Titel, geprüften Zuordnungen und Änderungszeit.
+- [x] Eigener standardmäßig deaktivierter Notizschalter, unabhängige lokale Planfreigabe.
+- [x] Einmaliges Append mit frischer Zielprüfung und strikter Artikel-ID-/Klartextprüfung.
+- [x] Operationsgetrennte Pläne; bestehende 0.7-Proposal-Digests bleiben kompatibel.
+- [x] 358 Tests, 100 % Coverage, unabhängige Nachprüfung, STDIO/Ruff/Build und Dokumentation.
 - [ ] Commit/Push nach ausdrücklichem Auftrag.
+
+## Weitere Reihenfolge
+
+1. Gezielte Statusänderungen mit eigener Vorschau/Freigabe.
+2. Assets – auf Nutzerwunsch vor Kontakten und Organisationen.
+3. Kontakte.
+4. Organisationen.
+
+Konkreter Umfang und API-Verträge werden jeweils gesondert festgelegt.
 
 ## Später – getrennt zu beauftragen
 

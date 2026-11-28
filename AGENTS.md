@@ -109,3 +109,20 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Bestätigte Wiederholung ist nur eine gespeicherte Quittung, keine aktuelle Ticketprüfung.
 - .kix-mcp-writes/ enthält potenziell vertrauliche Daten und bleibt ignoriert. Keine lokalen
   Pläne/Freigaben ins Repository. Dateischreib-/Shellrechte sind eine separate Vertrauensgrenze.
+
+
+## Interne Notizen 0.8
+
+- kix_prepare_ticket_note liest das Zielticket und bindet ID, Nummer, Titel, Zuordnungen
+  und Changed-Zeit an den lokalen Vorschlag. Auth/Logout sind dabei Nebenwirkungen.
+- Eigener Schalter KIX_WRITE_NOTES_ENABLED=false zusätzlich zum allgemeinen Write-Opt-in.
+  Bestehende lokale show/approve-Freigabe gilt getrennt für die Operation add_note.
+- Ausschließlich POST /tickets/{ticketId}/articles mit einem internen Klartextartikel und
+  GET /tickets/{ticketId}/articles/{articleId} zur strengen ID-/Inhaltsprüfung ergänzen.
+- Keine E-Mail-/Attachment-/Flag-Funktionen und keine direkten Ticket-Feldupdates anbieten.
+- Vor POST Target erneut lesen und Snapshot vergleichen; Frist nach Netzvorbereitung
+  erneut prüfen. Kein atomarer Serververgleich oder stabiler Snapshot wird behauptet.
+- Pending vor POST, keine automatischen Wiederholungen/Reparaturen, Quittung bei identischer
+  bestätigter Wiederholung ist historisch. Unklare Ergebnisse nicht durch Ersatzplan umgehen.
+- Neue Live-Notizen benötigen eigene operationsbezogene Freigabe. Keine Rechte automatisch
+  erweitern; bisherige Ticket-Create-Rechte beweisen keine Artikel-Create-Berechtigung.

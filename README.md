@@ -3,8 +3,8 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.7.0** ergänzt kontrollierte Ticketanlage über MCP mit lokaler Vorschau
-und unabhängiger Freigabe. Das separate Testdaten-CLI bleibt verfügbar.
+Version **0.8.0** ergänzt interne Notizen an bestehenden Tickets mit zielgebundener
+Vorschau und unabhängiger Freigabe. Die kontrollierte Ticketanlage bleibt verfügbar. Das separate Testdaten-CLI bleibt verfügbar.
 Der MCP-Server bietet weiterhin gezielte Ticket-Recherche nach exakter Nummer, Zeiträumen,
 Besitzer und Verantwortlichem sowie zusätzliche Ticketdetails. Historie und gemeinsame
 Zeitleiste aus 0.4 bleiben verfügbar.
@@ -214,7 +214,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
@@ -336,7 +336,18 @@ lokaler Prüfung/Freigabe mit `kix-write show` und `kix-write approve` kann
 separate Schreibkonfiguration, keine Owner-/Mail-/Attachment-Funktionen.
 
 Ablauf, Konfiguration und Grenzen: [docs/mcp-ticket-creation.md](docs/mcp-ticket-creation.md).
-Die sieben Recherchewerkzeuge bleiben erhalten; insgesamt neun MCP-Werkzeuge sichtbar.
+Die sieben Recherchewerkzeuge bleiben erhalten; 0.8 ergänzt zwei weitere Notizwerkzeuge.
 Die neue Freigabekette ist mit synthetischen Mocks und nach eigener Freigabe mit genau
 einer Live-Anlage über MCP-STDIO geprüft. Dauerhaft bleibt Schreiben deaktiviert.
 Der Pilot ist keine weitere Schreibfreigabe.
+
+
+## Interne Notizen (0.8)
+
+`kix_prepare_ticket_note` liest und bindet das Zielticket; `kix_add_ticket_note` hängt nach
+lokaler show/approve-Freigabe genau eine interne Klartextnotiz an. Eigener zusätzlicher
+Notizschalter, vor Ausführung frischer Zielvergleich, keine blinden Wiederholungen.
+Insgesamt elf MCP-Werkzeuge sichtbar; Schreiben bleibt standardmäßig deaktiviert.
+
+Details und Grenzen: [docs/internal-ticket-notes.md](docs/internal-ticket-notes.md).
+Neue Live-Notizen sind noch nicht geprüft und brauchen eine eigene konkrete Freigabe.

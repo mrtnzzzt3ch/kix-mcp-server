@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from kix_mcp_server.api.client import ARTICLE_FIELDS, KixClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
-from kix_mcp_server.models.creation import TicketCreatePayload
+from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
 
 
 class _Created(BaseModel):
@@ -77,3 +77,50 @@ class TicketCreateClient(KixClient):
             and article.subject == expected.subject
             and article.body == expected.body
         )
+
+    async def add_internal_note(self, ticket_id: int, payload: CreateArticle) -> int:
+        if type(ticket_id) is not int or ticket_id < 1:
+            raise KixError("Expected a positive integer ticket ID.")
+        data = await request_json(
+            self._http,
+            "POST",
+            f"tickets/{ticket_id}/articles",
+            expected=201,
+            headers=self._headers(),
+            json={"Article": payload.model_dump(mode="json", by_alias=True)},
+        )
+        try:
+            result = _CreatedNote.model_validate(data)
+        except ValidationError:
+            raise KixError("KIX note result is uncertain: invalid article ID.") from None
+        return result.article_id
+
+    async def verify_internal_note(
+        self, ticket_id: int, article_id: int, payload: CreateArticle
+    ) -> bool:
+        if any(type(value) is not int or value < 1 for value in (ticket_id, article_id)):
+            raise KixError("Expected positive integer ticket and article IDs.")
+        data = await request_json(
+            self._http,
+            "GET",
+            f"tickets/{ticket_id}/articles/{article_id}",
+            headers=self._headers(),
+            params={"fields": ARTICLE_FIELDS},
+        )
+        try:
+            article = _CreatedArticle.model_validate(data.get("Article"))
+        except ValidationError:
+            return False
+        mime = (article.mime_type or article.content_type or "").split(";", 1)[0].strip().lower()
+        return (
+            article.ticket_id == ticket_id
+            and article.article_id == article_id
+            and mime == "text/plain"
+            and article.subject == payload.subject
+            and article.body == payload.body
+        )
+
+
+class _CreatedNote(BaseModel):
+    model_config = ConfigDict(strict=True, hide_input_in_errors=True)
+    article_id: int = Field(validation_alias="ArticleID", gt=0)
