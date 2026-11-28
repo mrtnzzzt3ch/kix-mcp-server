@@ -341,3 +341,18 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   mit bisherigen Such-/Zeit-/Zuordnungsfiltern kombinieren, serverseitige Rechte beachten.
 - Keine Kundengesamtsicht, Snapshot- oder Gesamtzahlgarantie; keine Live-Zuordnungsänderung
   allein für positiven Filtertest. Fehlende positive Live-Daten ausdrücklich kennzeichnen.
+
+## Ticket-Anhangsmetadaten 0.19
+
+- kix_list_ticket_article_attachments: ausschließlich GET
+  /tickets/{ticketId}/articles/{articleId}/attachments mit Attachment.ID/Filename/ContentType/FilesizeRaw.
+- KIX_ATTACHMENTS_ENABLED=false; vor Credentials/Auth/Netzwerk prüfen. Backend kann bei
+  article.attachment_count IS NULL Legacy-Metadaten migrieren (INSERT/UPDATE). Keine
+  Live-GETs ohne Betreiberprüfung/Aktivierungsentscheidung; keine automatische Migration.
+- Keine Content-/ZIP-/Einzeldateiabfragen, Includes/Expands oder externen Abrufe.
+  ContentToken und unerwartete sensible Felder lokal verwerfen; Dateinamen untrusted.
+- Positive Integer-IDs, limit1..100/offset>=0, numerische Attachment.ID-Sortierung;
+  doppelte/unsortierte/zu große Seiten ablehnen. count nur Seitengröße. Elternbindung
+  erfolgt im belegten Backend, nicht aus fehlenden Eltern-IDs in der Antwort ableiten.
+- Kein Nachweis globaler Schreibfreiheit, vollständiger Rechte oder serverseitiger
+  Aufwandsgrenzen. Keine Live-Schreibfreigabe aus Entwicklungs-/Veröffentlichungsauftrag.

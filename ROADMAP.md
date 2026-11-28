@@ -148,10 +148,17 @@
 - [ ] Positiver Organisationsfilter benötigt bereits entsprechend zugeordnetes Testticket.
 - [x] 870 Tests, 100 % Statement-/Branch-Coverage, Ruff und Build erfolgreich.
 - [x] Unabhängige Nachprüfung ohne offene Befunde.
-- [ ] Automatischen Release-/CI-Nachweis nach Abschluss ergänzen.
+- [x] v0.18.0 als historical-commit veröffentlicht; main-/Tag-CI auf Ubuntu/macOS erfolgreich.
+  Tatsächliche CI-Links im Integrationsnachweis ergänzt.
 
 ## Weitere Reihenfolge
 
+### 0.19 – Ticketartikel-Anhangsmetadaten
+
+- [x] Belegter API-Vertrag und Legacy-Migrationsnebenwirkung untersucht.
+- [x] Metadatenliste ohne Downloads, eigener standardmäßig deaktivierter Schalter.
+- [x] 900 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Prüfung.
+- [ ] Release-/CI-Nachweis nach Veröffentlichung ergänzen.
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
 2. Kontakte – 0.12 veröffentlicht und lesend live bestätigt.
 3. Organisationen – 0.13 als historical-commit veröffentlicht, main/Tag-CI Ubuntu/macOS grün.

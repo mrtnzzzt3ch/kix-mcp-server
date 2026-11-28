@@ -628,3 +628,32 @@ oder Kontakt-/Organisationsabfragen innerhalb der Suche. Neue positive Integer-A
 AND-Bedingungen mit bestehenden Filtern kombinieren; keine neue EMPTY/0-/Rohfilterfunktion.
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+Öffentlicher Backend-Stand `b048c26e3e569bcbecd35b221663ff79c83506ef`:
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+  GET `/tickets/:TicketID/articles/:ArticleID/attachments`.
+- [ArticleAttachmentSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/ArticleAttachmentSearch.pm):
+  prüft Artikelzugehörigkeit zum Ticket; ruft intern ArticleAttachmentGet auf. Default
+  StripPlainBodyAsAttachment=3; keine HTMLBodyAsAttachment-/NoInlineAttachments-Option setzen.
+- [ArticleAttachmentGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/ArticleAttachmentGet.pm):
+  ohne Content-Include `NoContent=1`; erzeugt trotzdem ContentToken. Kein Einzeldatei-GET
+  durch unseren Client. Content/ContentToken auch lokal verwerfen.
+- [ArticleStorage](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/Ticket/ArticleStorage.pm):
+  echte Metadaten heißen ID (nicht das Beispiel-Feld AttachmentID), Filename, ContentType,
+  FilesizeRaw. **GET-Nebenwirkung:** IndexRaw und ArticleAttachment rufen
+  `_CheckAndSwitchArticleAttachmentMeta`; bei NULL attachment_count folgt
+  `_ArticleStorageSwitch` mit INSERT article_attachment und UPDATE article. Der
+  NoContent-Schalter verhindert diese Migration nicht.
+
+Deshalb eigenes standardmäßig deaktiviertes KIX_ATTACHMENTS_ENABLED vor Credentials/Auth.
+Kein NoWrite-Parameter belegt; keine Live-Aktivierung/Migration freigegeben. Allgemeine
+objektqualifizierte Feldauswahl und numerische ID-Sortierung/Paging wie bei bestehenden
+Sammlungen; Backend bereitet die Anhangsliste vor Paging auf. Keine Serveraufwandsgrenze
+aus limit ableiten. Die Antwort enthält keine Eltern-IDs; Elternbindung ist Backend-Prüfung,
+keine unabhängige clientseitige Rückbindung. Auth und Logout bleiben Seiteneffekte.
+
+Verifikation: Quellcodebeleg und synthetische Mock-/MCP-Tests; **kein Live-Nachweis** für
+diese Route, ihre Projektion oder positive Anhangsdatensätze auf KIX 18.38.0.0.
+Verfügbarkeit in allen Start-/Pro-Installationen nicht behaupten. Bedienung und
+Betreiberprüfung: [attachments.md](attachments.md).

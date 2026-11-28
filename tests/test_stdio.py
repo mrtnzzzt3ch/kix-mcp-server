@@ -25,6 +25,7 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_get_ticket",
             "kix_search_tickets",
             "kix_list_ticket_articles",
+            "kix_list_ticket_article_attachments",
             "kix_list_ticket_history",
             "kix_get_ticket_timeline",
             "kix_list_assets",
@@ -168,6 +169,12 @@ async def test_faq_stdio_disabled_without_credentials_or_network():
         command=sys.executable, args=["-m", "kix_mcp_server"], keep_alive=False
     )
     async with Client(transport, timeout=15) as client:
+        attachment = await client.call_tool(
+            "kix_list_ticket_article_attachments",
+            {"ticket_id": 1, "article_id": 1},
+            raise_on_error=False,
+        )
+        assert attachment.is_error and "disabled locally" in attachment.content[0].text
         for name, args in (
             ("kix_list_faq_articles", {}),
             ("kix_search_faq_articles", {"query": "synthetic"}),

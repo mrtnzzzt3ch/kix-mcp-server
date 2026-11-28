@@ -3,7 +3,10 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.18.0** ergänzt die Ticketsuche nach direkt zugewiesenem Kontakt und Organisation:
+Version **0.19.0** ergänzt [Anhangsmetadaten](docs/attachments.md) für Ticketartikel.
+Standardmäßig deaktiviert: Der KIX-GET kann alte Metadaten migrieren. Keine Downloads.
+
+0.18 ergänzt die Ticketsuche nach direkt zugewiesenem Kontakt und Organisation:
 [Kundenkontextsuche](docs/ticket-customer-search.md).
 Die verbundene ID-basierte Endpunktdiagnose aus 0.17 bleibt verfügbar:
 [Verbindungsdiagnose](docs/connection-diagnostics.md). Das lokale server_info bleibt netzwerkfrei.
@@ -124,6 +127,7 @@ beenden und neu starten, damit neuer Code und die Toolliste geladen werden.
 | `kix_list_ticket_history` | `ticket_id`, `limit` (1–100, Standard 50), `offset` | Protokollierte Änderungen mit Bearbeiter-ID und optionalem Login |
 | `kix_get_ticket_timeline` | `ticket_id`, `max_pages` (1–5, Standard 3), `history_offset`, `article_offset`, `max_body_chars` | Historie und Kommunikation gemeinsam, mit begrenzten Folgeabfragen |
 | `kix_list_ticket_articles` | `ticket_id`, `limit` (1–20, Standard 10), `offset`, `max_body_chars` (200–20000, Standard 4000) | Kommunikation als begrenzter Klartext |
+| `kix_list_ticket_article_attachments` | `ticket_id`, `article_id`, `limit` (1–100), `offset` | Anhangsmetadaten; standardmäßig deaktiviert, keine Downloads |
 | `kix_list_assets` | `limit` (1–100), `offset` | Begrenzte Asset-Seite, feste ID-Sortierung |
 | `kix_search_assets` | `query`, `asset_number`, Klassen-/Einsatz-/Vorfallsstatus-ID, `limit`, `offset` | Suche im aktuellen Bestand vor Paginierung |
 | `kix_get_asset` | `asset_id` (interne ConfigItemID) | Einzelasset mit Versions-ID und Zeitstempeln, ohne klassenspezifische Daten |
@@ -233,7 +237,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
