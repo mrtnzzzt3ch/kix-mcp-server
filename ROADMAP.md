@@ -74,9 +74,15 @@
 - [x] Frische Ticket-/Statusprüfung, persistentes Pending und Rückprüfung.
 - [x] Lokale Zielsperre über Statuspläne hinweg; keine automatische Wiederholung.
 - [x] 423 Tests, 100 % Coverage, unabhängige Nachprüfung, Ruff/STDIO/Build erfolgreich.
+## 0.10 – Lesende Assets
+
+- [x] Asset-Liste, validierte Suche und Einzelabruf mit vorhandener Leser-Session.
+- [x] Kleine Projektion mit Backend-Namen, aktuelle Statusfilter, feste ID-Sortierung.
+- [x] Keine klassenspezifischen Rohdaten, Versionsinhalte, Bilder oder Schreiboperationen.
+- [x] 482 Tests, 100 % Coverage, unabhängige Nachprüfung, Ruff/STDIO/Build erfolgreich.
 ## Weitere Reihenfolge
 
-1. Assets – auf Nutzerwunsch vor Kontakten und Organisationen.
+1. Assets – 0.10 Basisrecherche live bestätigt; klassenspezifische Details später abgrenzen.
 2. Kontakte.
 3. Organisationen.
 

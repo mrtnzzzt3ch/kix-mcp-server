@@ -391,3 +391,55 @@ Keine Status-ID oder Statustyp-ID wird installationsübergreifend fest angenomme
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+## Lesende Assets (0.10)
+
+Öffentliche Quellen: offizieller Backend-Stand b048c26e3e569bcbecd35b221663ff79c83506ef.
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+  GET /cmdb/configitems und GET /cmdb/configitems/{ConfigItemID}.
+- [ConfigItemSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemSearch.pm):
+  ObjectSearch auf ConfigItem, Pagination vor ergänzendem ConfigItemGet, Envelope ConfigItem
+  als Liste auch bei einem Treffer. Kein Treffer liefert leere Liste.
+- [ConfigItemGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemGet.pm):
+  Einzelobjekt im Envelope ConfigItem; CurrentVersion/LinkCount nur bei angefordertem include.
+  Diese Integration fordert keine includes an.
+- [ITSMConfigItem::ConfigItemGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem.pm):
+  ConfigItemID, Number, Name, ClassID, LastVersionID, CurDeplStateID, CurInciStateID,
+  CreateTime/ChangeTime aus configitem. Class aus Klassenliste; CurDeplState/CurInciState
+  aus Katalogdaten, bei fehlenden Status-IDs möglicherweise nicht ergänzt.
+  **Schema-Abweichung:** Number und die aktuellen Statusnamen fehlen im öffentlichen
+  ConfigItem.json-Schema, sind aber im genannten Backend-Kern ausdrücklich belegt.
+- [Suchfeldmodule ConfigItem](https://github.com/kix-service-software/kix-backend/tree/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/ConfigItem):
+  Name/Number CONTAINS, Number EQ, ClassID/DeplStateID/InciStateID EQ (NUMERIC).
+  Ohne PreviousVersionSearch beziehen sich die Statusfilter auf ci.cur_depl_state_id und
+  ci.cur_inci_state_id. ConfigItemID ist numerisch sortierbar. Suchbaum unter ConfigItem,
+  query als direkte Name/Number-Bedingungen in ConfigItem.OR; übrige Bedingungen
+  in einer danebenstehenden ConfigItem.AND-Gruppe (keine verschachtelten Gruppen).
+- [CMDB/Common](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/Common.pm):
+  Zusätzliche ConfigItem-Basisprüfung anhand ClassID; Ressourcenrechte allein beweisen
+  nicht die Sichtbarkeit aller Asset-Klassen. Keine zusätzlichen Administratorrechte anfordern.
+
+API-Feldauswahl immer ConfigItem.qualifiziert, lokal strikt auf die kleine Projektion
+reduziert. Begrenzte Sammlung ohne total-count-Zusage, kein stabiler Snapshot. Keine
+Versionen-/Data-/PreparedData-/Images-/Attachments-/History-Inhalte oder Asset-Schreibvorgänge.
+
+Verifikationsstatus: öffentliche Dokumentation/Backend-Quellcode und synthetische
+Vertrags-/Grenztests. **Noch nicht live auf einer Zielinstallation verifiziert.**
+Installationsbezogene Rechte, konkrete Antworten und Editionsverfügbarkeit bleiben offen;
+keine universelle Start-/Pro-Kompatibilität aus diesen Belegen ableiten.
+
+
+Live-Nachtrag 0.10 (28.11.2026): Betreiber verifizierte Basisrecht Base::Asset. Nach dessen
+Rollenanpassung API-/MCP-Liste und exakte Nummernsuche erfolgreich mit leerer Seite.
+Query-Suche zunächst HTTP 400: Verschachtelte OR-Gruppe enthielt kein Field. Belegt durch
+[Common.pm Suchvalidierung](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Common.pm#L1890):
+AND/OR müssen direkt Feldbedingungen enthalten; keine rekursive Gruppierung. Nach rotem
+Regressionstest Suchbaum auf nebengeordnete OR-/AND-Gruppen korrigiert, keine leere
+AND-Gruppe. Live-MCP-Liste, query=MCP und exakte Nummernsuche anschließend erfolgreich
+mit null sichtbaren Assets. Positive Filtertreffer und Einzelabruf noch nicht live bestätigt.
+Keine Asset-Schreiboperation oder pauschale Editionsgarantie.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

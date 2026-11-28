@@ -26,6 +26,9 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_list_ticket_articles",
             "kix_list_ticket_history",
             "kix_get_ticket_timeline",
+            "kix_list_assets",
+            "kix_search_assets",
+            "kix_get_asset",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",
@@ -63,3 +66,12 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             disabled = await client.call_tool(name, arguments, raise_on_error=False)
             assert disabled.is_error
             assert "disabled locally" in disabled.content[0].text
+
+        for name, arguments in (
+            ("kix_list_assets", {}),
+            ("kix_search_assets", {"query": "synthetic"}),
+            ("kix_get_asset", {"asset_id": 1}),
+        ):
+            missing = await client.call_tool(name, arguments, raise_on_error=False)
+            assert missing.is_error
+            assert "configuration is missing or invalid" in missing.content[0].text

@@ -3,8 +3,10 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.9.0** ergänzt gezielte Statusänderungen mit zielgebundener Vorschau und
-unabhängiger Freigabe. Interne Notizen an bestehenden Tickets bleiben verfügbar. Die kontrollierte Ticketanlage bleibt verfügbar. Das separate Testdaten-CLI bleibt verfügbar.
+Version **0.10.0** ergänzt lesende Asset-Listen, gezielte Suche und Einzelabrufe.
+Statusänderungen, interne Notizen und kontrollierte Ticketanlage bleiben verfügbar;
+Schreiboperationen bleiben standardmäßig deaktiviert und unabhängig freizugeben.
+Das separate Testdaten-CLI bleibt verfügbar.
 Der MCP-Server bietet weiterhin gezielte Ticket-Recherche nach exakter Nummer, Zeiträumen,
 Besitzer und Verantwortlichem sowie zusätzliche Ticketdetails. Historie und gemeinsame
 Zeitleiste aus 0.4 bleiben verfügbar.
@@ -108,6 +110,9 @@ beenden und neu starten, damit neuer Code und die Toolliste geladen werden.
 | `kix_list_ticket_history` | `ticket_id`, `limit` (1–100, Standard 50), `offset` | Protokollierte Änderungen mit Bearbeiter-ID und optionalem Login |
 | `kix_get_ticket_timeline` | `ticket_id`, `max_pages` (1–5, Standard 3), `history_offset`, `article_offset`, `max_body_chars` | Historie und Kommunikation gemeinsam, mit begrenzten Folgeabfragen |
 | `kix_list_ticket_articles` | `ticket_id`, `limit` (1–20, Standard 10), `offset`, `max_body_chars` (200–20000, Standard 4000) | Kommunikation als begrenzter Klartext |
+| `kix_list_assets` | `limit` (1–100), `offset` | Begrenzte Asset-Seite, feste ID-Sortierung |
+| `kix_search_assets` | `query`, `asset_number`, Klassen-/Einsatz-/Vorfallsstatus-ID, `limit`, `offset` | Suche im aktuellen Bestand vor Paginierung |
+| `kix_get_asset` | `asset_id` (interne ConfigItemID) | Einzelasset mit Versions-ID und Zeitstempeln, ohne klassenspezifische Daten |
 
 Ticket-Ausgabe: `ticket_id`, `ticket_number`, `title`, `queue_id`, `state_id`, `priority_id`
 sowie `queue_name`, `state_name`, `priority_name`. Namen kommen aus dem Backend, werden
@@ -214,7 +219,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
@@ -348,7 +353,7 @@ Der Pilot ist keine weitere Schreibfreigabe.
 `kix_prepare_ticket_note` liest und bindet das Zielticket; `kix_add_ticket_note` hängt nach
 lokaler show/approve-Freigabe genau eine interne Klartextnotiz an. Eigener zusätzlicher
 Notizschalter, vor Ausführung frischer Zielvergleich, keine blinden Wiederholungen.
-Insgesamt dreizehn MCP-Werkzeuge sichtbar; Schreiben bleibt standardmäßig deaktiviert.
+Seit 0.10 insgesamt sechzehn MCP-Werkzeuge sichtbar; Schreiben bleibt standardmäßig deaktiviert.
 
 Details und Grenzen: [docs/internal-ticket-notes.md](docs/internal-ticket-notes.md).
 Der separat freigegebene 0.8-Live-Notizpilot ist bestätigt; weitere Live-Notizen brauchen
@@ -366,3 +371,15 @@ dasselbe lokale API-Ziel/Ticket. Der separat freigegebene Pilot open → closed 
 synthetischen Testticket ist bestätigt; weitere Live-Wechsel brauchen eine eigene Freigabe.
 
 Konfiguration, Freigabeablauf, Nebenwirkungen und Grenzen: [Statusänderungen](docs/ticket-state-changes.md).
+
+
+## Lesende Assets (0.10)
+
+Drei zusätzliche Werkzeuge erschließen die CMDB über den vorhandenen Leserzugang.
+Asset-Nummern bleiben Strings; Klassen-/Statusnamen kommen aus dem Backend. Die Suche
+kombiniert Name/Nummer mit exakter Nummer und Klassen-/Status-IDs. Begrenzte Seiten,
+keine Rohfilter, Schreiboperationen, Versionsinhalte oder klassenspezifischen Attribute.
+
+[Asset-Werkzeuge und Grenzen](docs/assets.md). Öffentliche Verträge und Mock-Tests sind
+geprüft. Liste, Suche und Einzelabruf sind mit einem synthetischen Testasset auch live
+über STDIO bestätigt, einschließlich negativer Klassen-/Statusfilter-Gegenproben.

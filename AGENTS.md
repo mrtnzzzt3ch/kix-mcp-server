@@ -146,3 +146,20 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Statuswechsel können weitere Jobs/Benachrichtigungen auslösen und bei Fehlern bereits
   entsperrt haben. Keine globale Nebenwirkungsfreiheit behaupten.
 - Keine Live-Statusänderung durch Entwicklungsfreigabe erlaubt; konkrete Freigabe separat.
+
+
+## Lesende Assets 0.10
+
+- Freigegebener Entwicklungsumfang: kix_list_assets, kix_search_assets, kix_get_asset.
+  Ausschließlich GET /cmdb/configitems und /cmdb/configitems/{configItemId}; keine Asset-Writes.
+- Vorhandenen Leserzugang lazy verwenden; keine eigenen Secrets in Tool-Argumenten und
+  keine Rechte automatisch ändern. Auth-/Logout-Seiteneffekte wie bei Ticket-Recherche.
+- Felder ausschließlich ConfigItem-qualifiziert: ConfigItemID, Number, Name, ClassID/Class,
+  CurDeplStateID/CurDeplState, CurInciStateID/CurInciState; im Einzelabruf zusätzlich
+  LastVersionID/CreateTime/ChangeTime. Keine include-, Data-, Versions-, Bild-/Anhangsabfragen.
+- Suche: Name OR Number CONTAINS; Number EQ als String; ClassID, DeplStateID, InciStateID
+  EQ numerisch. Aktuelle Zustände, keine PreviousVersionSearch und keine Rohfilter.
+- limit 1–100, offset >=0, feste ConfigItemID-Sortierung. count ist die Trefferzahl dieser Seite,
+  kein Gesamtbestand; keine stabile Momentaufnahme oder Vollständigkeit behaupten.
+- Fehlende optionale Namen/IDs/Zeiten null lassen, Nummern nicht in Integer umwandeln.
+  Klassenspezifische Attribute bleiben außerhalb dieses Schritts. Keine Links/Bilder abrufen.
