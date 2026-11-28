@@ -296,3 +296,18 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Suche Title CONTAINS AND Number EQ String AND optionale CategoryID EQ NUMERIC;
   mindestens eine Bedingung, limit 1–100/offset>=0, feste numerische ID-Sortierung. count nur
   Seitengröße, keine Rohfilter oder Vollständigkeits-/Snapshotbehauptung. Antwort-ID binden.
+
+
+## FAQ-Kategorien lesen 0.16
+
+- kix_list_faq_categories und kix_get_faq_category lesen nur belegte GETs
+  /system/faq/categories und /system/faq/categories/{categoryId}.
+- Nur FAQCategory.ID/Name/Fullname/ParentID/ValidID; keine Comments/Autoren/Zeitstempel,
+  Articles-/SubCategories-Includes/Expands oder rekursiven Client-Aufrufe.
+- Unabhängig vom FAQ-Artikel-Gate: Core CategoryList/CategoryGet statt FAQGet. KIX_FAQ_ENABLED
+  nicht dadurch aktivieren; keine Artikel-/Legacy-Nummernoperationen oder Geschäfts-Writes.
+- Backend-Fullname nicht als Nachweis separater Elternrechte oder vollständiger Hierarchie
+  behandeln; fehlende Pfade/Namen nicht konstruieren. Kein automatisches Rollen-Upgrade.
+- limit 1–100/offset>=0, feste FAQCategory.ID-Sortierung, count nur Seitengröße. IDs und
+  Antwortbindung streng prüfen; doppelte/unsortierte/zu große Seiten und Fehler abweisen.
+  Keine Snapshot-, Bestands- oder serverseitige Aufwandsgrenze aus der Seitengrenze ableiten.

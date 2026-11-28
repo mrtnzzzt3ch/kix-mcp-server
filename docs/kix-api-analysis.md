@@ -580,3 +580,19 @@ für jedes Backend. Umfang/Aktivierungsprüfung siehe docs/faq.md. Keine pauscha
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## 0.16 – FAQ-Kategorien unabhängig vom Artikelpfad lesen
+
+Öffentlich geprüft am 28.11.2026, Referenz weiter b048c26e3e569bcbecd35b221663ff79c83506ef:
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1): GET /system/faq/categories und /system/faq/categories/:FAQCategoryID.
+- [FAQCategorySearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/FAQ/FAQCategorySearch.pm): CategoryList, interne ID-Sammlung und CategoryGet; einzelne Rückgabe zum Listenobjekt normalisiert. API-Sortierung/Paging bleiben generisch; interne Komplettaufbereitung möglich.
+- [FAQCategoryGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/FAQ/FAQCategoryGet.pm): Einzelobjekt FAQCategory, ParentID 0 → null. SubCategories/Articles nur per Include, das hier ausdrücklich ausgeschlossen ist.
+- [Core CategoryGet/CategoryList](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/FAQ/Category.pm): SELECT und Cache, kein FAQGet-Nummern-UPDATE. Fullname wird intern über Elternnamen gebildet, dabei keine separat vom Client bestätigte Elternsicht behaupten.
+- [FAQCategory-Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/FAQCategory.json): ID,Name,Fullname,ParentID,ValidID projiziert; Comment/Autoren/Zeitstempel/Artikel/Unterkategorien ausgeschlossen.
+
+Verträge öffentlich belegt und synthetisch geprüft. Erstprobe über echten STDIO-Prozess
+mit 37 Werkzeugen: Kategorienliste verweigert, kontrollierte Client-Klassifikation HTTP 403.
+FAQ-Artikelaktivierung weiterhin false. Kein FAQArticleGet, Include oder Geschäfts-Write.
+Positiver Kategorieninhalt/-Einzelabruf auf der Zielinstallation damit **nicht live verifiziert**.
+Keine universelle Editionsverfügbarkeit oder hierarchieübergreifende Berechtigung abgeleitet.

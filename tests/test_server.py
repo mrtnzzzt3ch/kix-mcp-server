@@ -67,6 +67,8 @@ async def test_mcp_exposes_diagnostics_and_ticket_reads():
             "kix_list_faq_articles",
             "kix_search_faq_articles",
             "kix_get_faq_article",
+            "kix_list_faq_categories",
+            "kix_get_faq_category",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",

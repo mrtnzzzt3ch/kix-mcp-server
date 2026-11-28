@@ -44,6 +44,8 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_list_faq_articles",
             "kix_search_faq_articles",
             "kix_get_faq_article",
+            "kix_list_faq_categories",
+            "kix_get_faq_category",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",
@@ -172,3 +174,16 @@ async def test_faq_stdio_disabled_without_credentials_or_network():
         ):
             r = await client.call_tool(name, args, raise_on_error=False)
             assert r.is_error and "disabled locally" in r.content[0].text
+
+
+async def test_faq_category_stdio_without_reader_configuration():
+    transport = StdioTransport(
+        command=sys.executable, args=["-m", "kix_mcp_server"], keep_alive=False
+    )
+    async with Client(transport, timeout=15) as client:
+        for name, args in (
+            ("kix_list_faq_categories", {}),
+            ("kix_get_faq_category", {"category_id": 2}),
+        ):
+            r = await client.call_tool(name, args, raise_on_error=False)
+            assert r.is_error and "configuration" in r.content[0].text

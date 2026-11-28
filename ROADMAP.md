@@ -125,6 +125,13 @@
 - [x] Konkrete Freigabe erhalten; FAQ-Liste und negative Titelsuche temporär aktiviert ausgeführt.
 - [x] Nach Rechtekorrektur FAQ-Liste und negative Titelsuche über STDIO erfolgreich,
   jeweils leere Seite passend zu 0 Artikeln. Dauerhafte Aktivierung bleibt aus.
+## 0.16 – FAQ-Kategorien und autonom fortgesetzte Recherche
+
+- [x] Begrenzte Kategorienliste und gebundener Einzelabruf mit minimaler Metadatenprojektion.
+- [x] Unabhängig vom Artikel-Gate, keine Includes/Artikel-/Schreiboperationen.
+- [x] Synthetische Prüfungen und unabhängige Nachprüfung ohne offene Befunde.
+- [x] 824 Tests, 100 % Statement-/Branch-Coverage, Ruff und Build erfolgreich.
+- [ ] Automatische Veröffentlichung; tatsächlichen CI-Nachweis nach Abschluss ergänzen.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
