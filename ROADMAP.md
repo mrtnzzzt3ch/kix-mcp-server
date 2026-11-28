@@ -131,7 +131,8 @@
 - [x] Unabhängig vom Artikel-Gate, keine Includes/Artikel-/Schreiboperationen.
 - [x] Synthetische Prüfungen und unabhängige Nachprüfung ohne offene Befunde.
 - [x] 824 Tests, 100 % Statement-/Branch-Coverage, Ruff und Build erfolgreich.
-- [ ] Automatische Veröffentlichung; tatsächlichen CI-Nachweis nach Abschluss ergänzen.
+- [x] 0.16.0 als historical-commit automatisch veröffentlicht; main-/Tag-CI Ubuntu/macOS grün.
+  Tatsächliche CI-Links im Integrationsnachweis nachgetragen.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
