@@ -120,7 +120,8 @@
 - [x] FAQ-Liste, Titel-/Nummernsuche, begrenzter Klartext aus Field1–3.
 - [x] Bekannter Legacy-Nummern-UPDATE bei FAQ-GET belegt; vor Auth/Netzwerk deaktiviert.
 - [x] 801 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
-- [ ] Automatische Veröffentlichung mit tatsächlichem CI-Nachweis nach Abschluss.
+- [x] 0.15.0 als historical-commit automatisch veröffentlicht; main-/Tag-CI Ubuntu/macOS grün.
+  Tatsächliche CI-Links im Integrationsnachweis nachgetragen.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
