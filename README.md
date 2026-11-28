@@ -3,7 +3,8 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.10.0** ergänzt lesende Asset-Listen, gezielte Suche und Einzelabrufe.
+Version **0.11.0** ergänzt freigegebene Asset-Attribute sowie kontrollierte Asset-Anlage
+und Änderungen mit unabhängiger lokaler Freigabe. Die Basisrecherche aus 0.10 bleibt erhalten.
 Statusänderungen, interne Notizen und kontrollierte Ticketanlage bleiben verfügbar;
 Schreiboperationen bleiben standardmäßig deaktiviert und unabhängig freizugeben.
 Das separate Testdaten-CLI bleibt verfügbar.
@@ -219,7 +220,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
@@ -353,7 +354,7 @@ Der Pilot ist keine weitere Schreibfreigabe.
 `kix_prepare_ticket_note` liest und bindet das Zielticket; `kix_add_ticket_note` hängt nach
 lokaler show/approve-Freigabe genau eine interne Klartextnotiz an. Eigener zusätzlicher
 Notizschalter, vor Ausführung frischer Zielvergleich, keine blinden Wiederholungen.
-Seit 0.10 insgesamt sechzehn MCP-Werkzeuge sichtbar; Schreiben bleibt standardmäßig deaktiviert.
+Seit 0.11 insgesamt zweiundzwanzig MCP-Werkzeuge sichtbar; Schreiben bleibt standardmäßig deaktiviert.
 
 Details und Grenzen: [docs/internal-ticket-notes.md](docs/internal-ticket-notes.md).
 Der separat freigegebene 0.8-Live-Notizpilot ist bestätigt; weitere Live-Notizen brauchen
@@ -383,3 +384,17 @@ keine Rohfilter, Schreiboperationen, Versionsinhalte oder klassenspezifischen At
 [Asset-Werkzeuge und Grenzen](docs/assets.md). Öffentliche Verträge und Mock-Tests sind
 geprüft. Liste, Suche und Einzelabruf sind mit einem synthetischen Testasset auch live
 über STDIO bestätigt, einschließlich negativer Klassen-/Statusfilter-Gegenproben.
+
+
+## Asset-Details und Schreiben (0.11)
+
+`kix_get_asset_schema` und `kix_get_asset_attributes` lesen begrenzte Klasseninformationen
+und lokal freigegebene einfache Werte. Eigene Feldprofile sind erforderlich, keine Default-
+oder Rohdatenausgabe. `kix_prepare_asset`/`kix_create_asset` sowie
+`kix_prepare_asset_update`/`kix_update_asset` ergänzen Anlage und gezielte Änderungen.
+Standardmäßig aus, getrenntes Schreibkonto, unabhängige lokale Genehmigung mit
+`uv run --frozen kix-asset-write show/approve`. Keine automatische Wiederholung unklarer
+Ergebnisse; unberührte unterstützte Daten bleiben erhalten, komplexe Daten können blockieren.
+
+[Konfiguration, Ablauf und Grenzen](docs/asset-details-and-writes.md). Keine Live-Asset-
+Schreiboperation durch die Entwicklungsfreigabe erlaubt oder ausgeführt.

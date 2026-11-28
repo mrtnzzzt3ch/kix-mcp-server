@@ -32,12 +32,17 @@ def connection_error_message(error: BaseException) -> str:
 
 
 async def request_json(
-    client: httpx.AsyncClient, method: str, path: str, *, expected: int = 200, **kwargs: Any
+    client: httpx.AsyncClient,
+    method: str,
+    path: str,
+    *,
+    expected: int | tuple[int, ...] = 200,
+    **kwargs: Any,
 ) -> dict[str, Any]:
     """Do not forward response bodies, redirects or low-level exception details."""
     try:
         async with client.stream(method, path, **kwargs) as response:
-            if response.status_code != expected:
+            if response.status_code not in ((expected,) if isinstance(expected, int) else expected):
                 if response.status_code in (401, 403):
                     raise KixError("KIX authentication failed or permission was denied.")
                 if response.status_code == 404:

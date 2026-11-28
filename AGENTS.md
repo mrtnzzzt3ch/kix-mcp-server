@@ -163,3 +163,35 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   kein Gesamtbestand; keine stabile Momentaufnahme oder Vollständigkeit behaupten.
 - Fehlende optionale Namen/IDs/Zeiten null lassen, Nummern nicht in Integer umwandeln.
   Klassenspezifische Attribute bleiben außerhalb dieses Schritts. Keine Links/Bilder abrufen.
+
+
+## Asset-Details und Schreibabläufe 0.11
+
+- Freigegebener Entwicklungsumfang: kix_get_asset_schema, kix_get_asset_attributes,
+  kix_prepare_asset/kix_create_asset und kix_prepare_asset_update/kix_update_asset.
+- Zusätzliche belegte GETs /system/cmdb/classes/{classId}/definitions und
+  /cmdb/configitems/{assetId}/versions/{versionId} mit Data/Definition-Include.
+  Nur strukturierte Definitionen parsen, DefinitionString niemals lokal ausführen.
+- Rohdaten werden intern gelesen, Tool-/CLI-Ausgabe strikt auf Feldbeschreibungen und lokal
+  freigegebene einfache Attribute/Änderungen beschränken. Keine Defaults oder private Payload.
+  Kein Anspruch automatischer Geheimniserkennung; private Vorschläge können sensible Daten enthalten.
+- Vorhandenen Leserzugang für Attribute, getrennten KIX_WRITE_-Zugang für Schreibabläufe.
+  Eigene standardmäßig deaktivierte Asset-Create-/Update-Schalter, Klassen-/Feldprofile und Statuslisten.
+- Ausschließlich POST /cmdb/configitems mit ClassID/Version und
+  POST /cmdb/configitems/{assetId}/versions mit ConfigItemVersion. Version-Felder:
+  Name/DeplStateID/InciStateID/Data. Keine Bilder, Anhänge, Löschung, Root-PATCHes oder Nummernänderung.
+- Nur freigegebene Text/TextArea/Date/DateTime-Blätter unter nicht wiederholten Dummy-Gruppen.
+  Kardinalität/Pflicht/MaxLength begrenzen. Nicht unterstützte Pflichtstrukturen blockieren.
+- Alle beobachteten unterstützten unberührten Werte erhalten; nicht leere komplexe/unklare Daten
+  blockieren Updates. Keine implizite Klassendefinitionsmigration oder stille Rohdatenkürzung.
+- Unabhängiges lokales kix-asset-write show/approve; Vorschau an ganze private Payload,
+  Schema, Ausgangsdaten, Ziel/Konto/Profil und 15-Minuten-TTL binden. Nach Vorabruf Frist,
+  aktuelle Konfiguration und Freigabe erneut prüfen. Keine Live-Freigabe aus Entwicklung ableiten.
+- Private Asset-Ablage unter .kix-mcp-writes/assets/ (0700/0600, keine Symlinks). Pending
+  für Plan und lokales Ziel vor POST. Unklarer Create sperrt Klasse, Update sperrt Asset.
+  Keine automatischen Wiederholungen/Ersatzpläne/Repairs oder Löschen der Pending-Marker.
+- Anlage kann vor Versionsfehler teilweise erfolgt sein; reine Vorfallsstatusänderung kann
+  gleiche Versions-ID liefern. HTTP 200/201 bei Versionsoperation ist kein Beweis einer neuen Version.
+- Strenge IDs, Metadata-/Data-Rückprüfung und gebundene historische Quittung. Keine atomare
+  Serverbindung, verteilte Sperre oder globale Nebenwirkungsfreiheit behaupten.
+- Keine Live-Asset-Anlagen/-Änderungen für diese Implementierung freigegeben.

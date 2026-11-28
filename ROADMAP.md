@@ -80,9 +80,17 @@
 - [x] Kleine Projektion mit Backend-Namen, aktuelle Statusfilter, feste ID-Sortierung.
 - [x] Keine klassenspezifischen Rohdaten, Versionsinhalte, Bilder oder Schreiboperationen.
 - [x] 482 Tests, 100 % Coverage, unabhängige Nachprüfung, Ruff/STDIO/Build erfolgreich.
+## 0.11 – Asset-Details und kontrolliertes Schreiben
+
+- [x] Explizite Feldprofile, begrenzte Schema-/Attributausgabe ohne Defaults/Rohdaten.
+- [x] Anlage und gezielte Änderungen mit eigener Vorschau und lokaler Einzelfreigabe.
+- [x] Unterstützte Daten erhalten, komplexe Daten und implizite Migrationen blockieren.
+- [x] Frische Ziel-/Schema-/Freigabeprüfung, Pending-Zielsperren und strenge Rückprüfung.
+- [x] 609 Tests, 100 % Coverage, unabhängige Nachprüfung, Ruff/STDIO/Build erfolgreich.
+- [x] Commit/Push/CI beauftragt; geprüfter Stand zur Veröffentlichung als 0.11.0.
 ## Weitere Reihenfolge
 
-1. Assets – 0.10 Basisrecherche live bestätigt; klassenspezifische Details später abgrenzen.
+1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibabläufe lokal umgesetzt.
 2. Kontakte.
 3. Organisationen.
 

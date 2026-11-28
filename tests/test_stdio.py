@@ -29,12 +29,18 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_list_assets",
             "kix_search_assets",
             "kix_get_asset",
+            "kix_get_asset_schema",
+            "kix_get_asset_attributes",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",
             "kix_add_ticket_note",
             "kix_prepare_ticket_state",
             "kix_set_ticket_state",
+            "kix_prepare_asset",
+            "kix_create_asset",
+            "kix_prepare_asset_update",
+            "kix_update_asset",
         ]
         result = await client.call_tool("server_info", {})
         assert result.is_error is False
@@ -75,3 +81,24 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             missing = await client.call_tool(name, arguments, raise_on_error=False)
             assert missing.is_error
             assert "configuration is missing or invalid" in missing.content[0].text
+
+        for name, arguments in (
+            ("kix_get_asset_schema", {"class_id": 4}),
+            ("kix_get_asset_attributes", {"asset_id": 1}),
+            (
+                "kix_prepare_asset",
+                {
+                    "class_id": 4,
+                    "name": "Synthetic",
+                    "deployment_state_id": 16,
+                    "incident_state_id": 1,
+                    "attributes": {},
+                },
+            ),
+            ("kix_prepare_asset_update", {"asset_id": 1, "name": "Synthetic"}),
+            ("kix_create_asset", {"plan_id": "a" * 32, "sha256": "b" * 64}),
+            ("kix_update_asset", {"plan_id": "a" * 32, "sha256": "b" * 64}),
+        ):
+            disabled = await client.call_tool(name, arguments, raise_on_error=False)
+            assert disabled.is_error
+            assert "disabled locally" in disabled.content[0].text

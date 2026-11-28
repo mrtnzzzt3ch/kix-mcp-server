@@ -1,0 +1,277 @@
+"""Asset create/update flow; version payloads preserve supported unselected values privately."""
+
+import time
+import uuid
+
+from kix_mcp_server.api.asset_details import AssetDetailClient
+from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.models.asset_schema import (
+    build_data,
+    canonical,
+    fingerprint,
+    flat_data,
+    validate_paths,
+    validate_value,
+)
+from kix_mcp_server.models.asset_writes import (
+    AssetProposal,
+    AssetReceipt,
+    AssetVersionPayload,
+    StoredAssetPlan,
+)
+from kix_mcp_server.models.write_plans import PlanApproval
+from kix_mcp_server.seed.journal import read_private, save_journal
+from kix_mcp_server.writes import asset_store as store
+
+
+def proposed_version(
+    schema, paths, *, old, attributes, name, deployment_state_id, incident_state_id
+):
+    allowed = validate_paths(schema, paths)
+    if len(attributes) > 20 or any(key not in allowed for key in attributes):
+        raise KixError("Asset attribute is not in the local write allowlist.")
+    values = dict(old)
+    for key, value in attributes.items():
+        values[key] = validate_value(allowed[key], value)
+    payload = AssetVersionPayload(
+        Name=name,
+        DeplStateID=deployment_state_id,
+        InciStateID=incident_state_id,
+        Data=build_data(values, schema),
+    )
+    if len(canonical(payload.Data).encode()) > 16000:
+        raise KixError("Asset write data exceeds the supported size.")
+    return payload
+
+
+async def prepare_asset(
+    *, class_id: int, name: str, deployment_state_id: int, incident_state_id: int, attributes: dict
+) -> dict:
+    config = store.settings("create_asset")
+    paths = config.paths(class_id)
+    if (
+        deployment_state_id not in config.asset_deployment_state_ids
+        or incident_state_id not in config.asset_incident_state_ids
+    ):
+        raise KixError("Asset status is not locally approved.")
+    with store.target_guard(str(config.base_url), "create_asset", class_id):
+        async with AssetDetailClient(config) as client:
+            schema = await client.get_schema(class_id)
+        payload = proposed_version(
+            schema,
+            paths,
+            old={},
+            attributes=attributes,
+            name=name,
+            deployment_state_id=deployment_state_id,
+            incident_state_id=incident_state_id,
+        )
+        changes = {key: {"before": None, "after": value} for key, value in attributes.items()}
+        changes.update(
+            {
+                "@name": {"before": None, "after": payload.Name},
+                "@deployment_state_id": {"before": None, "after": payload.DeplStateID},
+                "@incident_state_id": {"before": None, "after": payload.InciStateID},
+            }
+        )
+        p = AssetProposal(
+            operation="create_asset",
+            plan_id=uuid.uuid4().hex,
+            target_url=config.base_url,
+            writer_login=config.username,
+            expires_at=int(time.time()) + 900,
+            class_id=class_id,
+            definition_id=schema.definition_id,
+            schema_hash=schema.fingerprint,
+            allowed_fields=paths,
+            payload=payload,
+            changes=changes,
+        )
+        store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
+        return store.persist(p)
+
+
+async def prepare_update(
+    *,
+    asset_id: int,
+    attributes: dict | None = None,
+    name: str | None = None,
+    deployment_state_id: int | None = None,
+    incident_state_id: int | None = None,
+) -> dict:
+    config = store.settings("update_asset")
+    if (
+        not attributes
+        and name is None
+        and deployment_state_id is None
+        and incident_state_id is None
+    ):
+        raise KixError("At least one asset change is required.")
+    with store.target_guard(str(config.base_url), "update_asset", asset_id):
+        async with AssetDetailClient(config) as client:
+            asset = await client.get_asset(asset_id)
+            paths = config.paths(asset.class_id)
+            if not asset.changed_at:
+                raise KixError("Asset last-change timestamp is unavailable.")
+            version, old_schema = await client.get_version(
+                asset_id, asset.last_version_id, asset.class_id
+            )
+            schema = await client.get_schema(asset.class_id)
+        if old_schema != schema:
+            raise KixError(
+                "Asset definition differs from the current class; no implicit migration."
+            )
+        old = flat_data(version["Data"], schema)
+        payload = proposed_version(
+            schema,
+            paths,
+            old=old,
+            attributes=attributes or {},
+            name=asset.name if name is None else name,
+            deployment_state_id=asset.deployment_state_id
+            if deployment_state_id is None
+            else deployment_state_id,
+            incident_state_id=asset.incident_state_id
+            if incident_state_id is None
+            else incident_state_id,
+        )
+        normalized = flat_data(payload.Data, schema)
+        changes = {
+            k: {"before": old.get(k), "after": v}
+            for k, v in (attributes or {}).items()
+            if old.get(k) != normalized.get(k)
+        }
+        for key, before, after in (
+            ("@name", asset.name, payload.Name),
+            ("@deployment_state_id", asset.deployment_state_id, payload.DeplStateID),
+            ("@incident_state_id", asset.incident_state_id, payload.InciStateID),
+        ):
+            if before != after:
+                changes[key] = {"before": before, "after": after}
+        if not changes:
+            raise KixError("Asset already has the proposed values; no write planned.")
+        p = AssetProposal(
+            operation="update_asset",
+            plan_id=uuid.uuid4().hex,
+            target_url=config.base_url,
+            writer_login=config.username,
+            expires_at=int(time.time()) + 900,
+            class_id=asset.class_id,
+            definition_id=schema.definition_id,
+            schema_hash=schema.fingerprint,
+            allowed_fields=paths,
+            asset_id=asset_id,
+            before_state=asset.model_dump(mode="json"),
+            before_data_hash=fingerprint(old),
+            payload=payload,
+            changes=changes,
+        )
+        store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
+        return store.persist(p)
+
+
+async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetReceipt:
+    config = store.settings(operation)
+    with store.locked_plan(plan_id) as (path, stored):
+        p = stored.proposal
+        if p.operation != operation:
+            raise KixError("Asset plan operation does not match this tool.")
+        store.check(stored, sha256, config)
+        approval = PlanApproval.model_validate_json(
+            read_private(store.DIRECTORY / f"{plan_id}.approval.json")
+        )
+        if approval.plan_id != plan_id or approval.sha256 != sha256:
+            raise KixError("Local approval does not match this asset plan.")
+        if stored.status == "confirmed":
+            receipt = stored.receipt
+            if receipt is None or (receipt.plan_id, receipt.operation, receipt.asset_id) != (
+                plan_id,
+                operation,
+                stored.asset_id,
+            ):
+                raise KixError("Confirmed asset receipt has invalid bindings.")
+            if stored.receipt_hash != fingerprint(receipt.model_dump(mode="json")) or (
+                p.asset_id is not None and receipt.asset_id != p.asset_id
+            ):
+                raise KixError("Stored asset receipt integrity check failed.")
+            return receipt.model_copy(update={"replayed": True})
+        if stored.status == "pending":
+            raise KixError("Asset outcome is uncertain; no new write sent.")
+        target = p.class_id if operation == "create_asset" else p.asset_id
+        with store.target_guard(str(config.base_url), operation, target) as pending:
+            async with AssetDetailClient(config) as client:
+                schema = await client.get_schema(p.class_id)
+                if schema.definition_id != p.definition_id or schema.fingerprint != p.schema_hash:
+                    raise KixError("Asset class definition changed since preview.")
+                validate_paths(schema, p.allowed_fields)
+                expected = flat_data(p.payload.Data, schema)
+                build_data(expected, schema)
+                if operation == "update_asset":
+                    current = await client.get_asset(p.asset_id)
+                    version, current_schema = await client.get_version(
+                        p.asset_id, current.last_version_id, p.class_id
+                    )
+                    if (
+                        current.model_dump(mode="json") != p.before_state
+                        or current_schema != schema
+                        or fingerprint(flat_data(version["Data"], schema)) != p.before_data_hash
+                    ):
+                        raise KixError("Asset or preserved attributes changed since preview.")
+                # Re-load all opt-ins, policies and credentials after network preflight.
+                fresh = store.settings(operation)
+                store.check(stored, sha256, fresh)
+                if fresh != config:
+                    raise KixError("Asset write configuration changed during preflight.")
+                current_approval = PlanApproval.model_validate_json(
+                    read_private(store.DIRECTORY / f"{plan_id}.approval.json")
+                )
+                if current_approval != approval:
+                    raise KixError("Asset approval changed during preflight.")
+                stored = stored.model_copy(update={"status": "pending"})
+                save_journal(path, stored)
+                save_journal(pending, approval)
+                if operation == "create_asset":
+                    asset_id = await client.create_asset(p.class_id, p.payload)
+                    returned_version = None
+                else:
+                    asset_id = p.asset_id
+                    returned_version = await client.update_asset(asset_id, p.payload)
+                stored = stored.model_copy(update={"asset_id": asset_id})
+                save_journal(path, stored)
+                after = await client.get_asset(asset_id)
+                data, verified_schema = await client.get_version(
+                    asset_id, after.last_version_id, p.class_id
+                )
+                if (
+                    after.class_id != p.class_id
+                    or after.name != p.payload.Name
+                    or after.deployment_state_id != p.payload.DeplStateID
+                    or after.incident_state_id != p.payload.InciStateID
+                    or verified_schema != schema
+                    or flat_data(data["Data"], schema) != expected
+                    or (returned_version is not None and returned_version != after.last_version_id)
+                    or (
+                        p.before_state is not None
+                        and after.asset_number != p.before_state["asset_number"]
+                    )
+                ):
+                    raise KixError("Asset write could not be fully verified; outcome uncertain.")
+                receipt = AssetReceipt(
+                    operation=operation,
+                    plan_id=plan_id,
+                    asset_id=asset_id,
+                    asset_number=after.asset_number,
+                    version_id=after.last_version_id,
+                )
+                save_journal(
+                    path,
+                    stored.model_copy(
+                        update={
+                            "status": "confirmed",
+                            "receipt": receipt,
+                            "receipt_hash": fingerprint(receipt.model_dump(mode="json")),
+                        }
+                    ),
+                )
+            pending.unlink()
+    return receipt

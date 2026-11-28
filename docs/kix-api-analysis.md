@@ -443,3 +443,54 @@ Keine Asset-Schreiboperation oder pauschale Editionsgarantie.
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+## Asset-Details und kontrollierte Schreibabläufe (0.11)
+
+Quellen: offizieller Backend-Stand b048c26e3e569bcbecd35b221663ff79c83506ef.
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+  GET /system/cmdb/classes/{ClassID}/definitions und
+  GET /cmdb/configitems/{ConfigItemID}/versions/{VersionID}, POST /cmdb/configitems und
+  POST /cmdb/configitems/{ConfigItemID}/versions.
+- [ClassDefinitionGet/Search](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ClassDefinitionGet.pm):
+  ConfigItemClassDefinition mit ClassID/DefinitionID/Version/Definition (strukturierte Liste).
+  DefinitionString ist separat und wird nicht angefordert oder lokal ausgeführt. Search liefert
+  eine Liste; bei leerem Bestand abweichendes leeres ConfigItemClass-Envelope möglich.
+- [ConfigItemVersionGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemVersionGet.pm):
+  ConfigItemVersion mit Objekt-/Versionsbezug; include Data und Definition beziehen sich auf
+  die konkrete Version, nicht pauschal die neueste Klassendefinition. Data/Definition werden
+  intern gelesen, Toolausgaben bleiben explizit projiziert. Feldauswahl ConfigItemVersion.*.
+- [ConfigItemCreate](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemCreate.pm)
+  und ConfigItemPostRequest: ConfigItem.ClassID und eingebettete Version erforderlich;
+  Anlage liefert bei Erfolg HTTP 201 und ConfigItemID. Root-Anlage kann bereits erfolgt sein,
+  wenn spätere Versions-/Bildschritte fehlschlagen. Diese Integration sendet keine Bilder/Nummer.
+- [ConfigItemVersionCreate](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemVersionCreate.pm)
+  und ConfigItemVersionPostItem: Name/DeplStateID/InciStateID erforderlich, Data optional.
+  Lokaler Ablauf sendet die vollständig rekonstruierte unterstützte Data; keine rohe Teiländerung.
+  Operation verwendet die aktuelle Klassendefinition; deshalb abweichende vorhandene Definition
+  vor dem Schreiben blockieren, keine automatische Migration.
+- [CMDB/Common::ConvertDataToInternal/External](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/Common.pm):
+  Dummy-Gruppen als verschachtelte Objekte, mehrfach vorkommende Attribute als Arrays.
+  Data wird neu aufgebaut; Weglassen ist keine allgemeine Erhaltungsgarantie. Komplexe/nicht
+  sicher umkehrbare Werte blockieren Updates, unberührte einfache Werte bleiben privat erhalten.
+- [VersionAdd](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem/Version.pm):
+  nur IncidentStateUpdate kann bestehende Version wiederverwenden, Ereignisse und Pre-Hooks
+  können weitere Folgen haben. Versionsoperation kann deshalb HTTP 200 oder 201 zurückgeben;
+  Quittung benennt beobachtete Version, behauptet keine zwingend neue Versions-ID.
+- [Text-Typ](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem/XML/Type/Text.pm):
+  MaxLength-Prüfung und leere externe Textrepräsentation (ggf. undef/null); spezielle konfigurierte
+  verschlüsselte Texte sind keine unabhängig überprüften Klartextwerte. Lokale Rückprüfung
+  vergleicht beobachtete unterstützte Werte, keine Geheimnis-/Nebenwirkungsfreiheitsgarantie.
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+Verifikationsstatus 0.11: öffentliche Quellen und synthetische Vertrags-/Fehler-/Sicherheits-
+Tests; zuvor reine Metadatenleseprüfung. **Asset-Anlage/-Änderung noch nicht live bestätigt.** Keine Asset-Schreibfreigabe aus dem Entwicklungsauftrag.
+Konkrete Rechte/Plugins und Editions-/Versionsverfügbarkeit auf Zielinstallationen bleiben
+zu prüfen. Die 0.10-Basisrecherche wird hierdurch nicht rückwirkend unbestätigt.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

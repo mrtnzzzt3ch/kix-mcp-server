@@ -1,0 +1,73 @@
+"""Explicit local per-class field policies; no guessed IDs or default attribute exposure."""
+
+import re
+from typing import Annotated
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.config import KixSettings
+from kix_mcp_server.models.asset_schema import PATH
+
+
+def validate_profiles(value: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
+    if len(value) > 10 or any(
+        not re.fullmatch(r"[1-9][0-9]{0,9}", key)
+        or not 1 <= len(paths) <= 20
+        or len(set(paths)) != len(paths)
+        or any(not PATH.fullmatch(path) for path in paths)
+        for key, paths in value.items()
+    ):
+        raise ValueError("Invalid local asset field policy")
+    return value
+
+
+class AssetPolicy(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="KIX_ASSET_",
+        env_file=".env",
+        extra="ignore",
+        frozen=True,
+        hide_input_in_errors=True,
+    )
+    fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+    _profiles = field_validator("fields")(validate_profiles)
+
+    def paths(self, class_id: int) -> tuple[str, ...]:
+        if type(class_id) is not int or class_id < 1 or str(class_id) not in self.fields:
+            raise KixError("Asset class details are disabled locally or class is not approved.")
+        return self.fields[str(class_id)]
+
+
+class AssetWriteSwitch(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="KIX_WRITE_",
+        env_file=".env.write",
+        extra="ignore",
+        frozen=True,
+        hide_input_in_errors=True,
+    )
+    enabled: bool = False
+    asset_create_enabled: bool = False
+    asset_update_enabled: bool = False
+
+
+class AssetWriteSettings(KixSettings):
+    model_config = AssetWriteSwitch.model_config
+    asset_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+    asset_deployment_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
+    asset_incident_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
+    _profiles = field_validator("asset_fields")(validate_profiles)
+
+    @field_validator("asset_deployment_state_ids", "asset_incident_state_ids")
+    @classmethod
+    def positive_ids(cls, values):
+        if len(values) > 100:
+            raise ValueError("Invalid local asset status allowlist")
+        return values
+
+    def paths(self, class_id: int) -> tuple[str, ...]:
+        if type(class_id) is not int or str(class_id) not in self.asset_fields:
+            raise KixError("Asset write class is not in the local allowlist.")
+        return self.asset_fields[str(class_id)]

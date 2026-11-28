@@ -52,12 +52,18 @@ async def test_mcp_exposes_diagnostics_and_ticket_reads():
             "kix_list_assets",
             "kix_search_assets",
             "kix_get_asset",
+            "kix_get_asset_schema",
+            "kix_get_asset_attributes",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",
             "kix_add_ticket_note",
             "kix_prepare_ticket_state",
             "kix_set_ticket_state",
+            "kix_prepare_asset",
+            "kix_create_asset",
+            "kix_prepare_asset_update",
+            "kix_update_asset",
         ]
         tool = tools[0]
         assert not tool.inputSchema.get("required")
