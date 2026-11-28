@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.seed import SeedModel, SeedPlan
@@ -66,7 +66,7 @@ def read_private(path: Path, *, max_bytes: int = 65536) -> bytes:
     return content
 
 
-def save_journal(path: Path, journal: SeedJournal) -> None:
+def save_journal(path: Path, journal: BaseModel) -> None:
     reject_symlinks(path)
     temporary = None
     try:

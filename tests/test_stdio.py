@@ -26,9 +26,29 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_list_ticket_articles",
             "kix_list_ticket_history",
             "kix_get_ticket_timeline",
+            "kix_prepare_ticket",
+            "kix_create_ticket",
         ]
         result = await client.call_tool("server_info", {})
         assert result.is_error is False
         assert result.structured_content["status"] == "ready"
         assert result.structured_content["kix_connection"] == "not_checked"
         assert result.structured_content["transport"] == "stdio"
+
+        for name, arguments in (
+            (
+                "kix_prepare_ticket",
+                {
+                    "title": "Synthetic",
+                    "body": "Synthetic note",
+                    "queue_id": 1,
+                    "state_id": 2,
+                    "priority_id": 3,
+                    "type_id": 1,
+                },
+            ),
+            ("kix_create_ticket", {"plan_id": "a" * 32, "sha256": "b" * 64}),
+        ):
+            disabled = await client.call_tool(name, arguments, raise_on_error=False)
+            assert disabled.is_error
+            assert "disabled locally" in disabled.content[0].text

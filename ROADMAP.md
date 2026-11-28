@@ -48,6 +48,16 @@
 - [x] Mock-/CLI-Tests; keine neuen schreibenden MCP-Tools.
 - [x] Unabhängiger Review einschließlich korrigierter strikter Artikelprüfung;
   291 Tests mit 100 % Coverage, Ruff/Format/Paketbau erfolgreich.
+## 0.7 – Kontrollierte Ticketanlage über MCP
+
+- [x] Lokale Vorschau mit Titel, Klartextnotiz und geprüften Zuordnungen.
+- [x] Standardmäßig deaktiviert, eigener Zugang und lokale ID-Freigabelisten.
+- [x] Unabhängiges lokales show/approve, gebundener 15-Minuten-Plan.
+- [x] Einmalige Anlage mit strengem GET-Nachweis und dauerhaftem Pending bei Unsicherheit.
+- [x] Gemeinsamer fester API-Vertrag für Seed-CLI und neue MCP-Funktion.
+- [x] 321 Tests mit 100 % Coverage, unabhängige Nachprüfung, Ruff und Paketbau erfolgreich.
+- [ ] Commit/Push nach ausdrücklichem Auftrag.
+
 ## Später – getrennt zu beauftragen
 
 - [ ] Teambezogene Einschränkung und weitere lesende Ressourcen nach Bedarf.

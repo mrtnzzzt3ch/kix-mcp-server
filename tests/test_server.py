@@ -49,6 +49,8 @@ async def test_mcp_exposes_diagnostics_and_ticket_reads():
             "kix_list_ticket_articles",
             "kix_list_ticket_history",
             "kix_get_ticket_timeline",
+            "kix_prepare_ticket",
+            "kix_create_ticket",
         ]
         tool = tools[0]
         assert not tool.inputSchema.get("required")

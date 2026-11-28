@@ -291,3 +291,30 @@ belegt. Diese Inspektion ist keine neue MCP-Funktion und kein Nachweis von Neben
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+## 0.7: kontrollierte Ticketanlage über MCP
+
+Keine neuen KIX-Endpunkte/Methoden/Response-Felder gegenüber dem in 0.6 belegten Vertrag:
+POST /tickets mit Ticket und einem eingebetteten internen Klartextartikel, anschließend
+GET /tickets/{ticketId} und GET /tickets/{ticketId}/articles zur strengen Rückprüfung;
+POST /auth und DELETE /session für die eigene Session. Öffentliche Grundlage bleiben
+[TicketPostRequest](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketPostRequest.json),
+[TicketArticlePostItem](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketArticlePostItem.json)
+und TicketCreate der gleichen Revision. Freier Titel/Body sind im belegten Schema vorgesehen;
+Owner, Empfänger, Anhänge und DynamicFields werden nicht angeboten.
+
+Der bisherige feste Create-/Verify-Code ist in api/creation.py ausgelagert; SeedWriter bleibt
+synthetischer Adapter. Strikte Rohdatenprüfung (explizit CustomerVisible=0, MIME text/plain,
+exakter Betreff/Body/Ticketbezug) unverändert. Die neue Plan-/Freigabekette ist rein lokal und
+kein KIX-Protokoll: private Dateien, Hash, 15-Minuten-TTL, lokale Operatorfreigabe und Pending-
+Status vor POST. Diese Kontrollen sind kein Nachweis einer menschlichen Identität gegen
+Programme mit denselben lokalen Schreibrechten. Benachrichtigungen/Automatisierungen bleiben
+installationsabhängige Nebenwirkungen; Artikelversandflags sind keine globale Unterdrückung.
+
+Verifikationsstatus: gemeinsame API-Basis in 0.6 live geprüft; neue MCP-Kette mit synthetischen
+HTTP-Mocks und CLI-/STDIO-Verträgen geprüft. Keine 0.7-Live-Anlage, keine dauerhafte Aktivierung
+und keine weitere Ticket-Schreibfreigabe aus dem Entwicklungsauftrag abgeleitet.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

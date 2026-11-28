@@ -90,3 +90,22 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Für die beauftragte Live-Pilot-Vorbereitung sind außerdem GET
   /system/communication/channels und /system/communication/sendertypes erlaubt,
   ausschließlich ID/Name (bei Kanälen zusätzlich ValidID). Keine Mailkonten oder Secrets lesen.
+
+
+## MCP-Ticketanlage 0.7
+
+- kix_prepare_ticket erzeugt nur einen privaten lokalen Vorschlag; kix_create_ticket führt
+  ausschließlich einen passenden, unabhängig lokal freigegebenen Vorschlag aus.
+- Standardmäßig deaktiviert. Eigene .env.write/KIX_WRITE_-Konfiguration, kein Fallback auf
+  Lesekonto/Seed-Zugang. Lokale ID-Freigabelisten und belegter Notizkanal/Agent-Absendertyp.
+- Einziger Geschäfts-POST ist /tickets mit genau einem internen Klartextartikel. Keine
+  Empfänger, Anhänge, Owner-Zuweisung oder Änderungen bestehender Tickets freigeben.
+- Aktivierung/Entwicklungsauftrag sind keine operationsbezogene Live-Freigabe. Neue Live-
+  Anlagen benötigen explizite Freigabe; die drei 0.6-Pilotanlagen sind keine Dauerfreigabe.
+- Vorschlag vor Freigabe lokal mit kix-write show prüfen; kix-write approve bindet die
+  Freigabe an Plan-ID und SHA-256. Die MCP-Tools bieten keine Genehmigungsoperation an.
+- TTL 15 Minuten, Ziel-/Writer-/Payload-/Zuordnungsbindung, privater lokaler Lock und
+  persistentes Pending vor POST. Unklare Ergebnisse blockieren weitere POSTs desselben Plans.
+- Bestätigte Wiederholung ist nur eine gespeicherte Quittung, keine aktuelle Ticketprüfung.
+- .kix-mcp-writes/ enthält potenziell vertrauliche Daten und bleibt ignoriert. Keine lokalen
+  Pläne/Freigaben ins Repository. Dateischreib-/Shellrechte sind eine separate Vertrauensgrenze.
