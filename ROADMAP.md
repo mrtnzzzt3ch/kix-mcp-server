@@ -65,7 +65,7 @@
 - [x] Einmaliges Append mit frischer Zielprüfung und strikter Artikel-ID-/Klartextprüfung.
 - [x] Operationsgetrennte Pläne; bestehende 0.7-Proposal-Digests bleiben kompatibel.
 - [x] 358 Tests, 100 % Coverage, unabhängige Nachprüfung, STDIO/Ruff/Build und Dokumentation.
-- [ ] Commit/Push nach ausdrücklichem Auftrag.
+- [x] 0.8 committed/gepusht mit v0.8.0; GitHub-CI auf Linux/macOS erfolgreich.
 
 ## Weitere Reihenfolge
 

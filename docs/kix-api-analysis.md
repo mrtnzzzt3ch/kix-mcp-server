@@ -347,3 +347,19 @@ MCP-Verträge. Noch keine Live-Notiz über diese neue Kette; keine Editions-/Ver
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+### Artikelanlage: zusätzliche Rechte am übergeordneten Ticket
+
+Quelle: offizieller Backend-Stand b048c26e3e569bcbecd35b221663ff79c83506ef,
+[Common::RunOperation](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Common.pm#L113)
+und [User::CheckResourcePermission](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/User.pm).
+Common prüft bei schreibenden Unterressourcen zusätzlich die verfügbare PATCH-Operation
+des übergeordneten Objekts (PermissionCheckOnly). Ressourcenrechte werden entlang des
+Zielpfads ausgewertet und können vererbt werden. CREATE am Artikelpfad allein genügt daher
+nicht als Nachweis der gesamten Berechtigungskette.
+
+Live auf KIX 18.38.0.0 am 28.11.2026: Notiz zunächst abgewiesen bei CR ohne U; nach
+betreiberseitiger Ergänzung von Resource /tickets/{ticketId} UPDATE und Base::Ticket * UPDATE
+erfolgreich. Das bestätigt diese konkrete Konstellation, keine universelle minimale
+Rechtekonfiguration aller Start-/Pro-Versionen. Keine Rollenänderung durch MCP.
