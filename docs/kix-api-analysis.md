@@ -577,3 +577,6 @@ Verträge öffentlich belegt und synthetisch geprüft, **nicht live verifiziert*
 lokal vor Auth/Netzwerk deaktiviert bis zur Betreiberprüfung der Legacy-Nummern und expliziten
 Aktivierung. Kein Live-GET ausgeführt, kein Claim ausschließlich lesender Geschäftsfolgen
 für jedes Backend. Umfang/Aktivierungsprüfung siehe docs/faq.md. Keine pauschale Start-/Pro-Zusage.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

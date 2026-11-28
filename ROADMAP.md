@@ -123,6 +123,8 @@
 - [x] 0.15.0 als historical-commit automatisch veröffentlicht; main-/Tag-CI Ubuntu/macOS grün.
   Tatsächliche CI-Links im Integrationsnachweis nachgetragen.
 - [x] Konkrete Freigabe erhalten; FAQ-Liste und negative Titelsuche temporär aktiviert ausgeführt.
+- [x] Nach Rechtekorrektur FAQ-Liste und negative Titelsuche über STDIO erfolgreich,
+  jeweils leere Seite passend zu 0 Artikeln. Dauerhafte Aktivierung bleibt aus.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.

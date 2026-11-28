@@ -3,6 +3,17 @@
 ## Umfang und Architektur
 
 - Ausschließlich im vorhandenen Repository arbeiten.
+- Autonomer Arbeitsmodus des Nutzers vom 28.11.2026: nur nachfragen, wenn zwingend
+  benötigte Informationen/Zugänge fehlen, der Zielumfang wesentlich unklar ist oder eine
+  konkrete zusätzliche Freigabe tatsächlich erforderlich ist. Routineentscheidungen,
+  reversible Arbeiten, Tests, Dokumentation und Veröffentlichungsabschluss selbst übernehmen.
+- Bereits erteilte Freigaben innerhalb ihres Umfangs über Turns hinweg weiterverwenden;
+  keine erneute Freigabeschleife für denselben geklärten Test nach einer Rechtekorrektur.
+  Umfangs-/Ziel-/Zeitgrenzen und der Schutz gegen unklare Schreibwiederholungen bleiben gültig.
+- Benötigte Betreiberinformationen möglichst gebündelt und konkret anfordern, vorher
+  vorhandene Quellen/Zugänge ausschöpfen. Keine Passwörter oder Secrets im Chat anfordern.
+  Sicherheits-/automatische Freigabeprüfungen nicht umgehen und neue KIX-Geschäftsschreib-
+  operationen nicht aus der allgemeinen Autonomiepräferenz ableiten.
 - Dauerfreigabe des Nutzers vom 28.11.2026: abgeschlossene, geprüfte und beauftragte
   Entwicklungsschritte selbständig dokumentieren, committen, per Fast-forward auf main
   übernehmen, pushen und CI bis zum Abschluss prüfen. Für Feature-Versionen passenden
