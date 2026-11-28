@@ -22,3 +22,7 @@ coverage.xml
 .DS_Store
 .idea/
 .vscode/
+
+# Local seed plans, reviews, journals and implementation scratch
+.kix-seed/
+.work/

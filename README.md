@@ -3,7 +3,8 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.5.0** bietet gezielte Ticket-Recherche nach exakter Nummer, Zeiträumen,
+Version **0.6.0** ergänzt ein separates CLI für kontrollierte synthetische Testdaten.
+Der MCP-Server bietet weiterhin gezielte Ticket-Recherche nach exakter Nummer, Zeiträumen,
 Besitzer und Verantwortlichem sowie zusätzliche Ticketdetails. Historie und gemeinsame
 Zeitleiste aus 0.4 bleiben verfügbar.
 Die Verträge sind anhand öffentlicher API-Dokumentation und synthetischer Tests geprüft.
@@ -212,7 +213,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"
@@ -311,3 +312,16 @@ Nach vollständigem Beenden und Neustarten von Claude Desktop:
 > ausschließlich gelieferte Werte; kennzeichne fehlende Angaben und die unbekannte Zeitzone.
 
 Keine Aussage über Vollständigkeit aus einer einzelnen begrenzten Trefferseite ableiten.
+
+
+## Kontrollierte Testdaten (0.6)
+
+`uv run --frozen kix-seed plan --help` zeigt die separate Offline-Planung. Sie benötigt
+keine KIX-Anmeldung und verändert keine Instanz. Apply ist nur mit eigenem Schreibzugang,
+passendem geprüften Plan und dokumentierter Nebenwirkungsprüfung vorgesehen.
+Die sieben MCP-Werkzeuge und der Lesebenutzer bleiben unverändert.
+
+Bedienung, synthetische Beispiele, Wiederaufnahme und Voraussetzungen:
+[docs/seed-generator.md](docs/seed-generator.md). Der Drei-Ticket-/Drei-Artikel-Live-Pilot und die Wiederaufnahme ohne Duplikate sind geprüft.
+KIX setzte dabei den Besitzer aufgrund der minimalen Rechte zurück; Besitzerzuordnungen sind
+kein zugesicherter Teil dieses Piloten. Details und Grenzen stehen in der Prüfdokumentation.

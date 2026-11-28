@@ -238,3 +238,56 @@ fordert für Zeitvergleiche zusätzlich `Type: DATETIME`; ohne Type ist der Stan
 für den GTE/LT nicht erlaubt sind. Das wurde am Testsystem als HTTP 400 reproduziert.
 Zeitbedingungen setzen deshalb Type fest auf DATETIME; der Aufrufer kann keinen Typ oder
 Operator frei vorgeben. Ein Regressionstest sichert jede der vier Zeitgrenzen ab.
+
+## 0.6: Testdatenanlage, lokal implementiert und mit Mocks geprüft
+
+Nutzerfreigabe zur kontrollierten Testdatenerzeugung liegt vor. Konkreter Entwurf:
+[0.6-Testdatengenerator](superpowers/specs/2026-11-28-testdata-generator-design.md).
+Quellenstand weiterhin b048c26e3e569bcbecd35b221663ff79c83506ef:
+
+- [TicketPostRequest](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketPostRequest.json)
+  belegt POST /tickets mit Ticket und optional eingebetteten Articles. Title ist im Schema
+  erforderlich; Zuordnungen sind installationsabhängig und dürfen nicht geraten werden.
+- [TicketArticlePostItem](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketArticlePostItem.json)
+  belegt Body/Subject, ChannelID, SenderTypeID, CustomerVisible, DoNotSendEmail, NoAgentNotify.
+- [TicketCreate](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/TicketCreate.pm)
+  legt zuerst das Ticket und anschließend eingebettete Artikel über ArticleCreate an.
+  Fehler können daher einen Teilzustand hinterlassen; kein blindes Wiederholen.
+- [Ticket-Kern](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/Ticket.pm)
+  löst bei Anlage TicketCreate als Ereignis aus. Artikel-Versandunterdrückung ist kein
+  Nachweis für unterdrückte Ticketbenachrichtigungen oder kundenspezifische Jobs.
+
+Verifikationsstatus: ausschließlich öffentliche Dokumentation/Quellcode, keine Live-Schreibprobe.
+Kein globaler "Silent"-Schalter oder API-Rückdatieren von Tickets wird behauptet.
+Keine bestehenden Rechte verändert oder zusätzliche Endpunkte live aufgerufen.
+
+
+Implementierungsstatus 0.6: Separates Offline-/Apply-CLI vorhanden; kein zusätzliches
+schreibendes MCP-Tool. POST erwartet HTTP 201 und eine positive ganzzahlige TicketID
+auf oberster Ebene, belegt durch TicketCreate::_TicketCreate (`Object.Created`).
+Artikel werden zur Bestätigung unverändert gelesen: CustomerVisible muss explizit
+als Integer 0 vorliegen, MIME explizit text/plain, Ticket-ID und roher Betreff/Body
+müssen exakt stimmen. Die normalen Anzeige-Defaults/HTML-Konvertierung sind hierfür
+kein Nachweis. Zwei negative Regressionen sichern fehlende Sichtbarkeit und HTML ab.
+Keine neuen Artikel-Response-Felder gegenüber dem vorhandenen Lesevertrag verwendet.
+Verfügbarkeit und Nebenwirkungsgrenze der Geschäftsschreiboperation bleiben live ungeprüft.
+
+
+Pilot-Vorbereitung: GET /system/communication/channels und
+GET /system/communication/sendertypes sind in der offiziellen REST-v1-Dokumentation belegt.
+Schemas im festgehaltenen Backend-Commit: Channel besitzt ID, Name und ValidID;
+SenderType besitzt ID und Name. Objektqualifizierte Feldauswahl Channel.ID/Name/ValidID
+bzw. SenderType.ID/Name. Diese Abfragen dienen nur der ausdrücklich beauftragten
+Pilot-Vorbereitung, nicht als neue MCP-Funktionen. Live-Rechte werden separat geprüft;
+keine Mailkonten oder Zugangskonfiguration aus KIX abrufen.
+
+
+Vorbereitung Live-Pilot: Anmeldung und Referenzticket mit vorhandenem Lesekonto erfolgreich;
+Kanal-/Absendertyp-Abfragen abgewiesen. Keine IDs daraus angenommen und keine Rechte erweitert.
+Für die lokale lesende SQL-Inspektion sind `channel`, `article_sender_type`,
+`notification_event` und `job` samt ID/Name/valid_id (Job zusätzlich type) im
+[offiziellen Datenbankschema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/scripts/database/kix-schema.xml)
+belegt. Diese Inspektion ist keine neue MCP-Funktion und kein Nachweis von Nebenwirkungsfreiheit.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

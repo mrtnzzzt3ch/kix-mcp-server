@@ -305,3 +305,46 @@ async def test_duplicate_articles_within_one_page_are_rejected(backend):
     async with backend["client"]() as client:
         with pytest.raises(KixError, match="article pages overlap"):
             await client.get_timeline(1)
+
+
+async def test_large_timeline_bounds_and_lossless_source_continuation(backend):
+    """Exercise all page/lookup/text limits, then collect both sources without gaps."""
+    backend["history"] = [dict(history(i), CreateBy=i, Name="x" * 2000) for i in range(1, 1002)]
+    backend["articles"] = [article(i) for i in range(1, 242)]
+    collected_history, collected_articles = [], []
+    history_offset = article_offset = 0
+    async with Client(create_server()) as client:
+        for portion in range(3):
+            result = await client.call_tool(
+                "kix_get_ticket_timeline",
+                {
+                    "ticket_id": 1,
+                    "max_pages": 5,
+                    "history_offset": history_offset,
+                    "article_offset": article_offset,
+                },
+            )
+            data = result.structured_content
+            histories = [e["history"] for e in data["entries"] if e["kind"] == "history"]
+            articles = [e["article"] for e in data["entries"] if e["kind"] == "article"]
+            collected_history.extend(h["history_id"] for h in histories)
+            collected_articles.extend(a["article_id"] for a in articles)
+            assert sum(len(a["body"]) for a in articles) <= 50000
+            assert all(len(h["description"]) <= 1000 for h in histories)
+            assert data["snapshot_guaranteed"] is False
+            if portion == 0:
+                assert len(histories) == 500 and len(articles) == 100
+                assert data["history"]["has_more"] and data["articles"]["has_more"]
+                assert not data["content_complete"] and not data["actor_names_complete"]
+                assert len([r for r in backend["requests"] if "/users/" in r.url.path]) == 20
+                assert len(backend["requests"]) == 42
+            if portion == 2:
+                assert data["pagination_complete"]
+                assert len(histories) == 1 and len(articles) == 41
+            else:
+                assert not data["pagination_complete"]
+            history_offset = data["history"]["next_offset"]
+            article_offset = data["articles"]["next_offset"]
+    assert collected_history == list(range(1, 1002))
+    assert collected_articles == list(range(1, 242))
+    assert all(r.url.path.endswith("/auth") for r in backend["requests"] if r.method == "POST")

@@ -7,7 +7,7 @@
 - MCP-Komposition: server.py; Tools: tools/; HTTPX-Client: api/;
   Authentifizierung: auth/; Konfiguration: config.py; Pydantic-Modelle: models/.
 - Aktuell STDIO, server_info, kix_list_tickets, kix_get_ticket, kix_search_tickets
-  kix_list_ticket_articles, kix_list_ticket_history und kix_get_ticket_timeline.
+  und kix_list_ticket_articles, kix_list_ticket_history und kix_get_ticket_timeline.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
@@ -67,3 +67,26 @@ Fehlannahmen und Confirmation Bias prüfen. Intensität proportional zu Tragweit
 Unsicherheit wählen. Nicht um des Widerspruchs willen widersprechen und gesicherte
 Fakten nicht künstlich relativieren. Relevante Gegenargumente klar kennzeichnen und
 in Empfehlung bzw. Schlussfolgerung einbeziehen.
+
+
+## Separater Testdatengenerator 0.6
+
+- Nutzer hat die kontrollierte Testdatenerzeugung freigegeben; Entwurf und Umsetzungsplan
+  stehen unter docs/superpowers/. Die normalen MCP-Werkzeuge bleiben lesend.
+- Ausschließlich das separate kix-seed-CLI darf nach konkreter Plan-/Ziel-/Digestprüfung
+  POST /tickets mit genau einem eingebetteten internen synthetischen Artikel ausführen.
+  Keine anderen Geschäfts-Schreiboperationen, kein Rechtewechsel, kein Cleanup durch Löschen.
+- Offline-Planung ohne Auth oder Netzwerk. Eigene .env.seed/KIX_SEED_-Konfiguration,
+  kein Rückgriff auf Lesekonto oder Passwörter in CLI-Argumenten/Plänen/Reviews/Journals.
+- Live-Pilot: genau drei Tickets und drei Artikel; vor Apply separater Schreibzugang,
+  verifizierte IDs und konkreter Nachweis der Mail-/Automatisierungsgrenze erforderlich.
+  Safety-Review-Datei dokumentiert Betreiberprüfung; sie ist kein automatischer Isolationsbeweis.
+- DoNotSendEmail/NoAgentNotify gelten für Artikel; keine globale Nebenwirkungsfreiheit behaupten.
+- Pending-Journal vor POST dauerhaft speichern; unklare Ergebnisse nie blind wiederholen.
+  Abgleich nur lesend; fremde, doppelte oder unvollständige Treffer blockieren den Lauf.
+- Lokale Dateien privat, Symlinks abweisen; lokaler Lock ist keine verteilte Idempotenzgarantie.
+- Keine Live-Tickets in Tests anlegen; ausschließlich synthetische Daten und MockTransport.
+
+- Für die beauftragte Live-Pilot-Vorbereitung sind außerdem GET
+  /system/communication/channels und /system/communication/sendertypes erlaubt,
+  ausschließlich ID/Name (bei Kanälen zusätzlich ValidID). Keine Mailkonten oder Secrets lesen.

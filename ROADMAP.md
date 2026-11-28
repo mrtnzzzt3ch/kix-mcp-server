@@ -38,10 +38,21 @@
 - [x] Erstellungs-/letzter Änderungszeitraum in KIX-Serverzeit, inklusive Start/exklusives Ende.
 - [x] Aktueller Besitzer und Verantwortlicher getrennt nach Login oder ID.
 - [x] Einzelabruf ergänzt um Zuordnungen, Typ, Sperre und Created/Changed; null bei Abwesenheit.
+## 0.6 – Kontrollierte synthetische Testdaten
+
+- [x] Separates kix-seed-CLI mit deterministischer Offline-Vorschau, ohne Netzwerk.
+- [x] Strikte synthetische Payloads, Ziel-/Digestbindung, getrennte Schreibkonfiguration.
+- [x] Begrenzter Writer mit genau einem belegten Geschäfts-POST-Vertrag.
+- [x] Dauerhaftes Pending-Journal, lesender Abgleich und keine blinden POST-Wiederholungen.
+- [x] Private lokale Dateien, Symlink-Abweisung und lokaler exklusiver Lauf-Lock.
+- [x] Mock-/CLI-Tests; keine neuen schreibenden MCP-Tools.
+- [x] Unabhängiger Review einschließlich korrigierter strikter Artikelprüfung;
+  291 Tests mit 100 % Coverage, Ruff/Format/Paketbau erfolgreich.
 ## Später – getrennt zu beauftragen
 
 - [ ] Teambezogene Einschränkung und weitere lesende Ressourcen nach Bedarf.
-- [ ] Größere, veränderliche Datenbestände prüfen; Sortierung ist fest, Pagination kein Snapshot.
+- [x] Größere deterministische Mock-Bestände: 1001 Tickets, 1001 Historieneinträge,
+  241 Artikel und maximaler 20-Ticket-Seed mit Wiederaufnahme geprüft.
 - [ ] Bei Bedarf Artikel-Volltextsuche und Anhänge gesondert entwickeln.
 - [ ] Schreibende Tools nur mit Sicherheitskonzept und expliziter Freigabe.
 - [ ] Weitere MCP-Transporte nur nach eigener Authentifizierungs-/Expositionsanalyse.
