@@ -2,8 +2,9 @@
 
 0.11 ergänzt die Basisrecherche aus 0.10 um sechs Werkzeuge. Sie lesen klassenspezifische
 Details bzw. bereiten genau eine Anlage oder Änderung zur unabhängigen lokalen Freigabe
-vor. Die Entwicklung verwendet synthetische Daten und Mocks. Noch keine Live-Asset-Anlage
-oder -Änderung ausgeführt; der Entwicklungsauftrag ist keine solche Freigabe.
+vor. Die Entwicklung verwendet synthetische Daten und Mocks. Ein gesondert freigegebener Live-Pilot am 28.11.2026 bestätigte eine synthetische Anlage
+und eine gezielte Modelländerung; siehe docs/integration-validation.md. Daraus folgt keine
+Dauerfreigabe für weitere Schreiboperationen.
 
 ## Umfang
 

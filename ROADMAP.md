@@ -87,7 +87,7 @@
 - [x] Unterstützte Daten erhalten, komplexe Daten und implizite Migrationen blockieren.
 - [x] Frische Ziel-/Schema-/Freigabeprüfung, Pending-Zielsperren und strenge Rückprüfung.
 - [x] 609 Tests, 100 % Coverage, unabhängige Nachprüfung, Ruff/STDIO/Build erfolgreich.
-- [x] Commit/Push/CI beauftragt; geprüfter Stand zur Veröffentlichung als 0.11.0.
+- [x] 0.11.0 als historical-commit auf main und Tag veröffentlicht; CI auf Ubuntu/macOS grün.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibabläufe lokal umgesetzt.

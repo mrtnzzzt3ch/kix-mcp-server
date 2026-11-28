@@ -494,3 +494,6 @@ zu prüfen. Die 0.10-Basisrecherche wird hierdurch nicht rückwirkend unbestäti
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
