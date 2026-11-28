@@ -167,7 +167,8 @@
 - [x] Pagination, getrennte Zuordnungen, fehlende Zielrechte und falsche IDs kombiniert geprüft.
 - [x] Einsatzvorbereitung, priorisierte Lücken und ehrliche Kompatibilitätsmatrix dokumentiert.
 - [x] 908 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
-- [ ] Release-/CI-Nachweis nach Veröffentlichung ergänzen.
+- [x] v0.19.1 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
+  Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
 - [x] Erster Use-Case erfasst: audit → systemanalyse → Aufbau/Pflege der CMDB.
 - [ ] Beide Claude-Skills samt Ausgabevorlagen auswerten; Identität/Feldmapping/Konflikte
   konkretisieren, dann synthetischen Gesamtfluss und gesondert freigegebenen Live-Pilot abnehmen.
