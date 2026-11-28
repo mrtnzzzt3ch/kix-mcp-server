@@ -122,6 +122,7 @@
 - [x] 801 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
 - [x] 0.15.0 als historical-commit automatisch veröffentlicht; main-/Tag-CI Ubuntu/macOS grün.
   Tatsächliche CI-Links im Integrationsnachweis nachgetragen.
+- [x] Konkrete Freigabe erhalten; FAQ-Liste und negative Titelsuche temporär aktiviert ausgeführt.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
