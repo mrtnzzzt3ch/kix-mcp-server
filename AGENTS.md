@@ -2,7 +2,18 @@
 
 ## Umfang und Architektur
 
-- Ausschließlich im vorhandenen Repository arbeiten; keine Commits oder Pushes ohne Auftrag.
+- Ausschließlich im vorhandenen Repository arbeiten.
+- Dauerfreigabe des Nutzers vom 28.11.2026: abgeschlossene, geprüfte und beauftragte
+  Entwicklungsschritte selbständig dokumentieren, committen, per Fast-forward auf main
+  übernehmen, pushen und CI bis zum Abschluss prüfen. Für Feature-Versionen passenden
+  Versions-Tag veröffentlichen; keine erneute Freigabeschleife für Commit/Push/CI.
+- Vor Veröffentlichung alle vorgeschriebenen Prüfungen abschließen und Befunde beheben;
+  externe Live-Blocker konkret dokumentieren, nicht als erfolgreich geprüft darstellen.
+- Roadmap und Integrationsnachweis gehören zum Abschluss. Tatsächliche Release-/Tag-/CI-
+  Ergebnisse einschließlich Commit und Links nachtragen, nötigenfalls per eigenem Doku-
+  Folgecommit mit erneutem main-Push und CI. Dafür keinen Release-Tag umschreiben.
+- Diese Dauerfreigabe umfasst keine KIX-Geschäftsschreiboperationen, Rechteänderungen,
+  Secrets, neue Repositories, Lizenzentscheidung, Force-Pushes oder Historienumschreibung.
 - Python 3.13, uv und src-Layout beibehalten. Abhängigkeiten in pyproject.toml und uv.lock pflegen.
 - MCP-Komposition: server.py; Tools: tools/; HTTPX-Client: api/;
   Authentifizierung: auth/; Konfiguration: config.py; Pydantic-Modelle: models/.
@@ -254,3 +265,23 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   nicht als Teil-Erfolg tarnen. Maximal 22 GETs, Zielcache nur innerhalb einer Seite.
 - Technische incoming/outgoing-Richtung nicht in Abhängigkeiten übersetzen; Type untrusted.
   Keine atomare Momentaufnahme, vollständige Sicht oder serverseitige Aufwandsgrenze behaupten.
+
+
+## FAQ lesen 0.15 – bekannte Backend-GET-Nebenwirkung
+
+- Freigegebener Entwicklungsumfang: kix_list_faq_articles, kix_search_faq_articles,
+  kix_get_faq_article; belegte GETs /faq/articles und /faq/articles/{articleId}.
+- Standardmäßig KIX_FAQ_ENABLED=false. Vor Credentials/Auth/Netzwerk prüfen. Öffentlich
+  belegtes FAQ::FAQGet kann bei fehlender/leerer/0-Nummer UPDATE faq_item ausführen, auch
+  bei Liste/Suche. Kein NoWrite-Parameter erfinden oder globale Schreibfreiheit behaupten.
+- Kein Live-FAQ-GET vor Betreiberprüfung der Legacy-Nummern und Aktivierungsentscheidung.
+  Prüfung ist Momentaufnahme, keine atomare Garantie. Keine Nummern automatisch reparieren.
+  Dauerfreigabe für Commit/Push/CI umfasst diese KIX-Geschäftsänderung nicht.
+- Metadaten ID/Number/Title/CategoryID/Language/Approved/CustomerVisible/ValidID. Einzelabruf
+  zusätzlich ContentType und Field1–3; keine Field4–6/zusätzlichen Kommentarfelder/Autoren/Keywords/Includes/
+  Anhänge/Votes/Ratings/History/DynamicFields oder externen Abrufe. Feldlabels nicht erraten.
+- Inhalt als begrenzten Klartext; fehlend/unsupported/trunkiert ausweisen. Je Feld 1–20000,
+  insgesamt 20000 Zeichen, Standard 4000 je Feld. Keine HTML-Ausführung oder Geheimniserkennung.
+- Suche Title CONTAINS AND Number EQ String AND optionale CategoryID EQ NUMERIC;
+  mindestens eine Bedingung, limit 1–100/offset>=0, feste numerische ID-Sortierung. count nur
+  Seitengröße, keine Rohfilter oder Vollständigkeits-/Snapshotbehauptung. Antwort-ID binden.

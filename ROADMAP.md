@@ -111,8 +111,16 @@
 - [x] Ausgangsobjekt und Ziele separat prüfen; begrenzte Seiten und keine Link-Writes.
 - [x] 760 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build, unabhängige Nachprüfung.
 - [x] Lokaler Commit für 0.14 ausdrücklich beauftragt.
-- [ ] Push/Release-Tag/CI nach gesondertem Auftrag für 0.14.
+- [x] 0.14.0 als historical-commit veröffentlicht; main und Tag, Ubuntu/macOS-CI erfolgreich.
 
+## 0.15 – FAQ und dauerhafter Veröffentlichungsablauf
+
+- [x] Dauerfreigabe für geprüfte Entwicklungsschritte: Doku, Commit, Push und CI selbständig.
+- [x] 0.14-Veröffentlichungsrückstand mit Commit/Tag und tatsächlichen CI-Links korrigiert.
+- [x] FAQ-Liste, Titel-/Nummernsuche, begrenzter Klartext aus Field1–3.
+- [x] Bekannter Legacy-Nummern-UPDATE bei FAQ-GET belegt; vor Auth/Netzwerk deaktiviert.
+- [x] 801 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
+- [ ] Automatische Veröffentlichung mit tatsächlichem CI-Nachweis nach Abschluss.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
@@ -131,6 +139,7 @@ Konkreter Umfang und API-Verträge werden jeweils gesondert festgelegt.
 - [ ] Weitere MCP-Transporte nur nach eigener Authentifizierungs-/Expositionsanalyse.
 - [ ] Lizenzentscheidung vor einer geplanten Open-Source-Veröffentlichung treffen.
 
-Keine Ticket-Schreiboperationen oder produktiven Versuche zur Rechteprüfung. Die erlaubten
-Session-Operationen sind keine Freigabe für Änderungen an Geschäftsobjekten. Aus Tests mit
+Keine zusätzlichen Geschäfts-Schreiboperationen oder produktiven Schreibversuche zur
+Rechteprüfung. Bestehende freigegebene Schreibpfade bleiben lokal deaktiviert und pro
+Live-Operation freizugeben; Session-Operationen erweitern diese Freigabe nicht. Aus Tests mit
 synthetischen Antworten folgen weder bestätigte Live-Rechte noch universelle Editionskompatibilität.

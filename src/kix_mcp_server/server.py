@@ -22,6 +22,11 @@ from kix_mcp_server.tools.contacts import (
 )
 from kix_mcp_server.tools.creation import kix_create_ticket, kix_prepare_ticket
 from kix_mcp_server.tools.diagnostics import server_info
+from kix_mcp_server.tools.faq import (
+    kix_get_faq_article,
+    kix_list_faq_articles,
+    kix_search_faq_articles,
+)
 from kix_mcp_server.tools.history import kix_get_ticket_timeline, kix_list_ticket_history
 from kix_mcp_server.tools.links import kix_list_asset_ticket_links, kix_list_ticket_asset_links
 from kix_mcp_server.tools.notes import kix_add_ticket_note, kix_prepare_ticket_note
@@ -86,6 +91,9 @@ def create_server() -> FastMCP:
         kix_get_contact_organisations,
         kix_list_ticket_asset_links,
         kix_list_asset_ticket_links,
+        kix_list_faq_articles,
+        kix_search_faq_articles,
+        kix_get_faq_article,
     ):
         server.tool(
             annotations=ToolAnnotations(

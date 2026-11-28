@@ -3,8 +3,9 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.14.0** ergänzt lesende Ticket–Asset-Verknüpfungen mit getrennten Objektprüfungen
-und begrenzten Linkseiten. Umfang und Grenzen: [Ticket–Asset-Links](docs/ticket-asset-links.md).
+Version **0.15.0** ergänzt FAQ-Liste, Titel-/Nummernsuche und begrenzten Klartextabruf.
+FAQ bleibt bis zur Betreiberprüfung bekannter GET-Nebenwirkungen standardmäßig deaktiviert:
+[FAQ und Aktivierung](docs/faq.md). Ticket–Asset-Verknüpfungen bleiben verfügbar. Umfang und Grenzen: [Ticket–Asset-Links](docs/ticket-asset-links.md).
 Organisationslisten, Namens-/Nummernsuche und Kontaktmitgliedschaftsauflösung bleiben verfügbar.
 Umfang und Grenzen: [Organisationen](docs/organisations.md).
 Kontaktlisten und explizite Kontakt-/Organisationszuordnungen am Ticket bleiben verfügbar. E-Mail-Ausgabe benötigt ein lokales Opt-in und
@@ -22,7 +23,8 @@ Die Leseabläufe aus 0.3 sind zusätzlich mit API-Client und echtem STDIO-MCP-Pr
 an dieser Testinstanz geprüft. Die 0.4- und 0.5-Erweiterungen sind mit lokalen Mocks und der KIX-18.38-Testinstanz
 über den tatsächlichen MCP-STDIO-Prozess geprüft. Der Nutzer hat Version 0.5.0 und die kombinierte Zeitraum-/Besitzer-ID-Suche
 auch in Claude Desktop bestätigt.
-Eine vollständige Start-/Pro-Kompatibilitätsmatrix und die Prüfung der Schreibsperre stehen aus.
+Eine vollständige Start-/Pro-Kompatibilitätsmatrix bleibt offen. Schreibpfade besitzen lokale
+Freigabe- und Wiederholungsschutzprüfungen; begrenzte Live-Piloten sind dokumentiert.
 
 ## Installation
 
@@ -225,7 +227,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

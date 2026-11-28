@@ -561,3 +561,19 @@ Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## 0.15 – FAQ-Lesewege, standardmäßig deaktiviert
+
+Referenz b048c26e3e569bcbecd35b221663ff79c83506ef, öffentlich am 28.11.2026 geprüft:
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1): GET /faq/articles und /faq/articles/:FAQArticleID. Keine FAQ-Schreib-, Vote-, Attachment- oder History-Aufrufe.
+- [FAQArticleSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/FAQ/FAQArticleSearch.pm): Metadatenliste über ObjectSearch und anschließenden FAQArticleGet, rechteabhängige Sicht. Deshalb betreffen GET-Nebenwirkungen auch Liste/Suche.
+- [FAQArticleGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/FAQ/FAQArticleGet.pm): ID-Mapping ItemID → ID, ContentType, Field1–6; hier nur Field1–3 angefragt und als Klartext ausgegeben. Sichtbarkeit/konfigurierte Feldfilter werden im Backend angewendet, nicht lokal umgangen.
+- [FAQGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/FAQ.pm): **bekannter Geschäftsschreibpfad bei GET**. Wenn Number falsy ist, UPDATE faq_item SET f_number. Fehlend, leer und String 0 berücksichtigen. Kein Zugriffszähler wird durch diese Analyse behauptet; der konkret belegte Nummern-Update ist die Aktivierungsgrenze. Kein erfundener NoWrite-/NoCount-Queryparameter.
+- [FAQArticle-Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/FAQArticle.json): ID/Number/Title/CategoryID/Language/Approved/CustomerVisible/ValidID; ContentType/Field1–3 nur beim Einzelabruf. Keine feste Fachbeschriftung konfigurierbarer Felder ableiten.
+- [General-Suchfelder](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/FAQArticle/General.pm): Title CONTAINS, Number EQ als String. [Category](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/FAQArticle/Category.pm): CategoryID EQ NUMERIC. [FAQArticleID](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/FAQArticle/FAQArticleID.pm): ID numerisch sortierbar.
+
+Verträge öffentlich belegt und synthetisch geprüft, **nicht live verifiziert**. FAQ bleibt
+lokal vor Auth/Netzwerk deaktiviert bis zur Betreiberprüfung der Legacy-Nummern und expliziten
+Aktivierung. Kein Live-GET ausgeführt, kein Claim ausschließlich lesender Geschäftsfolgen
+für jedes Backend. Umfang/Aktivierungsprüfung siehe docs/faq.md. Keine pauschale Start-/Pro-Zusage.
