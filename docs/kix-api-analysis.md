@@ -596,3 +596,6 @@ mit 37 Werkzeugen: Kategorienliste verweigert, kontrollierte Client-Klassifikati
 FAQ-Artikelaktivierung weiterhin false. Kein FAQArticleGet, Include oder Geschäfts-Write.
 Positiver Kategorieninhalt/-Einzelabruf auf der Zielinstallation damit **nicht live verifiziert**.
 Keine universelle Editionsverfügbarkeit oder hierarchieübergreifende Berechtigung abgeleitet.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
