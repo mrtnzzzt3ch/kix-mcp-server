@@ -3,7 +3,9 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.17.0** ergänzt eine verbundene, ID-basierte Endpunktdiagnose ohne Inhalte:
+Version **0.18.0** ergänzt die Ticketsuche nach direkt zugewiesenem Kontakt und Organisation:
+[Kundenkontextsuche](docs/ticket-customer-search.md).
+Die verbundene ID-basierte Endpunktdiagnose aus 0.17 bleibt verfügbar:
 [Verbindungsdiagnose](docs/connection-diagnostics.md). Das lokale server_info bleibt netzwerkfrei.
 Getrennte lesende FAQ-Kategorien bleiben verfügbar:
 [Kategorien und Grenzen](docs/faq-categories.md).
@@ -231,7 +233,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

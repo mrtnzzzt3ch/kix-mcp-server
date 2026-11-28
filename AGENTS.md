@@ -328,3 +328,16 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   nicht eine offene Session oder nachgewiesenen Cleanup.
 - FAQ-Artikel, ungebundene Links, Detailobjekte und sämtliche Schreibtests ausschließen.
   Keine automatische Rollen-/Konfigurationsreparatur oder globale Betriebsbereitschaft behaupten.
+
+
+## Ticket-Kundenkontextsuche 0.18
+
+- kix_search_tickets ergänzt optionale contact_id/organisation_id als strikt positive Integers.
+  Ausschließlich belegte ContactID/OrganisationID EQ NUMERIC im AND-Zweig von GET /tickets.
+- Aktuelle Ticket-Fremdschlüssel, keine Kontaktprimärorganisation/Mitgliedschaft/Absender/
+  Benutzer-/Ersteller-/Historieninterpretation. Keine zusätzlichen Objektabfragen oder
+  personenbezogenen Antwortfelder innerhalb der Suche; bestehende Filter/Antworten bewahren.
+- Keine 0-/EMPTY- oder Rohfiltersuche, keine Namensauflösung aus IDs erfinden. Bedingungen
+  mit bisherigen Such-/Zeit-/Zuordnungsfiltern kombinieren, serverseitige Rechte beachten.
+- Keine Kundengesamtsicht, Snapshot- oder Gesamtzahlgarantie; keine Live-Zuordnungsänderung
+  allein für positiven Filtertest. Fehlende positive Live-Daten ausdrücklich kennzeichnen.

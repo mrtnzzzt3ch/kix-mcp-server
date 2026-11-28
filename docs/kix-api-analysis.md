@@ -615,3 +615,16 @@ Keine neue Betriebsroute oder Vollständigkeits-/Snapshotgarantie.
 Verifikationsstand vor Live-Probe: synthetisch geprüft, reale Diagnoseausführung noch offen.
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## 0.18 – direkte Kontakt-/Organisationsfilter bei Tickets
+
+Referenz unverändert b048c26e3e569bcbecd35b221663ff79c83506ef:
+
+- [Ticket/Contact](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Ticket/Contact.pm): ContactID suchbar, EQ NUMERIC, direkte Spalte st.contact_id.
+- [Ticket/Organisation](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/Ticket/Organisation.pm): OrganisationID suchbar, EQ NUMERIC, direkte Spalte st.organisation_id. Kein Ersatz durch Kontaktmitgliedschaft oder -primärorganisation.
+
+Integration ausschließlich im vorhandenen GET /tickets, keine zusätzlichen Antwortfelder
+oder Kontakt-/Organisationsabfragen innerhalb der Suche. Neue positive Integer-Argumente als
+AND-Bedingungen mit bestehenden Filtern kombinieren; keine neue EMPTY/0-/Rohfilterfunktion.
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

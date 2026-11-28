@@ -198,3 +198,15 @@ async def test_connection_diagnostic_stdio_without_configuration():
         r = await client.call_tool("kix_check_connection", {})
         assert r.structured_content["status"] == "configuration_invalid"
         assert all(x["status"] == "not_checked" for x in r.structured_content["checks"])
+
+
+async def test_customer_search_stdio_validation_and_discovery():
+    transport = StdioTransport(
+        command=sys.executable, args=["-m", "kix_mcp_server"], keep_alive=False
+    )
+    async with Client(transport, timeout=15) as client:
+        tools = {t.name: t for t in await client.list_tools()}
+        props = tools["kix_search_tickets"].inputSchema["properties"]
+        assert {"contact_id", "organisation_id"} <= set(props)
+        r = await client.call_tool("kix_search_tickets", {"contact_id": True}, raise_on_error=False)
+        assert r.is_error

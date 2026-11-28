@@ -20,6 +20,8 @@ class TicketSearch(BaseModel):
     responsible_login: str | None = Field(default=None, max_length=256)
     owner_id: int | None = Field(default=None, gt=0)
     responsible_id: int | None = Field(default=None, gt=0)
+    contact_id: int | None = Field(default=None, gt=0)
+    organisation_id: int | None = Field(default=None, gt=0)
     created_from: str | None = Field(default=None, max_length=19)
     created_before: str | None = Field(default=None, max_length=19)
     changed_from: str | None = Field(default=None, max_length=19)
@@ -62,6 +64,8 @@ class TicketSearch(BaseModel):
                 self.owner_id,
                 self.responsible_login,
                 self.responsible_id,
+                self.contact_id,
+                self.organisation_id,
                 self.created_from,
                 self.created_before,
                 self.changed_from,
@@ -102,6 +106,14 @@ class TicketSearch(BaseModel):
             )
             if value is not None
         ]
+        and_conditions.extend(
+            {"Field": field, "Operator": "EQ", "Value": value, "Type": "NUMERIC"}
+            for field, value in (
+                ("ContactID", self.contact_id),
+                ("OrganisationID", self.organisation_id),
+            )
+            if value is not None
+        )
         and_conditions.extend(
             {"Field": field, "Operator": operator, "Value": value, "Type": "DATETIME"}
             for field, operator, value in (

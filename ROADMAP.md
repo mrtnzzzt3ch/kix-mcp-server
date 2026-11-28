@@ -139,12 +139,16 @@
 - [x] Strukturierte Teil-/Konfigurations-/Netzfehler, Sessionverlust und kooperatives Budget.
 - [x] FAQ-Artikel, ungebundene Links und Detail-/Schreibtests ausgeschlossen.
 - [x] 846 Tests, 100 % Coverage, Ruff/Build und unabhängige Nachprüfung erfolgreich.
-- [ ] Automatischen Release-/CI-Nachweis nach tatsächlichem Abschluss ergänzen.
+- [x] 0.17.0 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS grün.
 
-## Anschließender Ausbauschritt 0.18
+## 0.18 – Ticket-Kundenkontextsuche, im selben Arbeitslauf fortgesetzt
 
-- [ ] Ticketsuche nach aktueller ContactID und OrganisationID, mit bestehenden Filtern kombinieren.
-- [ ] Keine Kontaktprimärorganisation als Ticketorganisation erfinden; keine neuen Schreibwege.
+- [x] Ticketsuche nach aktueller ContactID und OrganisationID, mit bisherigen Filtern kombinierbar.
+- [x] Keine Kontaktprimärorganisation als Ticketorganisation erfinden; keine neuen Schreibwege.
+- [ ] Positiver Organisationsfilter benötigt bereits entsprechend zugeordnetes Testticket.
+- [x] 870 Tests, 100 % Statement-/Branch-Coverage, Ruff und Build erfolgreich.
+- [x] Unabhängige Nachprüfung ohne offene Befunde.
+- [ ] Automatischen Release-/CI-Nachweis nach Abschluss ergänzen.
 
 ## Weitere Reihenfolge
 
