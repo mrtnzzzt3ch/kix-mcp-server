@@ -232,7 +232,25 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Felder lokal verwerfen. Primärzuordnung und weitere Mitgliedschaften getrennt halten.
   Keine Zuordnung zum Ticket erfinden; Mitgliedschaft verleiht keine vollständigen Zugriffsrechte.
 - Zusätzliche Mitgliedschaften pro Seite höchstens20, eindeutige sortierte IDs ohne bekannte
-  Primär-ID, keine rekursive Expansion. Maximal22GETs inkl. Kontakt/Primärorganisation.
+  Primär-ID, keine rekursive Expansion. Maximal 22 GETs inkl. Kontakt/Primärorganisation.
   Fehlende/null Mitgliedschaftsliste unbekannt, leere Liste explizit leer; IDs nicht ergänzen.
 - Einzelorganisation403/404 unavailable mit ID; 401/Transport/Server-/Datenfehler abbrechen.
   Frische Objekt-ID-Bindung je Abruf, keine automatische Rollenänderung oder Live-Zuordnung.
+
+
+## Lesende Ticket–Asset-Verknüpfungen 0.14
+
+- Freigegebener Entwicklungsumfang: kix_list_ticket_asset_links, kix_list_asset_ticket_links.
+  Zusätzlicher belegter GET /links; keine Link-Anlagen/-Änderungen/-Löschungen.
+- Ausgangsobjekt vor Linksuche separat lesen und ID binden; pro Ziel weitere eigene Ticket-
+  oder Asset-Leseprüfung. Linkzugriff ist kein Nachweis von Ziel-/Basisberechtigung.
+- Nur Ticket/ConfigItem-Paare, feste Object/ObjectID-EQ-Suche und SourceObject/TargetObject-
+  EQ-API-Filter, feste Link.ID-Sortierung. Keine frei eingegebenen Objektnamen/Filter/URLs.
+- Projektion Link.ID/SourceObject/SourceKey/TargetObject/TargetKey/Type und Ziel-ID/Nummer/
+  Titel bzw.Name. Keine Artikel, Benutzer, Asset-Data, Anhänge, Links/types oder Rekursion.
+- limit1..20,offset>=0; count ist Linkdatensätze der Seite, nicht eindeutige Objekte/Gesamtzahl.
+  Antwortpaare, Quellbindung, kanonische IDs, Reihenfolge, Duplikate und Größe streng prüfen.
+- Quelle/Linkzugriff verweigert: abbrechen. Ziel403/404 unavailable mit ID;401/andere Fehler
+  nicht als Teil-Erfolg tarnen. Maximal 22 GETs, Zielcache nur innerhalb einer Seite.
+- Technische incoming/outgoing-Richtung nicht in Abhängigkeiten übersetzen; Type untrusted.
+  Keine atomare Momentaufnahme, vollständige Sicht oder serverseitige Aufwandsgrenze behaupten.

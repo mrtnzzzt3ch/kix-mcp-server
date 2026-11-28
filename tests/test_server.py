@@ -62,6 +62,8 @@ async def test_mcp_exposes_diagnostics_and_ticket_reads():
             "kix_search_organisations",
             "kix_get_organisation",
             "kix_get_contact_organisations",
+            "kix_list_ticket_asset_links",
+            "kix_list_asset_ticket_links",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",

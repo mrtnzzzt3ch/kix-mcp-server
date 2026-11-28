@@ -541,3 +541,23 @@ Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## 0.14 – bestehende Ticket–Asset-Verknüpfungen lesen
+
+Referenz unverändert b048c26e3e569bcbecd35b221663ff79c83506ef, öffentlich am 28.11.2026 geprüft:
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1): GET /links; GET /links/types wäre vorhanden, wird hier aber nicht benötigt. Keine Schreibmethoden verwenden.
+- [LinkSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Link/LinkSearch.pm): AND-Filter Object/ObjectID, SourceObject/SourceKey, TargetObject/TargetKey und Type mit EQ werden an den Core übergeben. Hier ausschließlich feste Object/ObjectID-Bindung.
+- [LinkObject::LinkSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/LinkObject.pm): Object+ObjectID erfasst Quelle ODER Ziel mit gebundenen SQL-Werten; Suchparameter können die interne DB-Limitierung aufheben. Daher keine serverseitige Aufwandsgrenze aus limit ableiten.
+- [Common::_Success](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Common.pm): HandleSearchInAPI standardmäßig 0; expliziter filter wird vor generischer Sortierung und Paging angewendet. Für Ticket–Asset-Paare OR-Filter SourceObject/TargetObject EQ dem jeweils anderen Objekttyp, feste Link.ID:numeric-Sortierung.
+- [LinkGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Link/LinkGet.pm) und [Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/Link.json): ID, SourceObject, SourceKey, TargetObject, TargetKey und Type. Keys im Schema Strings, daher nur kanonische positive numerische Strings zusätzlich zu echten Integers akzeptieren. Keine aus dem Linkdatensatz abgeleitete Zielberechtigung.
+- [ConfigItem-Linkobjekt](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/LinkObject/ConfigItem.pm): Objektname ConfigItem, nicht aus Produktbezeichnung Asset oder internem ITSMConfigItem-Paket geraten.
+- [LinkType-Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/LinkType.json): Pointed und getrennte SourceName/TargetName wären nötig für fachliche Richtungslabels. Diese Version behauptet nur technische incoming/outgoing-Orientierung und liefert unveränderten Typnamen.
+
+Stand vor Live-Prüfung: öffentlich belegte Verträge und synthetische Tests, **noch nicht live
+verifiziert**. Keine universelle Start-/Pro-Zusage oder vollständige Objekt-/Berechtigungssicht.
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

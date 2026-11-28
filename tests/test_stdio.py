@@ -39,6 +39,8 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_search_organisations",
             "kix_get_organisation",
             "kix_get_contact_organisations",
+            "kix_list_ticket_asset_links",
+            "kix_list_asset_ticket_links",
             "kix_prepare_ticket",
             "kix_create_ticket",
             "kix_prepare_ticket_note",
@@ -140,3 +142,16 @@ async def test_organisation_stdio_calls_without_reader_configuration():
         ):
             result = await client.call_tool(name, args, raise_on_error=False)
             assert result.is_error and "configuration" in result.content[0].text
+
+
+async def test_link_stdio_calls_without_reader_configuration():
+    transport = StdioTransport(
+        command=sys.executable, args=["-m", "kix_mcp_server"], keep_alive=False
+    )
+    async with Client(transport, timeout=15) as client:
+        for name, args in (
+            ("kix_list_ticket_asset_links", {"ticket_id": 1}),
+            ("kix_list_asset_ticket_links", {"asset_id": 2}),
+        ):
+            r = await client.call_tool(name, args, raise_on_error=False)
+            assert r.is_error and "configuration" in r.content[0].text

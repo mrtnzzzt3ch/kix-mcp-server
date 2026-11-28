@@ -3,8 +3,9 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.13.0** ergänzt Organisationslisten, Namens-/Nummernsuche, Einzelabruf und
-die getrennte Auflösung primärer Organisation und weiterer Kontaktmitgliedschaften.
+Version **0.14.0** ergänzt lesende Ticket–Asset-Verknüpfungen mit getrennten Objektprüfungen
+und begrenzten Linkseiten. Umfang und Grenzen: [Ticket–Asset-Links](docs/ticket-asset-links.md).
+Organisationslisten, Namens-/Nummernsuche und Kontaktmitgliedschaftsauflösung bleiben verfügbar.
 Umfang und Grenzen: [Organisationen](docs/organisations.md).
 Kontaktlisten und explizite Kontakt-/Organisationszuordnungen am Ticket bleiben verfügbar. E-Mail-Ausgabe benötigt ein lokales Opt-in und
 eine ausdrückliche Anforderung. Umfang, Datenschutzgrenzen und Beispiele: [Kontakte](docs/contacts.md).
@@ -224,7 +225,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

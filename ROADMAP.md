@@ -105,11 +105,19 @@
 - [ ] Positiver Organisationsabruf am Ticket erst bei geeignetem bereits zugewiesenem Testticket.
 - [x] Veröffentlichung als 0.13.0 mit Commit/Push/CI ausdrücklich beauftragt.
 
+## 0.14 – Ticket–Asset-Verknüpfungen lesen
+
+- [x] Beidseitige, feste Linksuche mit Quellenbindung und minimaler Projektion.
+- [x] Ausgangsobjekt und Ziele separat prüfen; begrenzte Seiten und keine Link-Writes.
+- [x] 760 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build, unabhängige Nachprüfung.
+- [x] Lokaler Commit für 0.14 ausdrücklich beauftragt.
+- [ ] Push/Release-Tag/CI nach gesondertem Auftrag für 0.14.
+
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
 2. Kontakte – 0.12 veröffentlicht und lesend live bestätigt.
-3. Organisationen – 0.13 lokal geprüft und über STDIO lesend bestätigt; Veröffentlichung beauftragt.
+3. Organisationen – 0.13 als historical-commit veröffentlicht, main/Tag-CI Ubuntu/macOS grün.
 
 Konkreter Umfang und API-Verträge werden jeweils gesondert festgelegt.
 
