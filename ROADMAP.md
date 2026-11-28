@@ -133,6 +133,19 @@
 - [x] 824 Tests, 100 % Statement-/Branch-Coverage, Ruff und Build erfolgreich.
 - [x] 0.16.0 als historical-commit automatisch veröffentlicht; main-/Tag-CI Ubuntu/macOS grün.
   Tatsächliche CI-Links im Integrationsnachweis nachgetragen.
+## 0.17 – verbundene Verbindungs-/Zugriffsdiagnose
+
+- [x] Ein Sessionlauf, fünf ID-Proben, keine Inhalte/Secrets oder neue KIX-Routen.
+- [x] Strukturierte Teil-/Konfigurations-/Netzfehler, Sessionverlust und kooperatives Budget.
+- [x] FAQ-Artikel, ungebundene Links und Detail-/Schreibtests ausgeschlossen.
+- [x] 846 Tests, 100 % Coverage, Ruff/Build und unabhängige Nachprüfung erfolgreich.
+- [ ] Automatischen Release-/CI-Nachweis nach tatsächlichem Abschluss ergänzen.
+
+## Anschließender Ausbauschritt 0.18
+
+- [ ] Ticketsuche nach aktueller ContactID und OrganisationID, mit bestehenden Filtern kombinieren.
+- [ ] Keine Kontaktprimärorganisation als Ticketorganisation erfinden; keine neuen Schreibwege.
+
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.

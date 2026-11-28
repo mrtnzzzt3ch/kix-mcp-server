@@ -20,6 +20,7 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
         assert await client.ping()
         assert [tool.name for tool in await client.list_tools()] == [
             "server_info",
+            "kix_check_connection",
             "kix_list_tickets",
             "kix_get_ticket",
             "kix_search_tickets",
@@ -187,3 +188,13 @@ async def test_faq_category_stdio_without_reader_configuration():
         ):
             r = await client.call_tool(name, args, raise_on_error=False)
             assert r.is_error and "configuration" in r.content[0].text
+
+
+async def test_connection_diagnostic_stdio_without_configuration():
+    transport = StdioTransport(
+        command=sys.executable, args=["-m", "kix_mcp_server"], keep_alive=False
+    )
+    async with Client(transport, timeout=15) as client:
+        r = await client.call_tool("kix_check_connection", {})
+        assert r.structured_content["status"] == "configuration_invalid"
+        assert all(x["status"] == "not_checked" for x in r.structured_content["checks"])

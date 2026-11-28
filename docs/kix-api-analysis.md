@@ -599,3 +599,19 @@ Keine universelle Editionsverfügbarkeit oder hierarchieübergreifende Berechtig
 
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## 0.17 – minimale verbundene Diagnose bestehender Endpunkte
+
+Keine neuen KIX-Routen. Bereits belegte GET-Sammlungen /tickets, /cmdb/configitems,
+/contacts, /organisations und /system/faq/categories mit limit 1 / offset 0, objektqualifiziert
+nur TicketID/ConfigItemID/ID. Bestehende POST/auth- und DELETE/session-Rechte für die eigene
+Session, keine Rollenänderung oder Geschäfts-Schreibprobe. FAQ-Artikel wegen belegter
+Nummern-Nebenwirkung und Links wegen erforderlicher Quellenbindung ausdrücklich ausgeschlossen.
+
+Response-Metadaten streng auf formal gültige ID-Sammlungen bis 1 Eintrag geprüft, tatsächliche
+IDs/Objektinhalte nicht ausgegeben. HTTP 200 ist ausschließlich Endpunkt-/Antwortform-Nachweis,
+keine vollständige Objekt-/Funktions-/Berechtigungsprüfung.403 kann auch vom Proxy stammen.
+Keine neue Betriebsroute oder Vollständigkeits-/Snapshotgarantie.
+Verifikationsstand vor Live-Probe: synthetisch geprüft, reale Diagnoseausführung noch offen.
+
+Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.

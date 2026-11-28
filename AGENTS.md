@@ -311,3 +311,20 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - limit 1–100/offset>=0, feste FAQCategory.ID-Sortierung, count nur Seitengröße. IDs und
   Antwortbindung streng prüfen; doppelte/unsortierte/zu große Seiten und Fehler abweisen.
   Keine Snapshot-, Bestands- oder serverseitige Aufwandsgrenze aus der Seitengrenze ableiten.
+
+
+## Verbundene Diagnose 0.17
+
+- kix_check_connection lädt ausschließlich beim Aufruf die Lesekonfiguration und prüft in
+  eigener Session fünf feste Sammlungen: tickets,cmdb/configitems,contacts,organisations,
+  system/faq/categories. limit 1 / offset 0, nur objektqualifizierte ID-Felder, keine Includes.
+- Höchstens 7 HTTPs inkl. Auth/Logout, gemeinsames kooperatives 30-s-Probenbudget; Auth/Logout
+  weiterhin separate konfigurierte Timeouts. Kein Start-/Import-/server_info-Netzwerk.
+- Ausgabe nur API-Hostname und strukturierte Status-/Sample-Verfügbarkeitsmetadaten;
+  keine IDs, Namen, Inhalte, Secrets oder Rohfehler. Keine frei wählbaren Pfade/Filter.
+- endpoint_ok/HTTP 200 beweist keine Einzelobjekt-/Gesamt-/Funktionsrechte; leere Seiten sind
+  gültiger Endpunktnachweis. 403 ist nicht automatisch ein KIX-Rollenbefund. 401 beendet Proben,
+  übrige Ergebnisse nach Fehlern not_checked. authenticated beschreibt die vergangene Probe,
+  nicht eine offene Session oder nachgewiesenen Cleanup.
+- FAQ-Artikel, ungebundene Links, Detailobjekte und sämtliche Schreibtests ausschließen.
+  Keine automatische Rollen-/Konfigurationsreparatur oder globale Betriebsbereitschaft behaupten.

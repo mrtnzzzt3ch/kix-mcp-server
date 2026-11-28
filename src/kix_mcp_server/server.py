@@ -14,6 +14,7 @@ from kix_mcp_server.tools.asset_writes import (
     kix_update_asset,
 )
 from kix_mcp_server.tools.assets import kix_get_asset, kix_list_assets, kix_search_assets
+from kix_mcp_server.tools.connection import kix_check_connection
 from kix_mcp_server.tools.contacts import (
     kix_get_contact,
     kix_get_ticket_contact,
@@ -71,6 +72,7 @@ def create_server() -> FastMCP:
         ),
     )(server_info)
     for tool in (
+        kix_check_connection,
         kix_list_tickets,
         kix_get_ticket,
         kix_search_tickets,

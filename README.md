@@ -3,7 +3,9 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.16.0** ergänzt getrennte lesende FAQ-Kategorien ohne Artikelabruf:
+Version **0.17.0** ergänzt eine verbundene, ID-basierte Endpunktdiagnose ohne Inhalte:
+[Verbindungsdiagnose](docs/connection-diagnostics.md). Das lokale server_info bleibt netzwerkfrei.
+Getrennte lesende FAQ-Kategorien bleiben verfügbar:
 [Kategorien und Grenzen](docs/faq-categories.md).
 FAQ-Liste, Titel-/Nummernsuche und begrenzter Klartextabruf aus 0.15 bleiben verfügbar.
 FAQ bleibt bis zur Betreiberprüfung bekannter GET-Nebenwirkungen standardmäßig deaktiviert:
@@ -229,7 +231,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

@@ -43,6 +43,7 @@ async def test_mcp_exposes_diagnostics_and_ticket_reads():
         tools = await client.list_tools()
         assert [tool.name for tool in tools] == [
             "server_info",
+            "kix_check_connection",
             "kix_list_tickets",
             "kix_get_ticket",
             "kix_search_tickets",
