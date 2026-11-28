@@ -16,7 +16,7 @@
 - [x] Synthetische Verträge für Auth, Ticket-Lesen und Fehler-/Rechtepfade.
 - [x] Tests von MCP-Aufrufen, Session-Cleanup und Diagnose ohne Netzverbindung.
 - [ ] Zielversions- und Start-/Pro-Kompatibilitätsmatrix erstellen.
-- [ ] CI nach späterer Prüfung und Veröffentlichung auf GitHub tatsächlich ausführen.
+- [x] Erster Push und GitHub Actions für historical-commit: Linux-/macOS-Jobs erfolgreich.
 
 ## 0.3 – Tickets recherchieren und Kommunikation lesen
 

@@ -218,7 +218,8 @@ Artikelkonvertierung, Trunkierung, Rechtefehler, Eingabegrenzen, Redaktion und C
 Kindprozessen für beide Einstiegspunkte geprüft. Coverage-Untergrenze: 100 % Paketcode.
 
 GitHub Actions enthält diese Prüfungen für Python 3.13 auf Linux und macOS, ohne Secrets.
-Ein tatsächlicher GitHub-Lauf steht bis zur späteren Veröffentlichung aus.
+Der [erste GitHub-CI-Lauf](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions) für Commit `historical-commit`
+war auf beiden Plattformen erfolgreich.
 Die gelockte FastMCP-/Authlib-Kombination erzeugt zwei sichtbare Deprecation-Warnungen;
 sie sind bei Dependency-Upgrades erneut zu prüfen.
 
