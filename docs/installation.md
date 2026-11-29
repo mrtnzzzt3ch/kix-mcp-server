@@ -17,9 +17,10 @@ Kein Administratorkonto eintragen. Ein Paket kann fehlende KIX-Rechte nicht herb
 
 ### Paket installieren
 
-1. Unter [GitHub Actions](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions) einen
-   **erfolgreichen Lauf zum Tag `v0.27.0`** öffnen. Das Artefakt `kix-desktop-macos` laden.
-2. Das heruntergeladene ZIP entpacken. Darin liegen die `.mcpb`-Datei und ihre SHA-256-Prüfsumme.
+1. Die [Downloadseite für v0.27.1](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases) öffnen.
+2. Unter **Assets** die Datei `kix-mcp-server-0.27.1.mcpb` herunterladen; daneben liegt die
+   SHA-256-Prüfsumme. Alternativ das Artefakt `kix-desktop-macos` eines erfolgreichen
+   Tag-CI-Laufs laden und das Artefakt-ZIP entpacken (dafür ist eine GitHub-Anmeldung nötig).
 3. In Claude **Einstellungen → Desktop-App → Erweiterungen verwalten** öffnen.
    Unter **Erweiterte Einstellungen / Extension Developer → Install Extension** die
    `.mcpb`-Datei auswählen. In älteren Versionen beginnt der Weg bei **Erweiterungen**.
@@ -106,7 +107,7 @@ Runtime-Lock. Er benötigt normalerweise Netzwerk für Registry-Metadaten; bei v
 gefülltem Cache ist `scripts/build_desktop_bundle.py --offline` möglich. Die Prüfung lädt das offizielle, commit- und
 SHA-256-gepinnte MCPB-Schema, installiert nur das gesperrte Paketprojekt und prüft echte
 STDIO-Discovery sowie `server_info`. Sie ruft KIX nicht auf und installiert nicht in Claude.
-Ergebnis: `dist/kix-mcp-server-0.27.0.mcpb` samt Prüfsumme. Das Paket enthält das Core-Wheel,
+Ergebnis: `dist/kix-mcp-server-0.27.1.mcpb` samt Prüfsumme. Das Paket enthält das Core-Wheel,
 Launcher, Manifest und Runtime-Lock, keinen Beispieladapter und keine lokale Konfiguration.
 
 ## Quellen und Nachweisgrenze

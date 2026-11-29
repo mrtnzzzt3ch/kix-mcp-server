@@ -24,3 +24,15 @@ def test_manifest_configuration_and_launch_contract():
     assert manifest["user_config"]["password"]["sensitive"] is True
     assert set(manifest["user_config"]) == {"context", "base_url", "username", "password"}
     assert all(v["required"] for v in manifest["user_config"].values())
+
+
+def test_schema_pin_matches_the_official_commit_original_bytes():
+    # Independently downloaded original blob: 7920 bytes, no final newline.
+    # Text-tool reserialization added one newline and produced the wrong pin in 0.27.0.
+    import runpy
+
+    script = runpy.run_path(str(ROOT / "scripts/check_desktop_bundle.py"))
+    assert script["SCHEMA_SHA256"] == (
+        "068557824c651d6d49b86ad132adeafe62ca788d918b3e1e2b224bf0f91320fd"
+    )
+    assert "70fe3b34cd6dff1b3bba046638edc72a6467a4fb" in script["SCHEMA_URL"]

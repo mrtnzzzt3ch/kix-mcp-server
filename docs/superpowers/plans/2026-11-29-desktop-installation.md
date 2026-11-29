@@ -62,3 +62,8 @@ Dateien: README.md, docs/index.md, docs/installation.md, docs/developer-toolkit.
   beobachteter Betreiberlauf; Paket-/Protokolltests bleiben klar davon getrennt.
 - Task3:1219 Tests/100%Coverage, Ruff204 Dateien, beide Builds, Paket- und no-dev-Checks grün.
   Frisches unabhängiges Review ohne Finding. Veröffentlichungsabschluss folgt unten im Nachweis.
+
+- CI-Befund:0.27.0-Schemapin enthielt Textübernahme-Newline. Originalbytes separat heruntergeladen
+  und verglichen; Regressionstest RED. Korrektur als0.27.1, kein Tag-Umschreiben.
+- Ruling: verifiziertes macOS-CI-Artefakt nach erfolgreichem Taglauf als Release-Download anbieten;
+  damit braucht der normale Installationsweg keine Actions-Navigation/Artefakt-ZIP.

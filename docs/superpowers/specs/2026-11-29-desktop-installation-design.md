@@ -37,7 +37,7 @@ Normaler Dateikontext und unkonfigurierter Legacy-Start behalten ihr Verhalten.
 ## Paket und Nachweis
 
 Allowlist: manifest.json, eigenes Runtime-pyproject/uv.lock, server/main.py, Core-Wheel.
-Kein Beispieladapter, Entwicklerwerkzeug, .env, Plan, Journal, Kundendatum oder Lizenzbehauptung.
+Kein Beispieladapter, Entwicklungsabhängigkeiten, .env, Plan, Journal, Kundendatum oder Lizenzbehauptung.
 Runtime-Abhängigkeiten anhand der Versionen des Projekt-Lockfiles beschränken, separat sperren.
 MCPB-Struktur/Manifest mit fest gepinntem offiziellem Schema prüfen; echte extrahierte
 STDIO-Discovery und server_info mit synthetischer GUI-Konfiguration ausführen. CI baut Paket

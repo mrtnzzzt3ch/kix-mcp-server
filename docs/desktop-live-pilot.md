@@ -15,7 +15,7 @@ Die alte Verbindung zunächst behalten; im Test die neue Erweiterung **KIX Reche
 Die folgenden Texte kannst du nacheinander in einen neuen Chat kopieren:
 
 1. **„Rufe ausschließlich `server_info` der Erweiterung KIX Recherche auf.“**
-   Erwartet: Version 0.27.0, STDIO, deine Kontextkennung, `business_writes: blocked` und
+   Erwartet: Version 0.27.1, STDIO, deine Kontextkennung, `business_writes: blocked` und
    `kix_connection: not_checked`. Damit ist nur der lokale Server geprüft.
 2. **„Rufe `kix_check_connection` auf und nenne die geprüften Bereiche mit ihren Statuswerten.“**
    Erwartet: strukturierte Diagnose. Ein verweigerter Bereich wird getrennt sichtbar;

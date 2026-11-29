@@ -23,7 +23,7 @@ SCHEMA_URL = (
     "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/"
     "70fe3b34cd6dff1b3bba046638edc72a6467a4fb/schemas/mcpb-manifest-v0.4.schema.json"
 )
-SCHEMA_SHA256 = "9e4fa3cdc4ae3872b3d76dd538a2517c4e9cf43a7ea2707819e11aedce09ee69"
+SCHEMA_SHA256 = "068557824c651d6d49b86ad132adeafe62ca788d918b3e1e2b224bf0f91320fd"
 
 
 async def check(schema_path: Path | None):
