@@ -37,6 +37,8 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
   aus dem geprüften macOS-Tag-Artefakt bereitgestellt.
 - [x] 0.29: lokaler begründeter Abschluss ausstehender Notizen ohne Artikel-ID;
   Journal erhalten, alter Plan dauerhaft gesperrt, keine KIX-Schreiboperation.
+  Commit `historical-commit`, main-/Tag-CI auf Linux/macOS erfolgreich;
+  [0.29.0 samt beiden Paketen veröffentlicht](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases).
 - [x] Direkter Doku-Einstieg für Altinstallation, Paket und Writer; bestehende Konfiguration gezielt sichern.
 - [ ] Entwickler-Toolkit: neutraler gezielter Import-/Exportvertrag und weitere Testdatenprofile.
   Entwurf: docs/developer-toolkit.md; bestehendes Ticket-Seed bleibt gesondert nutzbar.
