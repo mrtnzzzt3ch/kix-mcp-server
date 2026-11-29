@@ -101,11 +101,14 @@ und Dublettenprüfung; eine neue Ticketanlage pro Scan ist kein tragfähiger Pro
 ## Konkrete Umsetzung und nächste Reihenfolge
 
 1. **0.20:** Lokaler JSON-Vertrag und `kix-cmdb inspect`, keine Netz-/Geschäftsoperation.
-   [Vertrag und Bedienung](cmdb-intake.md). Producer-Adapter sind noch nicht implementiert.
-2. Herkunftstreuen Export neben den bestehenden Skill-Dokumenten erzeugen. Audit darf
+   [Vertrag und Bedienung](cmdb-intake.md).
+2. **0.21 umgesetzt:** [Ausgewählte Systemanalyse-Felder](cmdb-systemanalyse-bridge.md)
+   per Digest/Review exportieren und explizit gebundene Assets lesend vergleichen.
+   Technischer Live-Nachweis mit Readback-Testfixture; noch kein echter Skill-Import.
+   Audit-/Kali-Adapter und automatische Zuordnung fehlen. Audit darf
    unvollständige Kandidaten liefern; noch keine automatische CMDB-Anlage.
-3. Lesender Bestandsabgleich mit expliziter Zuordnung von Quellenidentität zu KIX-ID/Nummer/
-   Klasse. IP, Anzeigename oder MAC alleine sind kein stabiler Identitätsbeweis.
+3. Explizite Zuordnung von Quellenidentität zu KIX-ID/Nummer/Klasse im echten Pilot fachlich
+   abnehmen. IP, Anzeigename oder MAC alleine sind kein stabiler Identitätsbeweis.
 4. Delta/Pflichtfelder/Konflikte gegen reales Klassenschema; O und fehlende Werte erhalten
    vorhandene Werte. „Neuere Quelle gewinnt“ reicht ohne fachliche Autorität nicht.
 5. Ein freigegebener Pilot: vorhandenes Testasset aktualisieren, unberührte Werte erhalten,

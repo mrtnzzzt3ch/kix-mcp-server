@@ -1,0 +1,16 @@
+{
+  "asset_id": 301,
+  "asset_number": "000301",
+  "binding_version": 1,
+  "class_id": 4,
+  "fields": {
+    "model": "SectionGeneral.Model",
+    "operating_system": "SectionSoftware.OperatingSystem"
+  },
+  "manifest_sha256": "5c50157d653446589040fde0d5773709dc990d70925ae7ede3b579cc81dd84b3",
+  "subject": {
+    "key": "computer-1",
+    "namespace": "example-lab"
+  },
+  "target_url": "https://kix.example.invalid/api/v1"
+}

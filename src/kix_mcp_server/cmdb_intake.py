@@ -1,4 +1,4 @@
-"""Bounded offline JSON inspection. No KIX settings, HTTP, shell or write imports."""
+"""Offline inspect/export and explicit lazy read comparison; no business writes."""
 
 import argparse
 import hashlib
@@ -56,9 +56,9 @@ def inspect_manifest(raw: bytes) -> dict:
     )
 
 
-def read_manifest(path: Path) -> bytes:
-    if path.suffix != ".json":
-        raise IntakeError("Expected a local JSON exchange document.")
+def read_manifest(path: Path, *, suffixes: tuple[str, ...] = (".json",)) -> bytes:
+    if path.suffix not in suffixes:
+        raise IntakeError("Unexpected local CMDB file format.")
     try:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         with os.fdopen(fd, "rb") as stream:
@@ -74,14 +74,45 @@ def read_manifest(path: Path) -> bytes:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Inspect a CMDB export offline; never write to KIX."
+        description="Inspect/export CMDB evidence or compare a bound asset; no KIX writes."
     )
     sub = parser.add_subparsers(dest="command", required=True)
     inspect = sub.add_parser("inspect")
     inspect.add_argument("document", type=Path)
+    export = sub.add_parser("export-systemanalyse")
+    export.add_argument("document", type=Path)
+    export.add_argument("--review", type=Path, required=True)
+    export.add_argument("--output", type=Path, required=True)
+    compare = sub.add_parser("compare")
+    compare.add_argument("document", type=Path)
+    compare.add_argument("--binding", type=Path, required=True)
+    compare.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
     try:
-        result = inspect_manifest(read_manifest(args.document))
+        if args.command == "inspect":
+            result = inspect_manifest(read_manifest(args.document))
+        elif args.command == "export-systemanalyse":
+            from kix_mcp_server.cmdb_export import export_systemanalyse
+            from kix_mcp_server.cmdb_files import read_local, write_private_json
+
+            manifest, result = export_systemanalyse(
+                read_local(args.document, (".yaml", ".yml")), read_manifest(args.review)
+            )
+            result["manifest_sha256"] = write_private_json(
+                args.output, manifest.model_dump(mode="json")
+            )
+        else:
+            import asyncio
+
+            from kix_mcp_server.cmdb_files import write_private_json
+            from kix_mcp_server.cmdb_reconcile import compare_manifest, public_summary
+
+            report = asyncio.run(
+                compare_manifest(read_manifest(args.document), read_manifest(args.binding))
+            )
+            if args.report is not None:
+                write_private_json(args.report, report)
+            result = public_summary(report)
     except IntakeError as error:
         print(str(error), file=sys.stderr)
         return 2

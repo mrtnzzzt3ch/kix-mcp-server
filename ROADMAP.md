@@ -179,7 +179,18 @@
 - [x] 963 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
 - [x] v0.20.0 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
   Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
-- [ ] Producer-Exportadapter und lesenden Bestandsabgleich mit Klassen-/Feldmapping entwickeln.
+- [x] Ausgewählten Systemanalyse-Exportadapter und expliziten lesenden Bestandsabgleich in 0.21 entwickelt.
+- [ ] Audit-/Kali-Adapter und automatische Bestandskandidatensuche separat entwickeln.
+## 0.21 – Systemanalyse-Brücke und lesender Asset-Abgleich
+
+- [x] Digestgebundener Offline-Export ausgewählter CI-YAML-Felder mit strukturiertem Review.
+- [x] Explizites Binding an Manifest/API-Ziel/Asset-ID/Nummer/Klasse und lokale Lesefeldprofile.
+- [x] Aktuelle Version/Klassendefinition/Metadaten erneut geprüft; keine automatische Migration.
+- [x] Same/Unknown/NotProvided/FillCandidate/Conflict; keine Quellenwerte in STDOUT.
+- [x] 1034 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
+- [ ] Release-/CI-Nachweis nach Veröffentlichung ergänzen.
+- [ ] Echter Skill-Quelllauf und Delta→bestehende Schreibvorschau als Folgeschritt; keine Ausführung freigegeben.
+
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.

@@ -1,0 +1,46 @@
+{
+  "contract_version": 1,
+  "facts": [
+    {
+      "evidence": {
+        "kind": "G",
+        "observed_at": "2026-11-29T01:00:00Z",
+        "reference": "synthetic:probe"
+      },
+      "key": "fqdn",
+      "value": [
+        "computer-1.example.invalid"
+      ]
+    },
+    {
+      "evidence": {
+        "kind": "G",
+        "observed_at": "2026-11-29T01:00:00Z",
+        "reference": "synthetic:probe"
+      },
+      "key": "model",
+      "value": "Synthetic model"
+    },
+    {
+      "evidence": {
+        "kind": "O",
+        "observed_at": null,
+        "reference": null
+      },
+      "key": "operating_system",
+      "value": null
+    }
+  ],
+  "relations": [],
+  "source": {
+    "kind": "systemanalyse",
+    "observed_at": "2026-11-29T01:00:00Z",
+    "reference": "synthetic:systemanalyse-report",
+    "revision": "sha256:79034dab0771b658e4d6c969b578d378ccc9c763ee79697e5df4cb71ea564e45",
+    "run_status": "complete"
+  },
+  "subject": {
+    "key": "computer-1",
+    "namespace": "example-lab"
+  }
+}

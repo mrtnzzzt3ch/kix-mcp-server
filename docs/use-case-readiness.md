@@ -1,6 +1,6 @@
 # Einsatzvorbereitung und offene Nachweise
 
-Stand: 29.11.2026, nach Härtung 0.19.1 und CMDB-Eingang 0.20.
+Stand: 29.11.2026, nach Härtung 0.19.1, CMDB-Eingang 0.20 und Systemanalyse-Brücke 0.21.
 Ziel ist die Abnahme eines konkreten Arbeitsablaufs.
 Die Zahl der Werkzeuge und 100 % Coverage ersetzen diese Abnahme nicht.
 
@@ -13,12 +13,13 @@ zum Aufbau und zur Pflege der KIX-CMDB dienen. Die Skill-Dateien und Ausgabeform
 liegen seit 29.11.2026 vor und wurden einschließlich relevanter Referenzen/Skripte gelesen.
 Audit ist laut Nutzer im Pilotbetrieb, Systemanalyse im Entwurf. [Auswertung](cmdb-skill-integration.md).
 Nutzerentscheidung: KIX führt die CMDB, GitLab hält Nachweise. Der neue JSON-Exportvertrag
-und Offline-Check sind implementiert; direkte Adapter für die bisherigen Skill-Ausgaben fehlen.
+und Offline-Check sind implementiert. 0.21 ergänzt ausgewählten Systemanalyse-YAML-Export
+mit strukturiertem Review und explizit gebundenen, lesenden Asset-Vergleich; Audit-/Kali-Adapter fehlen.
 
 Daraus folgt die nächste Reihenfolge:
 
-1. Producer-Export aus den ausgewerteten Skill-Daten ergänzen; keine Python-Importausführung
-   oder automatisches Parsen beliebiger Berichte. Lokalen JSON-Check verwenden.
+1. Systemanalyse-Adapter am echten CI-Entwurf samt Herkunftsreview anwenden; keine Python-
+   Importausführung oder automatisches Parsen beliebiger Berichte. Lokalen JSON-Check verwenden.
 2. Befunde mit Herkunft/Erfassungszeit getrennt von Annahmen behandeln. Außenbeobachtung ist
    kein Nachweis der vollständigen Hardware-/Softwarekonfiguration eines Systems.
 3. Stabile Identifikation und Zuordnung zu bestehenden Assets prüfen; wechselnde Namen/IPs
@@ -41,7 +42,7 @@ solange die tatsächlichen Skill-Verträge keine entsprechende Abhängigkeit zei
 | --- | --- | --- | --- |
 | P0 | Zusammenspiel bisher überwiegend separat getestet | Gemeinsame synthetische MCP-Abläufe für Ticket, Kontakt, Organisation, Links und Asset | IDs bleiben gebunden, Zuordnungen getrennt, Seiten vollständig abgearbeitet, Rechtefehler sichtbar |
 | P0 | Anhangs-Client prüft Aktivierung nicht selbst erneut | Schalter zusätzlich unmittelbar vor dem Metadaten-GET prüfen | Deaktivierung innerhalb einer offenen Session verhindert den GET |
-| P0 | Skill-Ausgaben ausgewertet, Producer-Export/Abgleich fehlen | Normalisierten Eingang mit bestehendem Asset und Nachweisbindung verbinden | Keine zweite CMDB in GitLab; Identität, Feldmapping und Konfliktverhalten nachgewiesen |
+| P0 | Ausgewählter Export/Abgleich technisch geprüft, echter Skill-Pilot offen | Reale Quellenidentität, Feldmapping und Herkunftsreview am ersten System abnehmen | Keine zweite CMDB in GitLab, kein ungeprüfter Schreibplan; technische Readback-Fixture ist kein echter Skill-Lauf |
 | P1 | Positive Live-Beziehungen fehlen | Bereits vorhandene geeignete Objekte verwenden, sobald benötigt | Ticketorganisation/Links am echten Objekt erfolgreich aufgelöst; keine ungefragte Testdatenanlage |
 | P1 | FAQ-Inhalte/Anhangsmetadaten ohne positiven Live-Nachweis | Gebündelte Legacy-Prüfung und gesonderte Aktivierungsentscheidung, falls der Ablauf diese Funktionen benötigt | Konkreter Live-Nachweis; synthetische Erfolge nicht als Ersatz ausgeben |
 | P1 | Editionsnachweis bisher zu pauschal | Explizite [Kompatibilitätsmatrix](compatibility.md) | Vertrag, Mock-Nachweis und Live-Nachweis getrennt; ungeprüfte Editionen sichtbar |

@@ -3,9 +3,13 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.20.0** ergänzt den [lokalen CMDB-Import-Check](docs/cmdb-intake.md) für einen
+Version **0.21.0** ergänzt [Systemanalyse-Export und lesenden Asset-Abgleich](docs/cmdb-systemanalyse-bridge.md):
+digestgebundener Review, explizite Bestandszuordnung und privater Delta-Bericht; keine KIX-Writes.
+
+0.20 ergänzt den [lokalen CMDB-Import-Check](docs/cmdb-intake.md) für einen
 neuen strukturierten Exportvertrag. [Skill-/Kali-Auswertung](docs/cmdb-skill-integration.md):
-KIX ist die CMDB, GitLab hält Nachweise. Kein direkter Skill-Import oder KIX-Schreibzugriff.
+KIX ist die CMDB, GitLab hält Nachweise. Der Systemanalyse-Adapter übernimmt nur explizit
+ausgewählte, deklarierte Felder; kein automatischer Import beliebiger Skill-Ausgaben.
 
 0.19.1 härtet die Anhangs-Aktivierungsgrenze und prüft zusammenhängende
 Rechercheabläufe. [Einsatzvorbereitung](docs/use-case-readiness.md) und
@@ -245,7 +249,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

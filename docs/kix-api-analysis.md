@@ -676,3 +676,19 @@ Quellenneutrale Klassen-/Beziehungsbegriffe aus der Systemanalyse sind kein API-
 Asset–Asset-Linkpflege, FAQ-Publikation und Incident-/Change-/Case-Verträge bleiben offen;
 vor neuer Integration offizielle Dokumentation/Backendbeleg und Instanznachweis erforderlich.
 Bestehende Asset-IDs und Feldprofile sind installationsgebunden, keine Produktkonstanten.
+
+## Systemanalyse-Brücke 0.21 – bestehende Asset-Leseverträge
+
+Keine neue KIX-Route, Methode, API-Feld oder Geschäfts-Schreiboperation. Wiederverwendet
+werden die in 0.10/0.11 belegten GETs /cmdb/configitems/{assetId}, dessen gebundene
+/versions/{versionId} mit Data/Definition-Include sowie /system/cmdb/classes/{classId}/definitions.
+Vier feste GETs einschließlich erneutem Metadatenabruf, zwei Sessionoperationen; Feldauswahl
+bleibt objektqualifiziert wie in AssetDetailClient. Keine freie Filtersuche oder Link-Schreibroute.
+Source-/KIX-Klassen und Beziehungsbegriffe nicht automatisch gleichsetzen.
+
+Technischer Live-Gesamtfluss auf bestehendem synthetischem Asset bestätigt, kein echter
+externer Skill-Import. Instanz-/Editions-/Rechtegrenzen bleiben bestehen. Structured Data
+nur intern, ausgewählte lokal erlaubte Werte im privaten Vergleichsbericht.
+YAML-Verarbeitung zusätzlich nach eigener Spec begrenzt; PyYAML-SafeLoader-API anhand der
+[Herstellerdokumentation](https://pyyaml.org/wiki/PyYAMLDocumentation) geprüft. SafeLoader
+allein wäre kein Nachweis gegen Aliase/Duplikate oder Ressourcenüberlastung; eigene Grenzen ergänzen.

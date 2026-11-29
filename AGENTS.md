@@ -373,3 +373,20 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Feld-/Listen-/Beziehungsgrenzen. STDOUT nur Digest/Kategorien/Zähler, Fehler redigiert.
 - Keine KIX-Klassen/Linktypen aus neutralen Namen erfinden. Asset–Asset-/FAQ-Writes und
   fachliche Incident-/Change-/Case-Erweiterungen nicht aus diesem Entwicklungsumfang ableiten.
+
+## Systemanalyse-Brücke 0.21
+
+- export-systemanalyse liest CI-YAML schema1 nur mit digest-/identitätsgebundenem lokalen
+  Review und expliziten Feldpfaden/Evidence. Keine G/A-Zeit-/Quellenableitung aus Freitext.
+  O/null/leer bleibt unbekannt, keine Aufwertung. Beziehungen gezählt und zurückgestellt.
+- PyYAML SafeLoader zusätzlich gegen Tags/Anker/Aliase/Merges/Duplikate und nichttextuelle
+  Keys begrenzen; 1 MiB/2000 Events/12 Ebenen. Python/Includes/externen Abrufen nicht ausführen.
+- compare verwendet ausschließlich vorhandenen KIX_-Leserzugang und AssetPolicy. Binding
+  an Manifestdigest/Subject/API-Ziel/Asset-ID/Nummer/Klasse; keine automatische Namens-/IP-/MAC-Zuordnung.
+- Nur bestehende Asset-/Versions-/Klassendefinitions-GETs, vier GETs plus eigene Session.
+  Aktuelle/Versionsdefinition vergleichen und Metadaten erneut lesen, Drift/Fehler ohne Retry abbrechen.
+  Kein atomarer Snapshot oder Wahrheits-/Aktualitätsnachweis. Partial/failed vor Konfiguration/Auth stoppen.
+- Private Export-/Reportdateien neu/0600/O_EXCL/NOFOLLOW, keine Überschreibung. STDOUT nur
+  Digests/Status/Zähler; Report nur gemappte lokal freigegebene Werte. ready_for_write bleibt false.
+- Historische lokale Leserprofilfreigabe: ausschließlich bereits geprüfte Klassen/Feldpfade; keine KIX-Rollen-/Write-Änderung.
+  Technischer Readback-Test ist kein echter Systemanalyse-/Schreibpilot.

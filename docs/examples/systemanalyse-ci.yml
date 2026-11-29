@@ -1,0 +1,14 @@
+schema: 1
+ci:
+  slug: computer-1
+  name: Synthetic computer
+  klasse: rechner
+  typ: VM
+  attribute:
+    modell: {wert: Synthetic model, nachweis: "G (synthetic probe)"}
+    fqdn: {wert: [computer-1.example.invalid], nachweis: "G (synthetic probe)"}
+    betriebssystem: {wert: O, nachweis: O}
+beziehungen:
+  - {zu: platform-1, richtung: braucht, typ: laeuft_auf, nachweis: "G (synthetic probe)"}
+bewertung:
+  analyse_stand: 2026-11-29

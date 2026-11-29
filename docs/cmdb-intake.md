@@ -1,8 +1,9 @@
 # Lokaler CMDB-Import-Check 0.20
 
 `kix-cmdb inspect <datei.json>` prüft den **neuen normalisierten Exportvertrag 1**.
-Es ist kein direkter Import der beigefügten Skills: Deren derzeitige Markdown-/YAML-/Python-
-Ausgaben benötigen erst einen Exportadapter. Kein KIX-Zugriff, keine Credentials, keine
+`inspect` ist kein direkter Import beliebiger Skill-Dateien. Seit 0.21 gibt es einen
+[expliziten Systemanalyse-YAML-Adapter](cmdb-systemanalyse-bridge.md) mit zusätzlichem
+Herkunftsreview; Audit-/Kali-Adapter bleiben offen. `inspect` selbst: kein KIX-Zugriff, keine Credentials, keine
 Scans, Dateienänderungen oder Asset-/Ticket-/FAQ-Vorschläge/-Schreiboperationen.
 
 ```sh
@@ -49,15 +50,18 @@ Nur reguläre UTF-8-JSON-Dateien mit `.json`-Endung, <=1 MiB. Finaler Symlink wi
 abgewiesen; Descriptor nonblocking öffnen und regulären Dateityp prüfen, damit FIFO nicht
 wartet. Keine atomare Absicherung sämtlicher Elternpfade behaupten. JSON-Duplikate auch
 in Unterobjekten, NaN/Infinity und ungültige Strukturen werden abgewiesen. Keine Python-
-Imports/eval, YAML-Tags, externen Includes, Shells oder Netzwerkbibliotheken.
+Imports/eval, YAML-Tags, externen Includes oder Shells. Diese Grenze gilt für inspect;
+das gesonderte compare lädt Netzwerk-/Lesekonfiguration ausschließlich bei explizitem Aufruf.
 
-Der Check schreibt keine Ablage. Eingangsdateien können trotz Feldbegrenzung vertrauliche
+inspect schreibt keine Ablage; die zusätzlichen Export-/Reportoptionen aus 0.21 erzeugen
+private neue Dateien. Eingangsdateien können trotz Feldbegrenzung vertrauliche
 Daten enthalten; keine automatische Geheimniserkennung. Lokale Exporte privat unter dem
 ignorierten `.kix-cmdb-intake/` halten und nicht als echte Fixtures committen.
 
 ## Folgephase
 
 KIX ist laut Nutzerentscheidung die maßgebliche CMDB. GitLab bleibt Nachweisablage,
-CI-YAML höchstens Export/Snapshot. Lesender Bestandsabgleich, Klassenmapping, Wertevergleich,
-separate Freigabe und bestehende Asset-Schreibkette sind die noch zu implementierende
-Integration. Aktuelle Auswertung und Grenzen: [cmdb-skill-integration.md](cmdb-skill-integration.md).
+CI-YAML höchstens Export/Snapshot. 0.21 vergleicht explizit gebundene Assets und tatsächliche,
+lokal freigegebene Definitionspfade lesend. Automatische Identitätsauflösung, Schreibvorschau-
+Anbindung und Einzelfreigabe bleiben Folgeschritte. Aktuelle Auswertung und Grenzen:
+[cmdb-skill-integration.md](cmdb-skill-integration.md).

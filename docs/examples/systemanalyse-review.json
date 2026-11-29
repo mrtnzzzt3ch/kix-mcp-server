@@ -1,0 +1,32 @@
+{
+  "evidence": {
+    "fqdn": {
+      "kind": "G",
+      "observed_at": "2026-11-29T01:00:00Z",
+      "reference": "synthetic:probe"
+    },
+    "model": {
+      "kind": "G",
+      "observed_at": "2026-11-29T01:00:00Z",
+      "reference": "synthetic:probe"
+    }
+  },
+  "field_map": {
+    "fqdn": "ci.attribute.fqdn",
+    "model": "ci.attribute.modell",
+    "operating_system": "ci.attribute.betriebssystem"
+  },
+  "review_version": 1,
+  "source": {
+    "kind": "systemanalyse",
+    "observed_at": "2026-11-29T01:00:00Z",
+    "reference": "synthetic:systemanalyse-report",
+    "revision": "synthetic-v1",
+    "run_status": "complete"
+  },
+  "source_sha256": "79034dab0771b658e4d6c969b578d378ccc9c763ee79697e5df4cb71ea564e45",
+  "subject": {
+    "key": "computer-1",
+    "namespace": "example-lab"
+  }
+}
