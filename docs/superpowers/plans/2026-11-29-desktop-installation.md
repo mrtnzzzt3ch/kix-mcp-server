@@ -48,7 +48,7 @@ Dateien: README.md, docs/index.md, docs/installation.md, docs/developer-toolkit.
 - [x] Bestehende README als technische Referenz erhalten; kurze neue Eingangstür schreiben.
 - [x] GUI-Installationsschritte, Fehlerhilfe, klare Testgrenze/Live-Pilot und Toolkit-Entwurf.
 - [x] Version0.27/Beispiel0.1.3 aktualisieren, alle Pflichtchecks/Bauten ausführen.
-- [ ] Frisches unabhängiges Review; Befunde beheben. Commit/main/Tag/Push/CI; tatsächliche
+- [x] Frisches unabhängiges Review; Befunde beheben. Commit/main/Tag/Push/CI; tatsächliche
   Ergebnisse nachtragen und Doku-Folgecommit samt CI abschließen.
 
 ## Ausführungsledger
@@ -67,3 +67,8 @@ Dateien: README.md, docs/index.md, docs/installation.md, docs/developer-toolkit.
   und verglichen; Regressionstest RED. Korrektur als0.27.1, kein Tag-Umschreiben.
 - Ruling: verifiziertes macOS-CI-Artefakt nach erfolgreichem Taglauf als Release-Download anbieten;
   damit braucht der normale Installationsweg keine Actions-Navigation/Artefakt-ZIP.
+
+- Abschluss:0.27.1/historical-commit main-/Tag-CI grün auf beiden Plattformen. Verifiziertes macOS-
+  Artefakt samt Prüfsumme als Release bereitgestellt; Links/Hash in integration-validation.
+- Neue CI-Warnung Node20-Upload: offiziellen v7.0.2-Commit/Node24 geprüft und im Doku-Folge-
+  commit gepinnt. Kein Runtime-/Paket-/Tagwechsel; vollständige Folge-CI abwarten.

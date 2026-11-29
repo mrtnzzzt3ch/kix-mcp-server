@@ -20,6 +20,13 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 - [ ] Echte Kundenkonten-/KIX-Sichtbarkeiten und schreibfähige Kontexte separat prüfen.
 - [x] 0.27: Lokales MCPB-Recherchepaket mit GUI-Feldern und prozessgebundenem Speicherleser.
   Kein Checkout/JSON-Edit nötig; keine zusätzliche Passwortdatei, Business-Writes gesperrt.
+- [x] Abschluss 0.27.1: 1220 Tests / 100% Coverage; beide Builds, unabhängiges Review,
+  Paket-/Runtime-/STDIO-Checks grün. v0.27.0 (historical-commit) am Schemadatei-Hash gescheitert;
+  korrigiertes v0.27.1 (historical-commit) ohne Tag-Umschreibung veröffentlicht.
+  [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions) und
+  [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions) Ubuntu/macOS grün.
+  [Installationspaket mit Prüfsumme](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
+  aus geprüftem macOS-Tag-Artefakt veröffentlicht.
 - [ ] Desktop-GUI-Installation und echter KIX-Leseabruf über das neue Paket beobachten.
 - [ ] Entwickler-Toolkit: neutraler gezielter Import-/Exportvertrag und weitere Testdatenprofile.
   Entwurf: docs/developer-toolkit.md; bestehendes Ticket-Seed bleibt gesondert nutzbar.
