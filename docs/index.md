@@ -8,6 +8,7 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
 | Recherche und Schreiben in einem Paket einrichten | [KIX – gemeinsamer Paketdialog](package-dialog.md) |
 | Den bisherigen Writer ohne Paket weiterverwenden | [Quellcode-/CLI-Einrichtung](write-setup.md) |
 | Claude mit KIX verbinden | [Installation](installation.md) |
+| KIX in Codex lesend testen | [Codex-STDIO-Pilot](codex-read-pilot.md) |
 | Den ersten echten Durchlauf prüfen | [Desktop-Live-Pilot](desktop-live-pilot.md) |
 | Eine Verbindung oder fehlende Rechte untersuchen | [Verbindungsdiagnose](connection-diagnostics.md) |
 | Mehrere Kundenkonfigurationen getrennt betreiben | [Recherchekontexte](customer-contexts.md) |

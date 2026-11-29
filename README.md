@@ -37,6 +37,9 @@ Runtime-Installation, ein erreichbares KIX und ein gültiges TLS-Zertifikat sind
 **[Installation und Fehlerhilfe](docs/installation.md)** ·
 **[Erster Live-Pilot](docs/desktop-live-pilot.md)**
 
+**Codex als weiterer Client:** [Getesteter lesender STDIO-Anschluss](docs/codex-read-pilot.md).
+Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer bleibt offen.
+
 ## Was bereits geht
 
 | Bereich | Möglichkeiten |

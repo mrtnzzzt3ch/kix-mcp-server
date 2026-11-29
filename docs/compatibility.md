@@ -84,5 +84,16 @@ Windows-, Mehrbenutzer-, Remote- oder Editionszusage.
 Nachtrag zum Betreiberpilot 0.30: Der tatsächliche Claude-Update-/Formularweg, deaktivierter
 Standard, Aktivierung nur interner Notizen über vorhandenes Profil und erfolgreiche
 Vorschlagsvorbereitung sind vom Betreiber bestätigt. Keine Ausführung der neuen Notiz.
-Andere MCP-Clients und der Weg mit ausschließlich manuell eingegebenen Policyfeldern
-bleiben ungeprüft. Details im [Integrationsnachweis](integration-validation.md).
+Der Weg mit ausschließlich manuell eingegebenen Policyfeldern bleibt ungeprüft.
+Codex wurde anschließend gesondert lesend geprüft, siehe unten. Details im [Integrationsnachweis](integration-validation.md).
+
+
+## Codex-STDIO-Pilot 0.30.0
+
+Betreiber bestätigt: eigener privater Recherchekontext, Core-Installation außerhalb des
+Claude-Erweiterungsordners, lokale Diagnose und Write-Sperre korrekt, fünf feste
+Endpunktproben HTTP 200, begrenzte Ticket-/Assetseiten ohne Fehler. Registrierung der
+vorhandenen CLI über vollständigen Pfad nötig; codex war nicht im Terminal-PATH.
+Keine Schreibtools, Shell-Ersatzabrufe oder weiteren Konfigurationsänderungen im Tooltest.
+[Anleitung](codex-read-pilot.md). Kein Nachweis eigenständiger Installation ohne Checkout,
+von Codex-Schreibbetrieb, Windows, allen Tools/Editionen oder Kundentrennung.
