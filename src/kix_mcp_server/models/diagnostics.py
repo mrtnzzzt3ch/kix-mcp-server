@@ -8,8 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field
 class ResearchContextInfo(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     context_id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
-    mode: Literal["research"] = "research"
-    business_writes: Literal["blocked"] = "blocked"
+    mode: Literal["research", "combined"] = "research"
+    business_writes: Literal["blocked", "independent_local_approval_required"] = "blocked"
 
 
 class ServerInfo(BaseModel):

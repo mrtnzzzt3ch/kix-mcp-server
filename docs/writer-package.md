@@ -1,4 +1,7 @@
-# KIX Änderungen installieren und benutzen
+# KIX Änderungen installieren und benutzen (bis 0.29)
+
+**Neue Einrichtung ab 0.30:** [Ein gemeinsames KIX-Paket, Einrichtung im Dialog](package-dialog.md).
+Diese Seite bewahrt den getrennten Writer als Kompatibilitätsweg und den Notizabschluss.
 
 Das Writer-Paket nutzt die vorhandenen kontrollierten Schreibfunktionen. Es ergänzt die
 lokale Erweiterung **KIX Recherche**, ohne deren Konfiguration zu ändern. Ein bestehendes

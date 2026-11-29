@@ -78,21 +78,28 @@ async def check(schema_path: Path | None, kind="research"):
             env=environment,
             check=True,
         )
+        home = stage / "synthetic-home"
+        home.mkdir(mode=0o700)
+        environment.update(HOME=str(home), UV_PYTHON=str(stage / ".venv/bin/python"))
         if kind == "writer":
-            home = stage / "synthetic-home"
-            home.mkdir(mode=0o700)
             environment.update(
-                HOME=str(home),
-                UV_PYTHON=str(stage / ".venv/bin/python"),
                 KIX_WORKBENCH_CONTEXT="bundle-smoke",
                 KIX_WORKBENCH_PASSWORD="synthetic-only-not-a-real-secret",
             )
         else:
             environment.update(
-                KIX_DESKTOP_CONTEXT="bundle-smoke",
-                KIX_DESKTOP_BASE_URL="https://synthetic.example.invalid/api/v1",
-                KIX_DESKTOP_USERNAME="synthetic-reader",
-                KIX_DESKTOP_PASSWORD="synthetic-only-not-a-real-secret",
+                {
+                    "KIX_PACKAGE_" + key.upper(): str(field.get("default", "")).lower()
+                    if field["type"] == "boolean"
+                    else str(field.get("default", ""))
+                    for key, field in manifest["user_config"].items()
+                }
+            )
+            environment.update(
+                KIX_PACKAGE_CONTEXT="bundle-smoke",
+                KIX_PACKAGE_BASE_URL="https://synthetic.example.invalid/api/v1",
+                KIX_PACKAGE_USERNAME="synthetic-reader",
+                KIX_PACKAGE_PASSWORD="synthetic-only-not-a-real-secret",
             )
         config = manifest["server"]["mcp_config"]
         args = [arg.replace("${__dirname}", str(stage)) for arg in config["args"]]
@@ -101,19 +108,73 @@ async def check(schema_path: Path | None, kind="research"):
         transport = StdioTransport(command=uv, args=args, env=environment, keep_alive=False)
         async with Client(transport, timeout=30) as client:
             names = {tool.name for tool in await client.list_tools()}
-            assert len(names) == (11 if kind == "writer" else 25)
+            assert len(names) == (11 if kind == "writer" else 36)
             if kind == "writer":
                 assert "server_info" not in names and not any("approve" in n for n in names)
                 info = (await client.call_tool("kix_writer_info", {})).structured_content
                 assert info["profile"] == "missing"
                 helper = Path(info["helper_path"])
             else:
-                assert not any("prepare" in name or "create" in name for name in names)
                 info = (await client.call_tool("server_info", {})).structured_content
                 assert info["context"]["context_id"] == "bundle-smoke"
                 assert info["context"]["business_writes"] == "blocked"
             assert info["version"] == version and info["transport"] == "stdio"
             assert info["kix_connection"] == "not_checked"
+        if kind != "writer":
+            environment.update(
+                KIX_PACKAGE_WRITE_ENABLED="true",
+                KIX_PACKAGE_ADD_NOTE="true",
+                KIX_PACKAGE_WRITER_CONTEXT="bundle-writer",
+                KIX_PACKAGE_WRITER_USERNAME="synthetic-writer",
+                KIX_PACKAGE_WRITER_PASSWORD="synthetic-writer-secret",
+                KIX_PACKAGE_NOTE_CHANNEL_ID="1",
+                KIX_PACKAGE_AGENT_SENDER_TYPE_ID="1",
+                KIX_PACKAGE_QUEUE_IDS="1",
+                KIX_PACKAGE_STATE_IDS="2",
+                KIX_PACKAGE_PRIORITY_IDS="3",
+                KIX_PACKAGE_TYPE_IDS="1",
+            )
+            async with Client(
+                StdioTransport(command=uv, args=args, env=environment, keep_alive=False), timeout=30
+            ) as client:
+                info = (await client.call_tool("kix_writer_info", {})).structured_content
+                assert (
+                    info["enabled_operations"] == ["add_note"] and not info["configuration_errors"]
+                )
+                helper = Path(info["helper_path"])
+                result = await client.call_tool(
+                    "kix_prepare_ticket",
+                    dict(
+                        title="Synthetic",
+                        body="Synthetic",
+                        queue_id=1,
+                        state_id=2,
+                        priority_id=3,
+                        type_id=1,
+                    ),
+                    raise_on_error=False,
+                )
+                assert result.is_error and "disabled" in result.content[0].text
+            assert "synthetic-writer-secret" not in helper.read_text()
+            master, slave = pty.openpty()
+            process = subprocess.Popen(
+                [str(helper)], stdin=slave, stdout=slave, stderr=slave, env=environment
+            )
+            os.close(slave)
+            try:
+                os.write(master, b"1\n")
+                assert (
+                    process.wait(timeout=30) == 2
+                )  # Dialog-managed helper cannot reconfigure policy.
+            finally:
+                os.close(master)
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+            assert not (
+                home
+                / "Library/Application Support/kix-mcp-server/workbench/profiles/bundle-writer.json"
+            ).exists()
         if kind == "writer":
             # Run the installed helper through an actual TTY, without invoking a global uv/Python.
             assert "synthetic-only-not-a-real-secret" not in helper.read_text()
@@ -172,7 +233,9 @@ async def check(schema_path: Path | None, kind="research"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--schema", type=Path, help="Offline copy of the pinned official schema")
-    parser.add_argument("--kind", choices=("research", "writer", "both"), default="both")
+    parser.add_argument(
+        "--kind", choices=("combined", "research", "writer", "both"), default="combined"
+    )
     options = parser.parse_args()
     for kind in ("research", "writer") if options.kind == "both" else (options.kind,):
         asyncio.run(check(options.schema, kind))

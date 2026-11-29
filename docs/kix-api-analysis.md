@@ -761,3 +761,11 @@ Profil ist kein Nachweis effektiver KIX-Rechte oder globaler Nebenwirkungsfreihe
 Kein zusätzlicher KIX-Endpunkt oder Request. Der Terminalhelfer dokumentiert einen
 unabhängigen Betreiberbefund zum Nichtanlegen einer ausstehenden Notiz und sperrt
 den alten Plan dauerhaft. Er beweist keine KIX-seitige Nichtausführung.
+
+
+## 0.30 – gemeinsamer Paketdialog
+
+Keine neuen KIX-Endpunkte, Methoden oder Request-Felder. Reine lokale Konfiguration und
+MCP-Komposition: gebundener Leser und separater optionaler Writer, bereits belegte
+Geschäftsoperationen unverändert. Statische Felder gemäß offiziellem MCPB-Schema 0.4;
+keine behaupteten dynamischen KIX-Auswahllisten oder Verbindungsbuttons im Hostdialog.

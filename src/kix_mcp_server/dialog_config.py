@@ -1,0 +1,136 @@
+"""Translate static host form fields into bounded, credential-free writer policies."""
+
+import json
+from pathlib import Path
+
+from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.models.workbench import WorkbenchProfile
+from kix_mcp_server.workbench_config import load_profile
+
+OPERATIONS = ("create_ticket", "add_note", "set_state", "create_asset", "update_asset")
+TICKET_FIELDS = dict(
+    note_channel_id="NOTE_CHANNEL_ID",
+    agent_sender_type_id="AGENT_SENDER_TYPE_ID",
+    allowed_queue_ids="QUEUE_IDS",
+    allowed_state_ids="STATE_IDS",
+    allowed_priority_ids="PRIORITY_IDS",
+    allowed_type_ids="TYPE_IDS",
+    allowed_target_state_ids="TARGET_STATE_IDS",
+)
+POLICY_KEYS = (
+    *TICKET_FIELDS.values(),
+    "ASSET_FIELDS",
+    "DEPLOYMENT_STATE_IDS",
+    "INCIDENT_STATE_IDS",
+)
+ERROR = "Incomplete or invalid configuration for this operation; check the package dialog."
+
+
+def boolean(value):
+    if value in (None, "", "false"):
+        return False
+    if value == "true":
+        return True
+    raise ValueError("Expected true or false")
+
+
+def ids(value):
+    raw = (value or "").strip()
+    result = [int(v.strip()) for v in raw.split(",")] if raw else []
+    if len(result) > 100 or len(set(result)) != len(result) or any(v < 1 for v in result):
+        raise ValueError("Expected bounded unique positive IDs")
+    return result
+
+
+def asset_fields(value):
+    result = {}
+    for entry in (value or "").split(";"):
+        key, paths = entry.strip().split(":")
+        key = key.strip()
+        if key in result:
+            raise ValueError("Duplicate class")
+        result[key] = [p.strip() for p in paths.split(",")]
+    return result
+
+
+def parse_writer(values):
+    """Return valid operation subset, static errors and optional explicit policy source."""
+    errors = {}
+    try:
+        if not boolean(values.get("WRITE_ENABLED")):
+            return None, errors, None
+    except ValueError:
+        return None, {"writer": ERROR}, None
+    selected = []
+    for operation in OPERATIONS:
+        try:
+            if boolean(values.get(operation.upper())):
+                selected.append(operation)
+        except ValueError:
+            errors[operation] = ERROR
+    if not selected:
+        return None, errors, None
+    source = None
+    try:
+        if not values.get("WRITER_PASSWORD"):
+            raise ValueError("Missing separate password")
+        if values.get("PROFILE"):
+            source = Path(values["PROFILE"])
+            if not source.is_absolute() or any(values.get(k) for k in POLICY_KEYS):
+                raise ValueError("No implicit source fallback or mixed policy sources")
+            profile = load_profile(source)
+            if (
+                profile.context_id != values.get("WRITER_CONTEXT", "writer")
+                or str(profile.base_url).rstrip("/") != values.get("BASE_URL", "").rstrip("/")
+                or profile.writer_login != values.get("WRITER_USERNAME")
+            ):
+                raise ValueError("Explicit profile identity mismatch")
+            data = profile.model_dump(mode="json")
+            selected_allowed = [op for op in selected if op in profile.operations]
+            errors |= {op: ERROR for op in selected if op not in profile.operations}
+            selected = selected_allowed
+        else:
+            data = dict(
+                schema_version=1,
+                context_id=values.get("WRITER_CONTEXT", "writer"),
+                base_url=values.get("BASE_URL"),
+                writer_login=values.get("WRITER_USERNAME"),
+            )
+        valid = []
+        for operation in selected:
+            try:
+                candidate = data.copy()
+                if source is None:
+                    if operation in OPERATIONS[:3]:
+                        ticket = {}
+                        for key, field in TICKET_FIELDS.items():
+                            if key == "allowed_target_state_ids" and operation != "set_state":
+                                continue
+                            parsed = ids(values.get(field))
+                            ticket[key] = (
+                                (parsed[0] if len(parsed) == 1 else None)
+                                if key in ("note_channel_id", "agent_sender_type_id")
+                                else parsed
+                            )
+                        candidate["ticket"] = ticket
+                    else:
+                        candidate["asset"] = dict(
+                            fields=asset_fields(values.get("ASSET_FIELDS")),
+                            deployment_state_ids=ids(values.get("DEPLOYMENT_STATE_IDS")),
+                            incident_state_ids=ids(values.get("INCIDENT_STATE_IDS")),
+                        )
+                candidate["operations"] = [operation]
+                parsed = WorkbenchProfile.model_validate_json(json.dumps(candidate))
+                if operation in OPERATIONS[:3]:
+                    data["ticket"] = parsed.ticket.model_dump(mode="json")
+                else:
+                    data["asset"] = parsed.asset.model_dump(mode="json")
+                valid.append(operation)
+            except (ValueError, RecursionError):
+                errors[operation] = ERROR
+        if not valid:
+            return None, errors, source
+        data["operations"] = valid
+        return WorkbenchProfile.model_validate_json(json.dumps(data)), errors, source
+    except (ValueError, OSError, RecursionError, KixError):
+        return None, errors | {op: ERROR for op in selected}, source

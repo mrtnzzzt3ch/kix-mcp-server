@@ -35,6 +35,8 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 - [x] 0.28.0 veröffentlicht: Commit `historical-commit`, main-/Tag-CI auf Linux und macOS grün;
   [beide Pakete samt Prüfsummen](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
   aus dem geprüften macOS-Tag-Artefakt bereitgestellt.
+- [x] 0.30: gemeinsames Paket mit vollständiger Hostdialog-Einrichtung, optionalem
+  getrenntem Writer, operationenspezifischer Prüfung und review-only Freigabehelfer.
 - [x] 0.29: lokaler begründeter Abschluss ausstehender Notizen ohne Artikel-ID;
   Journal erhalten, alter Plan dauerhaft gesperrt, keine KIX-Schreiboperation.
   Commit `historical-commit`, main-/Tag-CI auf Linux/macOS erfolgreich;

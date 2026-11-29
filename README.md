@@ -9,12 +9,13 @@ kein offizielles KIX-Produkt.
 | Ausgangslage | Direkt zur Anleitung |
 | --- | --- |
 | KIX ist bereits per Claude-JSON eingerichtet | [Alten Eintrag sichern und zum Paket wechseln](docs/claude-migration.md) |
-| Ich richte KIX erstmals ein und möchte lesen | [Paket installieren](docs/installation.md#paket-installieren) |
-| Ich möchte Tickets oder Assets schreiben | [Writer-Paket installieren und freigeben](docs/writer-package.md) |
+| Ich richte KIX erstmals ein und möchte lesen | [KIX-Paket installieren](docs/package-dialog.md) |
+| Ich möchte Tickets oder Assets schreiben | [Schreiben im Paketdialog einrichten](docs/package-dialog.md) |
 
-**Ab 0.28.0 gibt es zwei Pakete:** KIX Recherche zum Lesen und KIX Änderungen für
-kontrollierte Schreibabläufe. Die lokale Freigabe bleibt unabhängig von Claude; der
-Prüfhelfer startet per Doppelklick in einem Terminalfenster.
+**Ab 0.30.0 gibt es ein gemeinsames Paket „KIX“:** Recherche ist der Standard,
+Schreiben optional. Die gesamte Einrichtung erfolgt im Erweiterungsdialog. Nur konkrete
+Vorschläge werden weiterhin unabhängig im lokalen Terminalhelfer freigegeben.
+[Von zwei Paketen umsteigen](docs/package-dialog.md#von-den-zwei-bisherigen-paketen-umsteigen).
 
 ## Schnell zum ersten Ergebnis
 
@@ -22,7 +23,7 @@ Für **Claude Desktop auf macOS** gibt es ab **0.28.0** ein lokales Installation
 KIX-Adresse und Lesekonto trägst du in einem Dialog ein. Kein Git-Checkout und keine
 Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hause bleiben.
 
-1. Das Paket `kix-mcp-server-0.29.0.mcpb` von der
+1. Das Paket `kix-mcp-server-0.30.0.mcpb` von der
    [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
    herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen → Erweiterte

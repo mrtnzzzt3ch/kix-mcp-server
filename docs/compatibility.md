@@ -65,3 +65,17 @@ Writer-Helfer in einem tatsächlichen Terminal-Pseudogerät offline eingerichtet
 Kein neuer Claude-GUI-/KIX-Schreibnachweis und keine neue Editions-/Windows-Garantie.
 Das Recherchepaket 0.27.1 bleibt als bestehendes Release unverändert.
 [Einrichtung und Nachweisgrenzen](writer-package.md).
+
+## Gemeinsamer Paketdialog 0.30
+
+Normaler macOS-MCPB-Build enthält Recherche und optionale kontrollierte Schreibtools in
+einem STDIO-Prozess. Getrennte gebundene Settings-Quellen; keine automatische Konto-
+übernahme. Statische Felder gemäß MCPB-Schema 0.4; keine dynamischen Auswahllisten,
+Gruppierungs-/Sichtbarkeitslogik oder Verbindungsbuttons zugesichert. Default ist lesend.
+
+Synthetische Tests prüfen getrennte Auth-Payloads, fehlerhafte Einzeloperationen, Experten-
+profilgrenzen, alte Workspace-/Planbindungen, Snapshot-/Quelldateiänderungen und review-only
+Helfer. Entpacktes Paket startet als echter STDIO-Prozess außerhalb des Checkouts; der
+installierte Helfer wird im TTY geprüft. Keine neue Claude-GUI-/KIX-Live-Bestätigung für
+0.30; der 0.29-Notizpilot ist kein Nachweis des neuen Formular-/Updatewegs. Keine zusätzliche
+Windows-, Mehrbenutzer-, Remote- oder Editionszusage.

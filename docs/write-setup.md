@@ -1,3 +1,6 @@
+**Claude-Paket ab 0.30:** [Einrichtung direkt im Erweiterungsdialog](package-dialog.md).
+Diese Seite beschreibt weiterhin den gezielten CLI-/Quellcode-Weg.
+
 # Klassischer Writer: Quellcode und CLI
 
 Für die Installation **ohne Checkout und JSON-Eintrag**: [KIX Änderungen ab 0.28](writer-package.md).

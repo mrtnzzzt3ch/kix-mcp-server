@@ -61,7 +61,12 @@ class ContextSettings(BaseSettings):
     def __init__(self, **values):
         from kix_mcp_server import workbench_config
 
-        if workbench_config._active is not None:
+        reader_in_combined = (
+            workbench_config._active is not None
+            and workbench_config._active.allow_desktop_reader
+            and self.model_config.get("env_prefix") in READER_PREFIXES
+        )
+        if workbench_config._active is not None and not reader_in_combined:
             if values:
                 raise ContextConfigurationError("Workbench settings cannot be overridden locally.")
             BaseModel.__init__(self, **workbench_config.settings_values(type(self)))

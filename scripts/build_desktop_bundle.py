@@ -52,7 +52,7 @@ def build(kind, offline):
             check=True,
         )
         (stage / "server").mkdir()
-        module = "desktop_writer" if kind == "writer" else "desktop"
+        module = "desktop_writer" if kind == "writer" else "desktop_combined"
         (stage / "server/main.py").write_text(
             f"from kix_mcp_server.{module} import main\n\nmain()\n"
         )
@@ -79,7 +79,9 @@ def build(kind, offline):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", action="store_true", help="Use cached registry metadata only")
-    parser.add_argument("--kind", choices=("research", "writer", "both"), default="both")
+    parser.add_argument(
+        "--kind", choices=("combined", "research", "writer", "both"), default="combined"
+    )
     options = parser.parse_args()
     for kind in ("research", "writer") if options.kind == "both" else (options.kind,):
         build(kind, options.offline)

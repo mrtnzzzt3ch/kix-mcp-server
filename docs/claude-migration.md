@@ -1,5 +1,8 @@
 # Vom bisherigen Claude-MCP-Eintrag zum Installationspaket
 
+**Ab 0.30:** [Gemeinsames Paket und Umstieg von zwei Erweiterungen](package-dialog.md).
+Die folgenden Sicherungsschritte gelten weiterhin für alte manuelle JSON-Einträge.
+
 **Für bestehende Nutzer.** Wenn KIX schon über `claude_desktop_config.json` eingerichtet
 ist, beginnt der Pakettest hier. Neue Nutzer ohne KIX-Eintrag überspringen diese Seite und
 gehen direkt zur [Paketinstallation](installation.md#paket-installieren).
@@ -7,7 +10,7 @@ gehen direkt zur [Paketinstallation](installation.md#paket-installieren).
 ## Ziel und Ergebnis
 
 Die bisherige Verbindung wird gesichert und aus der aktiven JSON-Konfiguration entfernt.
-Danach installieren wir **KIX Recherche** und prüfen diese neue Verbindung eindeutig.
+Danach installieren wir das gemeinsame Paket **KIX** und prüfen diese neue Verbindung eindeutig.
 Andere MCP-Server und Claude-Einstellungen bleiben erhalten. Repository, `.env`, `.env.write`
 und lokale Schreibjournale werden weder verschoben noch gelöscht.
 

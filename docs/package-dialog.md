@@ -1,0 +1,123 @@
+# Ein Paket, eine Einrichtung
+
+Ab **0.30.0** heißt die normale Claude-Erweiterung schlicht **KIX**. Sie enthält Recherche
+und optionale Schreibfunktionen. Kein zusätzlicher Dienst, kein Terminal für die Einrichtung.
+Der Freigabehelfer bleibt für konkrete Vorschläge und offene Vorgänge zuständig.
+
+## Neu installieren
+
+1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
+   **kix-mcp-server-0.30.0.mcpb** herunterladen.
+2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen** hineinziehen oder über
+   **Erweiterte Einstellungen → Erweiterung installieren** auswählen.
+3. Verbindung und Lesekonto eintragen. Für reine Recherche alle Schreibschalter ausgeschaltet
+   und die restlichen Schreibfelder leer lassen; die Schreibkontext-Vorgabe darf bleiben.
+4. Speichern, Einrichtung abwarten und Claude vollständig neu starten. In einem neuen Chat
+   `server_info` aufrufen: Version 0.30.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
+
+Das Formular kann nur statische Felder anzeigen. Schreibfelder bleiben deshalb auch dann
+sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen.
+
+## Was kommt in welches Feld?
+
+| Feld | Bedeutung |
+| --- | --- |
+| Kennung dieser Verbindung | Technischer Kurzname für die Recherche, z. B. desktop |
+| KIX API-Adresse | HTTPS-Adresse bis /api/v1; dieselbe Zielinstanz für Leser und Writer |
+| KIX-Lesekonto / Passwort | Separater Agent mit Leserechten; Passwort nur im sensiblen Feld |
+| Änderungen aktivieren | Standard aus; erst einschalten, wenn du Schreiben einrichten möchtest |
+| Schreibkontext | Normalerweise writer; beim Umstieg unbedingt die bisherige Kennung behalten |
+| Separates Schreibkonto / Passwort | Kein Fallback auf Leser-, Seed- oder andere Zugangsdaten |
+| Fünf Funktionsschalter | Ticketanlage, interne Notiz, Statuswechsel, Assetanlage, Assetänderung einzeln erlauben |
+| Vorhandenes Betreiberprofil | Optionaler Experten-/Umstiegsweg, siehe unten |
+| Notizkanal-ID / Agent-Absendertyp-ID | Je genau eine an deiner Instanz geprüfte ID für interne Agentennotizen |
+| Erlaubte Queue-/Ausgangsstatus-/Prioritäts-/Tickettyp-IDs | Vier begrenzte Listen für Ticketfunktionen, z. B. 1,2; positive eindeutige IDs, keine Wildcards |
+| Erlaubte Zielstatus-IDs | Zusätzlich für Statuswechsel; nur nach bestehender Statusrichtlinie |
+| Assetklassen und Feldpfade | z. B. 4:SectionGeneral.Model,SectionSoftware.OperatingSystem;5:General.Name |
+| Erlaubte Asset-Einsatz-/Vorfallsstatus-IDs | Zwei geprüfte Listen für Assetfunktionen |
+
+IDs und Feldpfade sind installationsabhängig. Beispiele sind Syntaxbeispiele, keine
+Empfehlung für Rechte oder konkrete Daten. Der Dialog kennt keine dynamischen KIX-Auswahllisten.
+
+**Lesergrenzen bleiben getrennt:** Die Assetfeld-Eingabe konfiguriert ausschließlich den
+Writer. Sie aktiviert weder zusätzliche Leser-Attribute noch Kontakt-E-Mail-Ausgabe. Diese
+erweiterten Rechercheprofile bleiben dem [gezielten Dateikontext](customer-contexts.md) vorbehalten.
+
+**Ticketfunktionen** brauchen beide Artikel-IDs und die vier Zuordnungslisten, auch wenn
+zunächst nur Notizen gewünscht sind. **Assetfunktionen** brauchen Feldprofil und beide
+Statuslisten. Statuswechsel benötigen zusätzlich Zielstatus. Mehrere Assetklassen werden
+mit Semikolon getrennt; pro Klasse folgen nach dem Doppelpunkt die freigegebenen Pfade,
+getrennt durch Komma. Kein JSON nötig – der Server übernimmt die Übersetzung.
+
+## Schreibkonfiguration prüfen
+
+`kix_writer_info` zeigt lokal:
+
+- configuration_source: package_dialog;
+- enabled_operations: tatsächlich gültig konfigurierte Operationen;
+- configuration_errors: statische Hinweise für unvollständige/ungültige Operationen;
+- helper_path: Pfad für die unabhängige Vorschlagsfreigabe, sobald ein Writer konfiguriert ist.
+
+Eine Checkbox allein reicht nicht. Fehlende Zugangsdaten oder unvollständige Grenzen sperren
+betroffene Operationen; Recherche bleibt nutzbar. Ungültige gemeinsame Ticketgrenzen sperren
+alle betroffenen Ticketfunktionen. Ein Problem nur mit Assetfeldern sperrt keine gültigen Notizen.
+Fehler an Workspace-/Profilablage sperren den gesamten Writer. Keine automatische Reparatur.
+
+Die Diagnose ist kein KIX-Verbindungstest. Eine konkrete Vorbereitung prüft anschließend die
+benötigten KIX-Ziele mit dem Schreibkonto, ohne die Geschäftsänderung auszuführen. Separate
+Serverrechte sind weiterhin nötig; Profil und Checkboxen verleihen keine KIX-Berechtigungen.
+
+## Vorhandenes Betreiberprofil weiterverwenden
+
+Für den Umstieg kannst du dein bereits geprüftes privates JSON-Profil über das Dateifeld
+wählen. **Die zehn nachfolgenden Policyfelder leer lassen.** API-Adresse, Schreibkonto und
+Schreibkontext müssen zum Profil passen. Das Passwort kommt weiterhin separat in den Dialog.
+
+Die Funktionscheckboxen bleiben maßgeblich: Nur Funktionen, die sowohl angehakt als auch im
+Profil erlaubt sind, werden aktiv. Die Auswahl einer Datei schaltet selbst nichts frei. Der
+Server verändert diese Quelldatei nicht. Bei Änderungen der Datei ist ein Neustart mit erneuter
+Prüfung erforderlich; keine automatische Übernahme während eines laufenden Vorgangs.
+
+## Von den zwei bisherigen Paketen umsteigen
+
+1. Ausstehende/unklare Vorgänge zuerst prüfen. Keine Pending-Dateien löschen oder per neuem
+   Kontext umgehen. Profile und Journale privat sichern; keine Dateien in den Chat kopieren.
+2. **KIX Änderungen deaktivieren**, bevor der gemeinsame Writer genutzt wird. Auch einen alten
+   manuellen MCP-Eintrag deaktivieren. Keine zwei aktiven Writer-Konfigurationen betreiben.
+3. Das neue Paket über **KIX Recherche** installieren: gleicher interner Paketname
+   kix-mcp-server, neuer Anzeigename KIX. Bestehende Leserfelder prüfen.
+4. Für den Writer die bisherige Schreibkontextkennung, das Schreibkonto und Passwort eintragen.
+   Zunächst am einfachsten das vorhandene Betreiberprofil auswählen und passende Funktionen
+   anhaken. Nicht gleichzeitig manuelle Policyfelder ausfüllen.
+5. Claude mit ⌘Q beenden, neu starten und mit server_info/kix_writer_info Version und
+   Konfiguration prüfen. Den Helfer ausschließlich über den aktuell gemeldeten Pfad neu öffnen.
+
+Die bisherige gemeinsame Workspaceidentität sowie Pläne/Journale/Freigaben bleiben erhalten.
+Alte Profile liegen weiter unter workbench/profiles; der Dialog erzeugt passwortfreie
+Momentaufnahmen unter workbench/dialog-profiles. Nichts wird automatisch aus anderen Ablagen
+importiert. Identische vollständige Policies behalten ihren Hash; geänderte Funktionen oder
+Grenzen machen alte Vorschläge wie bisher unbrauchbar. Ein neues Profil ist kein Retry-Knopf.
+
+## Freigabe und Fehlerklärung
+
+Der Helfer für Dialogprofile bietet nur **2 – Vorschlag prüfen/freigeben** und
+**3 – Ausstehende Notiz abschließen**. Einrichtung erfolgt ausschließlich im Paketdialog.
+Er öffnet weiterhin ein Terminal; die Ablösung der konkreten Freigabeoberfläche ist ein
+separates Thema. Kein Approval über MCP und keine automatische Geschäftsänderung.
+
+Vollständigen Vorschlag unabhängig prüfen, genau diesen freigeben und erst dann ausführen.
+Frist, Hash-/Zielbindung, Rückprüfung und Pending-Sperren bleiben unverändert. Details und
+Grenzen des [lokalen Notizabschlusses](writer-package.md#wenn-die-notizanlage-fehlgeschlagen-ist)
+gelten weiterhin. Das Aktualisieren oder Deaktivieren einer Erweiterung klärt keinen offenen Vorgang.
+
+**Passwörter:** Claude übernimmt die sensiblen Felder und übergibt sie an den lokalen Prozess.
+Der Server speichert sie nicht in Profilen oder Launchern. Wie beim bisherigen Paket können
+sie in erweiterten Hostdetails sichtbar werden; diese Ansicht nicht als Screenshot teilen.
+
+## Kompatibilität und Prüfgrenze
+
+Kein zusätzlicher Port/Webdienst, kein Remote-Konnektor, weiterhin STDIO und macOS-MCPB.
+Legacy-CLI und separater Writer-Einstieg bleiben im Code als Kompatibilitätswege erhalten;
+der normale Build und Release liefern ein gemeinsames Paket. Windows ist nicht zugesichert.
+Die Formulardarstellung, Checkbox-/Leerwertübergabe und der tatsächliche Updateweg in Claude
+müssen für 0.30 separat live bestätigt werden; Paket-/Schema-/Prozesstests ersetzen das nicht.

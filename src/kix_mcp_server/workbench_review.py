@@ -41,6 +41,8 @@ def install_launcher():
         "--workspace",
         str(state.root),
     ]
+    if state.dialog_profile:
+        args.append("--dialog-profile")
     # No credentials or business content is copied into a shell program.
     text = "#!/bin/sh\nexec " + " ".join(shlex.quote(arg) for arg in args) + "\n"
     fd, temporary = tempfile.mkstemp(dir=folder, prefix=".launcher-")
@@ -251,19 +253,31 @@ def run_review(argv=None):
     parser.add_argument("--context", default="writer")
     parser.add_argument("--profile", type=Path)
     parser.add_argument("--workspace", type=Path)
+    parser.add_argument("--dialog-profile", action="store_true")
     args = parser.parse_args(argv)
     if not sys.stdin.isatty():
         print("Bitte in einem interaktiven Terminal oeffnen; keine Freigabe erzeugt.")
         return 2
     try:
         if config._active is None:
-            config.activate(args.context, args.profile, root=args.workspace)
+            config.activate(
+                args.context, args.profile, root=args.workspace, dialog_profile=args.dialog_profile
+            )
         print(
-            "KIX Aenderungen: 1 Profil einrichten, 2 Vorschlag pruefen/freigeben, "
+            (
+                "KIX: Einrichtung im Erweiterungsdialog. "
+                if config._active.dialog_profile
+                else "KIX Aenderungen: 1 Profil einrichten, "
+            )
+            + "2 Vorschlag pruefen/freigeben, "
             "3 Ausstehende Notiz abschliessen"
         )
-        action = input("Aktion (1/2/3): ").strip()
+        action = input(
+            "Aktion (2/3): " if config._active.dialog_profile else "Aktion (1/2/3): "
+        ).strip()
         if action == "1":
+            if config._active.dialog_profile:
+                raise KixError("Change setup only in the package dialog.")
             return _setup()
         if action == "2":
             return _review()

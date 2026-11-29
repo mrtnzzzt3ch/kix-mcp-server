@@ -1,22 +1,51 @@
 {
   "manifest_version": "0.4",
   "name": "kix-mcp-server",
-  "display_name": "KIX Recherche",
-  "version": "0.29.0",
-  "description": "Tickets, Assets, Kontakte und Organisationen in KIX recherchieren.",
-  "author": {"name": "kix-mcp-server contributors"},
+  "display_name": "KIX",
+  "version": "0.30.0",
+  "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
+  "author": {
+    "name": "kix-mcp-server contributors"
+  },
   "homepage": "https://github.com/mrtnzzzt3ch/kix-mcp-server",
   "server": {
     "type": "uv",
     "entry_point": "server/main.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run", "--directory", "${__dirname}", "--locked", "--no-dev", "server/main.py"],
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--locked",
+        "--no-dev",
+        "server/main.py"
+      ],
       "env": {
-        "KIX_DESKTOP_CONTEXT": "${user_config.context}",
-        "KIX_DESKTOP_BASE_URL": "${user_config.base_url}",
-        "KIX_DESKTOP_USERNAME": "${user_config.username}",
-        "KIX_DESKTOP_PASSWORD": "${user_config.password}"
+        "KIX_PACKAGE_CONTEXT": "${user_config.context}",
+        "KIX_PACKAGE_BASE_URL": "${user_config.base_url}",
+        "KIX_PACKAGE_USERNAME": "${user_config.username}",
+        "KIX_PACKAGE_PASSWORD": "${user_config.password}",
+        "KIX_PACKAGE_WRITE_ENABLED": "${user_config.write_enabled}",
+        "KIX_PACKAGE_WRITER_CONTEXT": "${user_config.writer_context}",
+        "KIX_PACKAGE_WRITER_USERNAME": "${user_config.writer_username}",
+        "KIX_PACKAGE_WRITER_PASSWORD": "${user_config.writer_password}",
+        "KIX_PACKAGE_CREATE_TICKET": "${user_config.create_ticket}",
+        "KIX_PACKAGE_ADD_NOTE": "${user_config.add_note}",
+        "KIX_PACKAGE_SET_STATE": "${user_config.set_state}",
+        "KIX_PACKAGE_CREATE_ASSET": "${user_config.create_asset}",
+        "KIX_PACKAGE_UPDATE_ASSET": "${user_config.update_asset}",
+        "KIX_PACKAGE_PROFILE": "${user_config.profile}",
+        "KIX_PACKAGE_NOTE_CHANNEL_ID": "${user_config.note_channel_id}",
+        "KIX_PACKAGE_AGENT_SENDER_TYPE_ID": "${user_config.agent_sender_type_id}",
+        "KIX_PACKAGE_QUEUE_IDS": "${user_config.queue_ids}",
+        "KIX_PACKAGE_STATE_IDS": "${user_config.state_ids}",
+        "KIX_PACKAGE_PRIORITY_IDS": "${user_config.priority_ids}",
+        "KIX_PACKAGE_TYPE_IDS": "${user_config.type_ids}",
+        "KIX_PACKAGE_TARGET_STATE_IDS": "${user_config.target_state_ids}",
+        "KIX_PACKAGE_ASSET_FIELDS": "${user_config.asset_fields}",
+        "KIX_PACKAGE_DEPLOYMENT_STATE_IDS": "${user_config.deployment_state_ids}",
+        "KIX_PACKAGE_INCIDENT_STATE_IDS": "${user_config.incident_state_ids}"
       }
     }
   },
@@ -47,10 +76,155 @@
       "description": "Wird als sensibles Konfigurationsfeld an Claude übergeben. Nicht in Chats oder Tickets einfügen.",
       "sensitive": true,
       "required": true
+    },
+    "write_enabled": {
+      "type": "boolean",
+      "title": "Änderungen aktivieren (optional)",
+      "description": "Standard: aus. Kein Schreibzugriff ohne separate Zugangsdaten, passende Grenzen und einzelne lokale Freigabe.",
+      "required": false,
+      "default": false
+    },
+    "writer_context": {
+      "type": "string",
+      "title": "Schreibkontext",
+      "description": "Beim Umstieg vom bisherigen Writer dessen Kennung beibehalten; normalerweise writer.",
+      "required": false,
+      "default": "writer"
+    },
+    "writer_username": {
+      "type": "string",
+      "title": "Separates Schreibkonto",
+      "description": "Kein Rückgriff auf das Lesekonto. Bei bestehendem Betreiberprofil dessen Login eintragen.",
+      "required": false,
+      "default": ""
+    },
+    "writer_password": {
+      "type": "string",
+      "title": "Passwort des Schreibkontos",
+      "description": "Nur hier lokal eingeben. Wird nicht im Betreiberprofil gespeichert.",
+      "required": false,
+      "default": "",
+      "sensitive": true
+    },
+    "create_ticket": {
+      "type": "boolean",
+      "title": "Ticketanlage erlauben",
+      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "required": false,
+      "default": false
+    },
+    "add_note": {
+      "type": "boolean",
+      "title": "Interne Notizen erlauben",
+      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "required": false,
+      "default": false
+    },
+    "set_state": {
+      "type": "boolean",
+      "title": "Statusänderungen erlauben",
+      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "required": false,
+      "default": false
+    },
+    "create_asset": {
+      "type": "boolean",
+      "title": "Assetanlage erlauben",
+      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "required": false,
+      "default": false
+    },
+    "update_asset": {
+      "type": "boolean",
+      "title": "Assetänderungen erlauben",
+      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "required": false,
+      "default": false
+    },
+    "profile": {
+      "type": "file",
+      "title": "Vorhandenes Betreiberprofil (Experten/Umstieg)",
+      "description": "Optional statt der nachfolgenden Policyfelder. Diese dann leer lassen. API, Schreibkontext und Login müssen passen. Checkboxen begrenzen die freigegebenen Funktionen zusätzlich.",
+      "required": false,
+      "default": ""
+    },
+    "note_channel_id": {
+      "type": "string",
+      "title": "Notizkanal-ID",
+      "description": "Für Ticketfunktionen: genau eine geprüfte Kanal-ID für interne Notizen.",
+      "required": false,
+      "default": ""
+    },
+    "agent_sender_type_id": {
+      "type": "string",
+      "title": "Agent-Absendertyp-ID",
+      "description": "Für Ticketfunktionen: genau eine geprüfte Agent-Absendertyp-ID.",
+      "required": false,
+      "default": ""
+    },
+    "queue_ids": {
+      "type": "string",
+      "title": "Erlaubte Queue-IDs",
+      "description": "Für Ticketfunktionen: geprüfte IDs durch Komma trennen, z. B. 1,2. Keine Wildcards.",
+      "required": false,
+      "default": ""
+    },
+    "state_ids": {
+      "type": "string",
+      "title": "Erlaubte Ausgangsstatus-IDs",
+      "description": "Für Ticketfunktionen: aktuelle Status der erlaubten Zieltickets, durch Komma getrennt.",
+      "required": false,
+      "default": ""
+    },
+    "priority_ids": {
+      "type": "string",
+      "title": "Erlaubte Prioritäts-IDs",
+      "description": "Für Ticketfunktionen: geprüfte IDs durch Komma trennen.",
+      "required": false,
+      "default": ""
+    },
+    "type_ids": {
+      "type": "string",
+      "title": "Erlaubte Tickettyp-IDs",
+      "description": "Für Ticketfunktionen: geprüfte IDs durch Komma trennen.",
+      "required": false,
+      "default": ""
+    },
+    "target_state_ids": {
+      "type": "string",
+      "title": "Erlaubte Zielstatus-IDs",
+      "description": "Nur für Statusänderungen: geprüfte IDs gültiger new/open/close-Status.",
+      "required": false,
+      "default": ""
+    },
+    "asset_fields": {
+      "type": "string",
+      "title": "Assetklassen und Feldpfade",
+      "description": "Nur für Assets: Klasse:Pfad,Pfad;Klasse:Pfad, z. B. 4:SectionGeneral.Model,SectionSoftware.OperatingSystem. Geprüfte Pfade, keine Wildcards. Komplexe Profile alternativ über vorhandene Profildatei.",
+      "required": false,
+      "default": ""
+    },
+    "deployment_state_ids": {
+      "type": "string",
+      "title": "Erlaubte Asset-Einsatzstatus-IDs",
+      "description": "Nur für Assetfunktionen: geprüfte IDs durch Komma trennen.",
+      "required": false,
+      "default": ""
+    },
+    "incident_state_ids": {
+      "type": "string",
+      "title": "Erlaubte Asset-Vorfallsstatus-IDs",
+      "description": "Nur für Assetfunktionen: geprüfte IDs durch Komma trennen.",
+      "required": false,
+      "default": ""
     }
   },
   "compatibility": {
-    "platforms": ["darwin"],
-    "runtimes": {"python": ">=3.13,<3.14"}
+    "platforms": [
+      "darwin"
+    ],
+    "runtimes": {
+      "python": ">=3.13,<3.14"
+    }
   }
 }

@@ -15,15 +15,20 @@ def test_manifest_configuration_and_launch_contract():
     config = manifest["server"]["mcp_config"]
     assert config["command"] == "uv"
     assert "--locked" in config["args"] and "--no-dev" in config["args"]
-    assert set(config["env"]) == {
-        "KIX_DESKTOP_CONTEXT",
-        "KIX_DESKTOP_BASE_URL",
-        "KIX_DESKTOP_USERNAME",
-        "KIX_DESKTOP_PASSWORD",
-    }
+    assert manifest["display_name"] == "KIX"
+    assert set(config["env"]) == {"KIX_PACKAGE_" + key.upper() for key in manifest["user_config"]}
     assert manifest["user_config"]["password"]["sensitive"] is True
-    assert set(manifest["user_config"]) == {"context", "base_url", "username", "password"}
-    assert all(v["required"] for v in manifest["user_config"].values())
+    assert manifest["user_config"]["writer_password"]["sensitive"] is True
+    assert manifest["user_config"]["write_enabled"]["default"] is False
+    assert {k for k, v in manifest["user_config"].items() if v["required"]} == {
+        "context",
+        "base_url",
+        "username",
+        "password",
+    }
+    for name in ("create_ticket", "add_note", "set_state", "create_asset", "update_asset"):
+        assert manifest["user_config"][name]["type"] == "boolean"
+        assert manifest["user_config"][name]["default"] is False
 
 
 def test_schema_pin_matches_the_official_commit_original_bytes():

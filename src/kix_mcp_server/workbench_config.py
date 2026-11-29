@@ -29,6 +29,10 @@ class Workbench:
     profile_path: Path
     password: SecretStr | None = field(repr=False)
     identity: tuple[str, str] | None = None
+    allow_desktop_reader: bool = False
+    dialog_profile: bool = False
+    expected_profile: object | None = field(default=None, repr=False)
+    profile_source: tuple[Path, str] | None = field(default=None, repr=False)
 
 
 _active: Workbench | None = None
@@ -59,13 +63,25 @@ def load_profile(path):
         ) from None
 
 
-def activate(context_id, selected_profile=None, password=None, *, root=None):
+def activate(
+    context_id,
+    selected_profile=None,
+    password=None,
+    *,
+    root=None,
+    allow_desktop_reader=False,
+    dialog_profile=False,
+):
     global _active
     from kix_mcp_server.context import get_context
 
     if _active is not None:
         raise KixError("Workbench is already bound to this process.")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", context_id) or get_context() is not None:
+    reader = get_context()
+    compatible_reader = allow_desktop_reader and reader is not None and reader.reader is not None
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", context_id) or (
+        reader is not None and not compatible_reader
+    ):
         raise KixError("Invalid workbench context or conflicting research context.")
     root = default_root() if root is None else root
     if not root.is_absolute():
@@ -102,6 +118,8 @@ def activate(context_id, selected_profile=None, password=None, *, root=None):
         profile,
         None if password is None else SecretStr(password),
     )
+    _active.allow_desktop_reader = allow_desktop_reader
+    _active.dialog_profile = dialog_profile
     return _active
 
 
@@ -116,6 +134,14 @@ def get_profile():
     if workspace.workspace_id != state.workspace_id:
         raise KixError("Workbench workspace identity changed.")
     profile = load_profile(state.profile_path)
+    if state.expected_profile is not None and profile != state.expected_profile:
+        raise KixError(
+            "Package dialog profile changed outside the dialog; restart with checked settings."
+        )
+    if state.profile_source is not None:
+        source, expected = state.profile_source
+        if load_profile(source).model_dump_json() != expected:
+            raise KixError("Selected dialog profile changed; restart with checked settings.")
     if profile.context_id != state.context_id:
         raise KixError("Workbench profile context does not match.")
     identity = (str(profile.base_url), profile.writer_login)

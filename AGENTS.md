@@ -518,3 +518,18 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   nicht verhindern. Keine Geschäftsrequests, automatischen Wiederholungen oder Ersatzpläne.
 - Vorschlag und alte Freigabe erhalten; Abschluss mit Befund, Zeit und Digest im Journal.
   Geschlossene Pläne nie freigeben/ausführen; andere Operationen/Artikel-ID bleiben gesperrt.
+
+
+## Gemeinsamer Paketdialog 0.30
+
+- Ein normales MCPB kix-mcp-server, Anzeige KIX. Leser/Writer im selben Prozess mit
+  getrennten gebundenen Quellen; nur konkrete Writer-Settings dürfen Writer-Credentials
+  verwenden. Keine env/dotenv-/Leser-/Seed-Fallbacks oder Secrets in Policy/Launcher.
+- Hostdialog ist alleinige Einrichtung für diesen Modus; statische CSV-/Assetfelder oder
+  explizites Expertenprofil. Checkboxen begrenzen Dateiprofil-Operationen zusätzlich.
+  Ungültige Einzelrichtlinien blockieren betroffene Funktionen, nicht Recherche.
+- Passwortfreie Snapshots in workbench/dialog-profiles, alte Profile/Journale erhalten.
+  Laufende Prozesse prüfen Snapshot und ausgewählte Quelldatei; Änderungen blockieren.
+  Helfer mit --dialog-profile nur Review/Abschluss, keine Setup-Aktion.
+- Kein Startnetzwerk, kein zusätzlicher Port/Dienst, keine neuen KIX-Geschäftsoperationen.
+  Reale Claude-Formular-/Updateprüfung separat vom synthetischen Pakettest ausweisen.
