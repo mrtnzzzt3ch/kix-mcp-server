@@ -15,7 +15,8 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
   v0.25.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimechecks grün.
 - [x] 0.26: Private Recherchekontexte ohne Konfigurationsfallback, Prozessbindung/Write-Sperre.
   Synthetische Kundenbeziehungen/403/401 und gleiche IDs getrennt geprüft; keine echte KIX-Tenantgarantie.
-- [ ] Abschluss0.26: Review/Abnahme/Release nachweisen.
+- [x] Abschluss0.26:1202 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
+  v0.26.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS inklusive Runtimekontext grün.
 - [ ] Echte Kundenkonten-/KIX-Sichtbarkeiten und schreibfähige Kontexte separat prüfen.
 - [ ] Lokale MCPB-Installation; Daten-/Konfigurationspfade vom Repository trennen.
 - [ ] Optionaler Remote-Konnektor mit eigenem Auth-/Freigabe-/Betriebskonzept.

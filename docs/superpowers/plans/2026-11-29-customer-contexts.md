@@ -45,7 +45,7 @@ Files: docs/customer-contexts.md, README/AGENTS/ROADMAP und Integrations/API/Kom
 .gitignore/.env.example, pyproject.toml/uv.lock, Beispielversion0.1.2+Hostgrenze<0.27.
 - [x] Einrichtung ohne echte Daten, Herkunfts-/Rechte-/GET-/Pending-/Dateirechtegrenzen dokumentieren.
 - [x] Locked Sync, Ruff, volle Coverage, beide Builds und reale No-Dev-Corewheel-Runtime.
-- [ ] Unabhängiges Review; commit/main/tag/push/CI und Ergebnisnachtrag.
+- [x] Unabhängiges Review; commit/main/tag/push/CI und Ergebnisnachtrag.
 
 ## Ledger
 
@@ -65,3 +65,6 @@ mit Legacy- und Fehlerpfaden vollständig getestet.
 Ruling: Kontextmodus zunächst ohne Business-Writes/Legacy-GET-Mutatoren — keine neue
 Journalspeicherung, die alte Pending-Ausgänge umgehen könnte; Kosten: schreibfähige
 Kundenkontexte benötigen eine eigene folgende Bindungs-/Migrationsetappe.
+
+Release historical-commit/v0.26.0: main-CI46267305121 und Tag-CI46267305144 Ubuntu/macOS grün.
+Ruff192 Dateien/Locked Sync/beide Builds/Runtimekontext geprüft; Ergebnisnachtrag separat.
