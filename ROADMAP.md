@@ -198,7 +198,8 @@
 - [x] Frischer Reader-/Writer-Abgleich, konservative Metadaten-/Data-/Schema-Bindung.
 - [x] Provenienz im bestehenden Update-Plan, Legacy-Digests erhalten; keine neue Ausführung.
 - [x] Mock-End-to-End samt Freigabe, genau einem POST, Rückprüfung/Replay und Manipulationsschutz.
-- [ ] Abschlussprüfungen, unabhängiges Review und Veröffentlichung nachweisen.
+- [x] 1080 Tests/100 % Coverage, unabhängiges Review ohne Befunde, Ruff/Build erfolgreich.
+- [x] v0.22.0 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.

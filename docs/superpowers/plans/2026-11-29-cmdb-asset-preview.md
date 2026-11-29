@@ -56,7 +56,7 @@ docs/cmdb-asset-preview.md, pyproject.toml/uv.lock.
 - [x] CLI prepare-update mit Auswahl, nur Metadatenausgabe, lazy und kontrollierte Fehler testen.
 - [x] Syntaxbeispiel und Digestverfahren, Source-Snapshot-/Freshnessgrenze dokumentieren.
 - [x] locked Sync, Ruff, volle pytest-Coverage, Build und unabhängiges Review.
-- [ ] Dauerfreigabe: commit/main fast-forward/tag/push/CI, echte Ergebnisse nachtragen,
+- [x] Dauerfreigabe: commit/main fast-forward/tag/push/CI, echte Ergebnisse nachtragen,
   Doku-Folgecommit prüfen; keinen Release-Tag umschreiben.
 
 ## Ausführungsnachweis
@@ -68,3 +68,6 @@ Asset-Update deaktiviert. Keine Aktivierung, kein Live-Vorschauversuch/Business-
 
 Gesamtabnahme: 1080 Tests, 100 % Statements/Branches, Ruff/Locked Sync/Build erfolgreich;
 zwei bekannte Authlib-Warnungen. Veröffentlichungsergebnisse im Integrationsnachweis.
+
+Release v0.22.0: historical-commit; main-CI46250064226 und
+Tag-CI46250064305 auf Ubuntu/macOS erfolgreich. Ergebnisnachtrag separat, Tag unverändert.
