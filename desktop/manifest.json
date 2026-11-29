@@ -1,0 +1,56 @@
+{
+  "manifest_version": "0.4",
+  "name": "kix-mcp-server",
+  "display_name": "KIX Recherche",
+  "version": "0.27.0",
+  "description": "Tickets, Assets, Kontakte und Organisationen in KIX recherchieren.",
+  "author": {"name": "kix-mcp-server contributors"},
+  "homepage": "https://github.com/mrtnzzzt3ch/kix-mcp-server",
+  "server": {
+    "type": "uv",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "--locked", "--no-dev", "server/main.py"],
+      "env": {
+        "KIX_DESKTOP_CONTEXT": "${user_config.context}",
+        "KIX_DESKTOP_BASE_URL": "${user_config.base_url}",
+        "KIX_DESKTOP_USERNAME": "${user_config.username}",
+        "KIX_DESKTOP_PASSWORD": "${user_config.password}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "user_config": {
+    "context": {
+      "type": "string",
+      "title": "Kennung dieser Verbindung",
+      "description": "Technischer Kurzname, z. B. labor. Nur kleine Buchstaben, Ziffern, _ und -; maximal 64 Zeichen. Kein Kundenname oder Secret.",
+      "default": "desktop",
+      "required": true
+    },
+    "base_url": {
+      "type": "string",
+      "title": "KIX API-Adresse",
+      "description": "Vollständige HTTPS-Adresse bis /api/v1, z. B. https://kix.example.invalid/api/v1. Der Mac muss diese Adresse erreichen können.",
+      "required": true
+    },
+    "username": {
+      "type": "string",
+      "title": "KIX-Lesekonto",
+      "description": "Agent-Login mit den benötigten Leserechten. Kein Administratorkonto verwenden.",
+      "required": true
+    },
+    "password": {
+      "type": "string",
+      "title": "Passwort des Lesekontos",
+      "description": "Wird als sensibles Konfigurationsfeld an Claude übergeben. Nicht in Chats oder Tickets einfügen.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin"],
+    "runtimes": {"python": ">=3.13,<3.14"}
+  }
+}

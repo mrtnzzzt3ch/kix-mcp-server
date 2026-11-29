@@ -736,3 +736,12 @@ konkret EnvSettingsSource und BaseModel-Validierung des installierten2.x-Stacks.
 Binding-Parser ist versioniert/mit Negativtests abgesichert, keine Shell-/Variableninterpolation.
 [python-dotenv-Referenz](https://bbc2.github.io/python-dotenv/reference/) und lokaler Paketquellstand
 1.2.4; kein KIX-API-Beleg aus einer Bibliotheksfunktion abgeleitet.
+
+## 0.27: Desktop-Verpackung ohne zusätzliche KIX-API
+
+Der neue MCPB-Einstieg verwendet ausschließlich bestehende Recherchemodule. Keine neuen
+KIX-Endpunkte, Methoden, Parameter oder Response-Felder. Auth-/Logout-Nebenwirkungen und
+bestehende Objekt-/Rechte-/Projektionsgrenzen bleiben erhalten. FAQ-Artikel und Anhangs-
+metadaten sind in diesem Desktop-Profil ausgeschlossen. MCPB-Hostquellen und Paket-/Live-
+Nachweisgrenzen stehen in [Installation](installation.md#quellen-und-nachweisgrenze) und
+[Integrationsnachweis](integration-validation.md).

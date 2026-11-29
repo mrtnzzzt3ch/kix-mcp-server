@@ -22,6 +22,8 @@ READER_PREFIXES = ("KIX_", "KIX_ASSET_", "KIX_CONTACT_")
 
 
 def reader_values(context) -> dict[str, str]:
+    if context.reader is not None:
+        return dict(context.reader)
     # Lazy imports preserve credential/API-free server composition and local diagnostics.
     from kix_mcp_server.api.errors import KixError
     from kix_mcp_server.local_files import read_private

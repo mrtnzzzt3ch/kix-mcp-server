@@ -54,7 +54,7 @@ Assetoperation mit ihren Schutzgrenzen; ein externes Mapping ist separat verantw
 ## Separat installierbarer YAML-Beispieladapter
 
 Der historische Systemanalyse-YAML-Konverter liegt jetzt als eigenes Paket
-kix-systemanalyse-adapter0.1.2 unter examples/systemanalyse-adapter. Er ist ein extrahiertes
+kix-systemanalyse-adapter0.1.3 unter examples/systemanalyse-adapter. Er ist ein extrahiertes
 Kompatibilitätsbeispiel, keine Implementierung oder Integration der fremden Skills.
 Das normale Serverwheel und dessen sdist enthalten keinen Adaptercode. Der kleine
 cmdb_export-Shim lädt nur das ausdrücklich installierte feste Zusatzpaket; ohne dieses
@@ -83,11 +83,11 @@ uv build --package kix-systemanalyse-adapter
 In einer bestehenden Core-Umgebung den kompatiblen Adapter ausdrücklich installieren:
 
 ```sh
-uv pip install --python .venv/bin/python dist/kix_systemanalyse_adapter-0.1.2-py3-none-any.whl
+uv pip install --python .venv/bin/python dist/kix_systemanalyse_adapter-0.1.3-py3-none-any.whl
 .venv/bin/kix-cmdb export-systemanalyse --help
 ```
 
-Der Adapter0.1.2 benötigt Host0.24–0.26 und PyYAML; ältere Adapter behalten ihre Hostgrenzen. Ein anschließendes `uv sync --no-dev` entfernt den
+Der Adapter0.1.3 benötigt Host0.24–0.27 und PyYAML; ältere Adapter behalten ihre Hostgrenzen. Ein anschließendes `uv sync --no-dev` entfernt den
 Zusatz wieder; ein normales `uv run` kann die Dev-Gruppe erneut installieren. Für kontrollierte
 Laufzeitwahl die passenden --no-dev-Optionen oder direkt die installierten Programme verwenden.
 Eigene externe Anwendungen sollen den YAML-Konverter nicht als allgemeinen Importvertrag nutzen.

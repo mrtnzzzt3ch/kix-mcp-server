@@ -46,3 +46,16 @@ jobs:
           UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/kix-runtime" uv sync --locked --no-dev
           uv pip install --python "$RUNNER_TEMP/kix-runtime/bin/python" --no-deps dist/kix_mcp_server-*.whl
           "$RUNNER_TEMP/kix-runtime/bin/python" scripts/check_runtime_boundary.py
+      - name: Build and verify Desktop bundle
+        run: |
+          uv run --frozen python scripts/build_desktop_bundle.py
+          uv run --frozen python scripts/check_desktop_bundle.py
+      - name: Upload macOS Desktop package
+        if: matrix.os == 'macos-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kix-desktop-macos
+          path: |
+            dist/*.mcpb
+            dist/*.mcpb.sha256
+          if-no-files-found: error

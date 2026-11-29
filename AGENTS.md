@@ -464,3 +464,21 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   technische Namen und gleiche IDs sind keine Kunden-/Rechte-/Mandantengrenze.
 - Nur synthetische Profile/Mocks in Tests; reale Profil-/Secret-/Rollenanlage nicht aus
   Entwicklungsautonomie ableiten. POSIX-Modusprüfungen sind keine globale OS-Sandbox/ACL-Prüfung.
+
+## Lokales Desktop-Recherchepaket 0.27
+
+- MCPB0.4/UV mit Core-Wheel und eigenem gesperrtem Runtimeprojekt; zunächst macOS.
+  Paket ausschließlich aus Allowlist bauen; keine lokalen Konfigurationen, Journale,
+  Secrets oder optionalen Beispieladapter bündeln. Keine Lizenzbehauptung ergänzen.
+- Desktop-Einstieg bindet genau einen Speicherleser aus KIX_DESKTOP_-Hostfeldern und
+  entfernt diese Variablen aus der eigenen Prozessumgebung. Zugangsdaten erst bei einem
+  KIX-Tool-Aufruf validieren; keine Auth/Netzwerk-/Passwortdateischreibungen beim Start.
+- Geerbte KIX_-Werte, CWD-.env und Dateikontexte sind keine Fallbacks. Geschäfts-Writes,
+  Seed, FAQ-Artikel und Anhangsmetadaten bleiben durch die Recherchekontextgrenze gesperrt.
+  Kein Wechsel des gebundenen Lesers und keine Genehmigungs-/Konfigurations-MCP-Funktion.
+- Host-Konfiguration und initiale Prozessübergabe sind eigene Vertrauensgrenzen. Kein
+  Sandbox-, OS-Secret-Lösch-, Tenant- oder vollständiger Rechtebeweis aus dem Paket ableiten.
+- Echtes extrahiertes STDIO und offizielles gepinntes Manifest-Schema zusätzlich prüfen;
+  GUI-Installation und authentifizierte KIX-Nutzung getrennt als Live-Nachweis führen.
+- Entwickler-Toolkit ist vorerst ein Entwurf neben vorhandenen CLIs; kein globaler
+  Sicherheits-Bypass. Neue Import-/Export-/Generator-Schreiboperationen separat spezifizieren.

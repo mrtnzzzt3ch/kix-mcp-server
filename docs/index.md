@@ -1,0 +1,30 @@
+# Wegweiser
+
+Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe passt.
+
+| Ich möchte … | Hier beginnen |
+| --- | --- |
+| Claude mit KIX verbinden | [Installation](installation.md) |
+| Den ersten echten Durchlauf prüfen | [Desktop-Live-Pilot](desktop-live-pilot.md) |
+| Eine Verbindung oder fehlende Rechte untersuchen | [Verbindungsdiagnose](connection-diagnostics.md) |
+| Mehrere Kundenkonfigurationen getrennt betreiben | [Recherchekontexte](customer-contexts.md) |
+| Nur bestimmte Tools laden | [Funktionsmodule](modules.md) |
+| Testdaten, Datenübernahmen oder Kundenanpassungen planen | [Entwickler-Werkzeugkasten](developer-toolkit.md) |
+| Wissen, was nachgewiesen ist | [Kompatibilität](compatibility.md) und [Integrationsnachweis](integration-validation.md) |
+
+## Fachliche Anleitungen
+
+- **Tickets:** [Kundensuche](ticket-customer-search.md), [Zeitleiste und technische Referenz](reference-026.md#tools),
+  [Anlage](mcp-ticket-creation.md), [interne Notizen](internal-ticket-notes.md),
+  [Statuswechsel](ticket-state-changes.md), [Anhangsmetadaten](attachments.md).
+- **Assets:** [Recherche](assets.md), [Attribute und kontrollierte Änderungen](asset-details-and-writes.md),
+  [Ticket–Asset-Verknüpfungen](ticket-asset-links.md).
+- **Kunden:** [Kontakte](contacts.md), [Organisationen](organisations.md).
+- **Wissen:** [FAQ-Kategorien](faq-categories.md), [FAQ-Artikel und Aktivierung](faq.md).
+
+## Für genaueres Hinsehen
+
+[Produktgrenze](project-boundaries.md), [neutrale Adaptergrenzen](source-neutrality.md),
+[API-Quellen und Verifikationsstatus](kix-api-analysis.md), [Roadmap](../ROADMAP.md).
+Die [technische Referenz bis 0.26](reference-026.md) bewahrt frühere Einrichtungsschritte
+und die ausführliche Tooltabelle. Historische Pilotanweisungen sind keine neuen Live-Aufträge.

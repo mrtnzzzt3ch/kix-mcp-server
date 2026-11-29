@@ -18,7 +18,11 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 - [x] Abschluss0.26:1202 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
   v0.26.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS inklusive Runtimekontext grün.
 - [ ] Echte Kundenkonten-/KIX-Sichtbarkeiten und schreibfähige Kontexte separat prüfen.
-- [ ] Lokale MCPB-Installation; Daten-/Konfigurationspfade vom Repository trennen.
+- [x] 0.27: Lokales MCPB-Recherchepaket mit GUI-Feldern und prozessgebundenem Speicherleser.
+  Kein Checkout/JSON-Edit nötig; keine zusätzliche Passwortdatei, Business-Writes gesperrt.
+- [ ] Desktop-GUI-Installation und echter KIX-Leseabruf über das neue Paket beobachten.
+- [ ] Entwickler-Toolkit: neutraler gezielter Import-/Exportvertrag und weitere Testdatenprofile.
+  Entwurf: docs/developer-toolkit.md; bestehendes Ticket-Seed bleibt gesondert nutzbar.
 - [ ] Optionaler Remote-Konnektor mit eigenem Auth-/Freigabe-/Betriebskonzept.
 
 Monitoring, Deployment, Dateisystemsammlung, ERP, Audit und Kali liefern mögliche Szenarien;
