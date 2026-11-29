@@ -112,6 +112,8 @@ def preview(stored: StoredAssetPlan) -> dict:
     )
     if p.intake is not None:
         result["intake"] = p.intake.model_dump(mode="json")
+    if p.provenance is not None:
+        result["provenance"] = p.provenance.model_dump(mode="json")
     return result
 
 

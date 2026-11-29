@@ -1,6 +1,6 @@
 # Produktgrenze und Modularisierung
 
-Stand: 29.11.2026, Nutzerentscheidung nach 0.22. Dieses Dokument beschreibt das Produkt;
+Stand: 29.11.2026, nach Quellenentkopplung0.24. Dieses Dokument beschreibt das Produkt;
 ältere anwendungsspezifische Roadmaps sind historische Integrationsnachweise.
 
 ## Produkt und eigenständige Anwendungen
@@ -25,7 +25,7 @@ Ein Prozess und ein Python-Paket als schlanke Basis; kein verteiltes System oder
 Plugin-Framework. Bestehende Schichten und Domänen bleiben, gemeinsame Infrastruktur
 liegt außerhalb fachlicher Module:
 
-| Teil | Aufgabe | Stand0.23 |
+| Teil | Aufgabe | Stand0.24 |
 | --- | --- | --- |
 | api/session.py, auth, config | HTTPS, Sessions, Credentials, Fehler | Aus Ticketclient extrahiert |
 | models/base.py, local_files.py, cli.py | Strikte Modelle, private Dateien, sichere Argumentfehler | Aus Seed extrahiert |
@@ -33,7 +33,7 @@ liegt außerhalb fachlicher Module:
 | Ticket/Asset/Kontakt/Organisation/FAQ/Link | Eigene KIX-Fachfunktionen | Vorhanden; Clients unabhängiger |
 | writes | Vorschau/Freigabe/Pending/Rückprüfung | Unverändert geschützt; nutzt neutrale Basis |
 | server.py | Komposition und Transport | Noch feste Registrierung aller Tools |
-| cmdb_* | Import-/Abgleich-Kompatibilität0.20–0.22 | Noch gekoppelt, auszugliedern |
+| cmdb_* | Import-/Abgleich-Kompatibilität0.20–0.22 | Legacy-JSON; YAML-Konverter separat, Assetkern neutral |
 
 Keine neuen KIX-Routen, Felder, Rechte oder Laufzeitabhängigkeiten. Tool-/CLI-Namen und
 Wireformate bleiben erhalten; insbesondere alte Seed-Re-Exports und Plan-Digests.
@@ -67,8 +67,11 @@ Organisationsfilter sind keine Sicherheitsgrenze. Kein frei vom Modell wählbare
 0.20–0.22 haben die Produktgrenze überschritten: Quellenenum audit/systemanalyse/kali,
 G/A/O und CI-YAML sind aus Beispielen entstanden. Sie bleiben zunächst als klar begrenzte
 Kompatibilität erhalten; keine Ausweitung dieser Producerliste als Ersatz für Entkopplung.
-PyYAML ist deshalb vorerst weiterhin Pflichtabhängigkeit. Asset-Pläne kennen derzeit noch
-Importprovenienz. **0.23 ist keine vollständige Entkopplung oder gemessene Laufzeitoptimierung.**
+Seit0.24 sind Quellen-/Nachweisnamen im optionalen neutralen Assetmodell frei; die alten
+intake-Pläne besitzen einen unveränderten Legacycodec. Der YAML-Konverter liegt als separates
+Beispiel außerhalb der Core-Distribution. Keine direkte PyYAML-Core-Abhängigkeit; transitiv
+über FastMCP weiterhin möglich. Siehe [Migration](source-neutrality.md).
+**Keine gemessene Laufzeitoptimierung oder vollständige Ablösung aller Legacy-CLI-Verträge.**
 Historische Berichte und synthetische Tests belegen technische Pfade, keine Abnahme echter
 Skills, Kundenisolation oder universeller Start-/Pro-Funktionalität.
 

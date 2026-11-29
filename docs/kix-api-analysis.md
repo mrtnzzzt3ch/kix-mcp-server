@@ -708,3 +708,10 @@ Nur lokale Verantwortlichkeiten/Imports extrahiert. HTTPX-Konfiguration, Auth/Lo
 Routen, Feldauswahl, Payloads, Toolargumente und erlaubte Operationen unverändert.
 Keine neue API-Behauptung oder Live-Abfrage. Anwendungsspezifische Beispiele sind keine
 Produktvoraussetzung; siehe [Produktgrenze](project-boundaries.md).
+
+## Quellenneutralität0.24 – unveränderte API-Verträge
+
+Nur lokale optionale Provenienz/Legacycodecs und Paketgrenzen. Keine neue KIX-Route/Methode,
+API-Felder, Parameter, Payloadart oder MCP-Argumente. Provenienz bleibt lokal und wird nicht
+an KIX übertragen. Bestehende0.11-Assetvorbereitung/-ausführung samt Freigaben unverändert
+wiederverwendet. Keine Live-Verbindung. Producer-/Formatbeispiele sind keine API-Belege.

@@ -5,7 +5,7 @@ import hashlib
 from pydantic import ValidationError
 
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.cmdb_export import parse_model
+from kix_mcp_server.cmdb_contracts import parse_model
 from kix_mcp_server.cmdb_files import private_json_bytes
 from kix_mcp_server.cmdb_intake import IntakeError
 from kix_mcp_server.cmdb_reconcile import compare_manifest

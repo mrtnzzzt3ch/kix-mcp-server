@@ -2,6 +2,7 @@
 
 > Historisches Integrationsbeispiel/Kompatibilität0.20–0.22; kein allgemeiner Produktvertrag.
 > Maßgeblich ist die [Produktgrenze](project-boundaries.md). Bestehende Schutzregeln bleiben gültig.
+> Seit0.24 ist der YAML-Konverter [separat installierbar](source-neutrality.md).
 
 KIX führt die CMDB, GitLab hält Nachweise. Dieser Schritt exportiert ausgewählte Felder
 des Systemanalyse-CI-YAML-Entwurfs und vergleicht sie mit **einem ausdrücklich zugeordneten

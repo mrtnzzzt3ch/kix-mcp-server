@@ -3,13 +3,14 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.23.0** trennt gemeinsame Infrastruktur von Ticket- und Seed-Funktionen.
-[Produktgrenze und Modularisierung](docs/project-boundaries.md): KIX-Fachmodule und
-Schreibschutz bilden das Produkt; externe Workflows bleiben eigenständige Anwendungen.
+Version **0.24.0** ergänzt [quellenneutrale optionale Asset-Provenienz](docs/source-neutrality.md)
+und gliedert den historischen YAML-Konverter in ein separat installierbares Beispielpaket aus.
+Normale MCP-Werkzeuge und bestehende Pläne/Freigaben bleiben kompatibel.
+[Produktgrenze und Modularisierung](docs/project-boundaries.md): Externe Workflows sind eigenständig.
 
 Audit-/Systemanalyse-Skills, Kali, Monitoring, Deployment und ERP dienen als Integrations-
 und Testszenarien. Vorhandene Import-/Abgleich-CLI aus 0.20–0.22 bleibt vorerst kompatibel,
-ist aber noch anwendungsspezifisch und wird ausgegliedert. Kein automatischer Import oder
+bleibt ein ausdrücklich begrenzter Legacy-Vertrag; der YAML-Adapter ist separat. Kein automatischer Import oder
 festgeschriebener Nachweisspeicher gehört zum allgemeinen MCP-Vertrag.
 Historische Anleitungen: [Import-Check](docs/cmdb-intake.md),
 [Systemanalyse-Beispiel](docs/cmdb-systemanalyse-bridge.md),
@@ -57,7 +58,7 @@ Python **3.13** und [uv](https://docs.astral.sh/uv/) verwenden:
 
 ```sh
 uv python install 3.13
-uv sync --locked
+uv sync --locked --no-dev
 ```
 
 `uv.lock` fixiert direkte und transitive Abhängigkeiten. FastMCP 2.x, HTTPX, Pydantic 2.x
@@ -105,9 +106,9 @@ Session- und persönliche Basisrechte sind nicht gleichbedeutend mit reinem HTTP
 ## Start und MCP-Client
 
 ```sh
-uv run --frozen kix-mcp-server
+uv run --frozen --no-dev kix-mcp-server
 # Alternativ:
-uv run --frozen python -m kix_mcp_server
+uv run --frozen --no-dev python -m kix_mcp_server
 ```
 
 Der Prozess wartet auf MCP über STDIN; STDOUT gehört ausschließlich dem Protokoll.
@@ -122,7 +123,7 @@ Beispielkonfiguration für MCP-Clients (Pfade ersetzen, vorhandene Einträge bei
       "command": "/absoluter/pfad/zu/uv",
       "args": [
         "--directory", "/absoluter/pfad/kix-mcp-server",
-        "run", "--frozen", "kix-mcp-server"
+        "run", "--frozen", "--no-dev", "kix-mcp-server"
       ]
     }
   }
@@ -253,7 +254,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

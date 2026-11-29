@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.asset_config import AssetPolicy
-from kix_mcp_server.cmdb_export import parse_model
+from kix_mcp_server.cmdb_contracts import parse_model
 from kix_mcp_server.cmdb_intake import IntakeError
 from kix_mcp_server.config import KixSettings
 from kix_mcp_server.models.asset_schema import (

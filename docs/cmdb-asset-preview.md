@@ -2,6 +2,7 @@
 
 > Historisches Integrationsbeispiel/Kompatibilität0.20–0.22; kein allgemeiner Produktvertrag.
 > Maßgeblich ist die [Produktgrenze](project-boundaries.md). Bestehende Schutzregeln bleiben gültig.
+> Seit0.24 ist der YAML-Konverter [separat installierbar](source-neutrality.md).
 
 `kix-cmdb prepare-update` überführt ausdrücklich ausgewählte Deltas in einen privaten,
 noch nicht genehmigten `update_asset`-Plan. Es verwendet die vorhandene Asset-Schreibstrecke;

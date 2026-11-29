@@ -419,3 +419,18 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Organisationsfilter und Kontaktmitgliedschaften sind keine Mandantengrenzen. Kundenprofile
   nicht frei aus Prompt/Objektname/Quell-URL erzeugen oder automatisch aufwerten.
 - MCPB und Remote sind getrennte Betriebsarten; keine HTTP-Exposition/Writer-Aktivierung ableiten.
+
+
+## Quellenneutralität0.24
+
+- Allgemeine Assetmodelle/Writer nicht von cmdb-CLI oder Formatadaptern abhängig machen.
+  Modelle aus asset_guards.py/provenance.py; Legacycodec nur für gespeicherte intake-Pläne.
+- ChangeProvenance ist optional/intern, keine MCP-Argumenterweiterung oder neue Freigabe.
+  Freie begrenzte Producer/Feldschlüssel/Methoden, keine Produktliste/G-A-O-Pflicht im neutralen Modell.
+- intake und provenance nie gleichzeitig; None-Felder auslassen, alte Digests/Approvals/Pending
+  unverändert. Scope/Guard/TTL/Approval/Pending/Rückprüfung gelten für beide Formen gleich.
+- YAML-Beispiel nur examples/systemanalyse-adapter als separate Dev-Distribution; nie in Core-
+  Wheel/sdist bündeln oder automatisch installieren. Ohne Zusatz nur Legacy-Export kontrolliert ablehnen.
+- JSON-Parsing nicht aus YAML-Modul importieren; neutrale cmdb_contracts.py verwenden.
+- Tests zählen Core und Adapter; CI prüft Distributionen und echte Core-Runtime ohne Dev-Paket.
+  PyYAML bleibt ggf. transitiv: keine YAML-frei-/Performancebehauptung.

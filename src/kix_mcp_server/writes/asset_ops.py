@@ -6,6 +6,7 @@ import uuid
 from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.local_files import read_private, save_journal
+from kix_mcp_server.models.asset_guards import AssetPreparationGuard
 from kix_mcp_server.models.asset_schema import (
     build_data,
     canonical,
@@ -20,7 +21,8 @@ from kix_mcp_server.models.asset_writes import (
     AssetVersionPayload,
     StoredAssetPlan,
 )
-from kix_mcp_server.models.cmdb_plans import AssetIntakeProvenance, AssetPreparationGuard
+from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
+from kix_mcp_server.models.provenance import ChangeProvenance
 from kix_mcp_server.models.write_plans import PlanApproval
 from kix_mcp_server.writes import asset_store as store
 
@@ -100,17 +102,21 @@ async def prepare_update(
     deployment_state_id: int | None = None,
     incident_state_id: int | None = None,
     intake: AssetIntakeProvenance | None = None,
+    provenance: ChangeProvenance | None = None,
     expected_snapshot: AssetPreparationGuard | None = None,
 ) -> dict:
-    if (intake is None) != (expected_snapshot is None):
+    if intake is not None and provenance is not None:
+        raise KixError("Choose one provenance format.")
+    metadata = intake if intake is not None else provenance
+    if (metadata is None) != (expected_snapshot is None):
         raise KixError("CMDB provenance and snapshot guard must be supplied together.")
     config = store.settings("update_asset")
-    if intake is not None:
+    if metadata is not None:
         if (
             str(expected_snapshot.target_url).rstrip("/") != str(config.base_url).rstrip("/")
             or expected_snapshot.writer_login != config.username
             or expected_snapshot.asset_id != asset_id
-            or set(intake.selected_fields.values()) != set(attributes or {})
+            or set(metadata.selected_fields.values()) != set(attributes or {})
             or any(v is not None for v in (name, deployment_state_id, incident_state_id))
         ):
             raise KixError("CMDB writer, target or selected attribute scope changed.")
@@ -133,7 +139,7 @@ async def prepare_update(
                 asset_id, asset.last_version_id, asset.class_id
             )
             schema = await client.get_schema(asset.class_id)
-            if intake is not None:
+            if metadata is not None:
                 guard = expected_snapshot
                 if (
                     asset.asset_number != guard.asset_number
@@ -199,6 +205,7 @@ async def prepare_update(
             payload=payload,
             changes=changes,
             intake=intake,
+            provenance=provenance,
         )
         store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
         return store.persist(p)
@@ -251,14 +258,15 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                         or fingerprint(flat_data(version["Data"], schema)) != p.before_data_hash
                     ):
                         raise KixError("Asset or preserved attributes changed since preview.")
-                    if p.intake is not None:
+                    metadata = p.intake if p.intake is not None else p.provenance
+                    if metadata is not None:
                         current_values = flat_data(version["Data"], schema)
                         changed_paths = {
                             key
                             for key in set(current_values) | set(expected)
                             if current_values.get(key) != expected.get(key)
                         }
-                        if changed_paths != set(p.intake.selected_fields.values()) or any(
+                        if changed_paths != set(metadata.selected_fields.values()) or any(
                             p.changes[key]["before"] != current_values.get(key)
                             for key in changed_paths
                         ):
