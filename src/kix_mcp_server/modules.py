@@ -1,0 +1,96 @@
+"""Closed, ordered tool registry; only selected modules are imported."""
+
+from dataclasses import dataclass
+from importlib import import_module
+from typing import Literal
+
+from mcp.types import ToolAnnotations
+
+ModuleName = Literal[
+    "connection",
+    "tickets",
+    "ticket_attachments",
+    "ticket_history",
+    "assets",
+    "contacts",
+    "organisations",
+    "ticket_asset_links",
+    "faq",
+    "faq_categories",
+    "ticket_create",
+    "ticket_notes",
+    "ticket_states",
+    "asset_create",
+    "asset_update",
+]
+DEFAULT_MODULES: tuple[ModuleName, ...] = ModuleName.__args__
+
+
+@dataclass(frozen=True)
+class ToolGroup:
+    name: ModuleName
+    module: str
+    tools: tuple[str, ...]
+    open_world: bool = True
+
+
+TOOL_GROUPS = (
+    ToolGroup("connection", "connection", ("kix_check_connection",)),
+    ToolGroup(
+        "tickets",
+        "tickets",
+        ("kix_list_tickets", "kix_get_ticket", "kix_search_tickets", "kix_list_ticket_articles"),
+    ),
+    ToolGroup("ticket_attachments", "attachments", ("kix_list_ticket_article_attachments",)),
+    ToolGroup("ticket_history", "history", ("kix_list_ticket_history", "kix_get_ticket_timeline")),
+    ToolGroup("assets", "assets", ("kix_list_assets", "kix_search_assets", "kix_get_asset")),
+    ToolGroup("assets", "asset_details", ("kix_get_asset_schema", "kix_get_asset_attributes")),
+    ToolGroup(
+        "contacts",
+        "contacts",
+        ("kix_list_contacts", "kix_search_contacts", "kix_get_contact", "kix_get_ticket_contact"),
+    ),
+    ToolGroup(
+        "organisations",
+        "organisations",
+        (
+            "kix_list_organisations",
+            "kix_search_organisations",
+            "kix_get_organisation",
+            "kix_get_contact_organisations",
+        ),
+    ),
+    ToolGroup(
+        "ticket_asset_links",
+        "links",
+        ("kix_list_ticket_asset_links", "kix_list_asset_ticket_links"),
+    ),
+    ToolGroup(
+        "faq", "faq", ("kix_list_faq_articles", "kix_search_faq_articles", "kix_get_faq_article")
+    ),
+    ToolGroup(
+        "faq_categories", "faq_categories", ("kix_list_faq_categories", "kix_get_faq_category")
+    ),
+    ToolGroup("ticket_create", "creation", ("kix_prepare_ticket",), open_world=False),
+    ToolGroup("ticket_create", "creation", ("kix_create_ticket",)),
+    ToolGroup("ticket_notes", "notes", ("kix_prepare_ticket_note", "kix_add_ticket_note")),
+    ToolGroup("ticket_states", "states", ("kix_prepare_ticket_state", "kix_set_ticket_state")),
+    ToolGroup("asset_create", "asset_writes", ("kix_prepare_asset", "kix_create_asset")),
+    ToolGroup("asset_update", "asset_writes", ("kix_prepare_asset_update", "kix_update_asset")),
+)
+
+
+def register_modules(server, selected: tuple[ModuleName, ...]) -> None:
+    for group in TOOL_GROUPS:
+        if group.name not in selected:
+            continue
+        module = import_module("kix_mcp_server.tools." + group.module)
+        for name in group.tools:
+            server.tool(
+                annotations=ToolAnnotations(
+                    readOnlyHint=False,
+                    destructiveHint=False,
+                    idempotentHint=False,
+                    openWorldHint=group.open_world,
+                )
+            )(getattr(module, name))

@@ -3,10 +3,11 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.24.0** ergänzt [quellenneutrale optionale Asset-Provenienz](docs/source-neutrality.md)
-und gliedert den historischen YAML-Konverter in ein separat installierbares Beispielpaket aus.
-Normale MCP-Werkzeuge und bestehende Pläne/Freigaben bleiben kompatibel.
+Version **0.25.0** ergänzt [gezielt auswählbare KIX-Funktionsmodule](docs/modules.md).
+Ohne Einstellung bleibt die bisherige Discovery erhalten; explizite Rechercheprofile
+bieten keine Schreibwerkzeuge an. Modulauswahl ersetzt keine Rechte oder Schreibfreigaben.
 [Produktgrenze und Modularisierung](docs/project-boundaries.md): Externe Workflows sind eigenständig.
+0.24 bietet [neutrale optionale Provenienz und den separaten YAML-Beispieladapter](docs/source-neutrality.md).
 
 Audit-/Systemanalyse-Skills, Kali, Monitoring, Deployment und ERP dienen als Integrations-
 und Testszenarien. Vorhandene Import-/Abgleich-CLI aus 0.20–0.22 bleibt vorerst kompatibel,
@@ -254,7 +255,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

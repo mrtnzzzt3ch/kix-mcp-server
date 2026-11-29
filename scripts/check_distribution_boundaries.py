@@ -19,6 +19,11 @@ with tarfile.open(root / f"dist/kix_mcp_server-{version}.tar.gz") as archive:
         name.split("/")[1:2] == ["examples"] or "kix_systemanalyse_adapter" in name
         for name in archive.getnames()
     )
-with zipfile.ZipFile(root / "dist/kix_systemanalyse_adapter-0.1.0-py3-none-any.whl") as wheel:
+adapter_version = tomllib.loads(
+    (root / "examples/systemanalyse-adapter/pyproject.toml").read_text()
+)["project"]["version"]
+with zipfile.ZipFile(
+    root / f"dist/kix_systemanalyse_adapter-{adapter_version}-py3-none-any.whl"
+) as wheel:
     assert "kix_systemanalyse_adapter/adapter.py" in wheel.namelist()
 print("Core wheel/sdist exclude example; separate adapter wheel exists.")

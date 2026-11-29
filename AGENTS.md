@@ -434,3 +434,16 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - JSON-Parsing nicht aus YAML-Modul importieren; neutrale cmdb_contracts.py verwenden.
 - Tests zählen Core und Adapter; CI prüft Distributionen und echte Core-Runtime ohne Dev-Paket.
   PyYAML bleibt ggf. transitiv: keine YAML-frei-/Performancebehauptung.
+
+
+## Explizite Funktionsmodule0.25
+
+- KIX_MCP_MODULES ausschließlich Prozessenvironment als JSON-Liste; keine .env-/Credentials-
+  Ladung bei Start. Unset behält Default39; [] nur server_info. Keine Duplikate/Null/Fallbacks.
+- Feste Registry/ModuleName, keine nutzerdefinierten Importpfade/Entry-Points. Nur ausgewählte
+  Toolmodule laden, kanonische Reihenfolge und bestehende Signaturen/Annotationen erhalten.
+- Nicht ausgewählte Werkzeuge dürfen auch nicht per MCP-Call erreichbar sein. Fehler vor
+  Transportstart redigieren, STDERR/Exit2 ohne Rohwerte. Python-Auswahl hat expliziten Vorrang.
+- Auswahl ist keine Rechte-/API-/Mandantengrenze. Interne Querverweise und connection-Proben
+  bleiben dokumentiert; keine automatischen Abhängigkeiten, Gates oder Kontowechsel aktivieren.
+- Neue Module einzeln mit Discovery/Call/Gates testen; reale STDIO-/Importprozesse zusätzlich.

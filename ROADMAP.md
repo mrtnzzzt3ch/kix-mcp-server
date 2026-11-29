@@ -10,7 +10,8 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 - [x] 0.24: Neutrale optionale Provenienz, Legacy-Digests erhalten, YAML-Beispiel separat.
 - [x] Abschluss0.24:1116 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
   v0.24.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimeprüfung grün.
-- [ ] Funktionsmodule explizit aktivierbar registrieren.
+- [x] 0.25:15 feste Module, explizite Prozessauswahl/lazy Toolimporte, Default39 kompatibel.
+- [ ] Abschluss0.25: Gesamtabnahme/Review/Veröffentlichung nachweisen.
 - [ ] Organisationen/Kontakte/Kundenkontexte mit Isolation und Zuordnungen prüfen.
 - [ ] Lokale MCPB-Installation; Daten-/Konfigurationspfade vom Repository trennen.
 - [ ] Optionaler Remote-Konnektor mit eigenem Auth-/Freigabe-/Betriebskonzept.

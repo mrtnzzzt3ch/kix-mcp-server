@@ -151,7 +151,10 @@ def test_optional_adapter_is_a_separate_distribution():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert not any(d.lower().startswith("pyyaml") for d in project["project"]["dependencies"])
     distribution = importlib.metadata.distribution("kix-systemanalyse-adapter")
-    assert distribution.version == "0.1.0"
+    adapter_project = tomllib.loads(
+        (ROOT / "examples/systemanalyse-adapter/pyproject.toml").read_text()
+    )
+    assert distribution.version == adapter_project["project"]["version"]
     import kix_systemanalyse_adapter.adapter as adapter
 
     assert "examples/systemanalyse-adapter" in str(Path(adapter.__file__).resolve())

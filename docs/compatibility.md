@@ -14,6 +14,7 @@ Rollen, Plugins, Seiteneffekte oder Daten auf jeder Installation.
 | Claude Desktop/macOS | Nutzerbestätigte Ticket-Recherche; kein Nachweis aller 39 Werkzeuge in jedem Client |
 | Andere MCP-Clients | Protokoll-/Discovery-Tests; keine pauschale Client-Matrix |
 | HTTP-/Remote-MCP-Transport | Nicht implementiert |
+| Funktionsmodule0.25 | Default39 unverändert; Einzelmodule/Teilprofile/Fehler/Gates sowie echte STDIO- und Diagnose-Importprozesse getestet |
 | Quellenneutralität0.24 | Neutraler Mock-Schreibpfad, Legacy-Digests; getrennte Core-/Beispielartefakte und Core-Runtime ohne Adapter |
 | Modulares Fundament0.23 | Seed-/Ticket-Infrastruktur neutral extrahiert; Tool-/Planverträge unverändert; Quellenadapter noch Legacy |
 | CMDB-Delta-Vorschau 0.22 | Mock-End-to-End mit vorhandener Approval-/Execute-Kette; kein positiver Live-Vorschauversuch bei deaktivierten Writer-Schaltern |

@@ -1,6 +1,6 @@
 # Produktgrenze und Modularisierung
 
-Stand: 29.11.2026, nach Quellenentkopplung0.24. Dieses Dokument beschreibt das Produkt;
+Stand: 29.11.2026, nach expliziter Modulauswahl0.25. Dieses Dokument beschreibt das Produkt;
 ältere anwendungsspezifische Roadmaps sind historische Integrationsnachweise.
 
 ## Produkt und eigenständige Anwendungen
@@ -25,14 +25,14 @@ Ein Prozess und ein Python-Paket als schlanke Basis; kein verteiltes System oder
 Plugin-Framework. Bestehende Schichten und Domänen bleiben, gemeinsame Infrastruktur
 liegt außerhalb fachlicher Module:
 
-| Teil | Aufgabe | Stand0.24 |
+| Teil | Aufgabe | Stand0.25 |
 | --- | --- | --- |
 | api/session.py, auth, config | HTTPS, Sessions, Credentials, Fehler | Aus Ticketclient extrahiert |
 | models/base.py, local_files.py, cli.py | Strikte Modelle, private Dateien, sichere Argumentfehler | Aus Seed extrahiert |
 | tools/common.py | Lazy Reader-Konfiguration | Aus Tickettools extrahiert |
 | Ticket/Asset/Kontakt/Organisation/FAQ/Link | Eigene KIX-Fachfunktionen | Vorhanden; Clients unabhängiger |
 | writes | Vorschau/Freigabe/Pending/Rückprüfung | Unverändert geschützt; nutzt neutrale Basis |
-| server.py | Komposition und Transport | Noch feste Registrierung aller Tools |
+| server.py/modules.py | Komposition und Transport | Feste erlaubte, explizit auswählbare Toolmodule |
 | cmdb_* | Import-/Abgleich-Kompatibilität0.20–0.22 | Legacy-JSON; YAML-Konverter separat, Assetkern neutral |
 
 Keine neuen KIX-Routen, Felder, Rechte oder Laufzeitabhängigkeiten. Tool-/CLI-Namen und
@@ -46,7 +46,7 @@ Fehlern nicht zusätzlich zu ändern. Die Aliasnamen sind keine fachliche Seed-A
 2. **Quellenneutralität:** generische Provenienz aus Importkette lösen; anwendungsspezifischen
    YAML-Adapter aus regulärer Distribution herauslösen. Vorher kompatiblen Ersatz für
    bestehende CLI-/Plananwender festlegen. Kein stilles Ignorieren alter Freigaben/Pending.
-3. **Funktionsmodule:** explizite Auswahl registrierter Domänen und Schreibfunktionen;
+3. **Funktionsmodule0.25 umgesetzt:** [explizite Auswahl](modules.md) registrierter Domänen und Schreibfunktionen;
    stabile Toolnamen und sichere Standardwerte. Toolausblendung ersetzt keine KIX-Rechte.
 4. **Kundenkontext:** zunächst getrennte Betriebsprofile/Instanzen je Sicherheitskontext.
    Organisation, Kontaktmitgliedschaft und Assetzuordnung nicht gleichsetzen. Explizite

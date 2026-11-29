@@ -715,3 +715,10 @@ Nur lokale optionale Provenienz/Legacycodecs und Paketgrenzen. Keine neue KIX-Ro
 API-Felder, Parameter, Payloadart oder MCP-Argumente. Provenienz bleibt lokal und wird nicht
 an KIX übertragen. Bestehende0.11-Assetvorbereitung/-ausführung samt Freigaben unverändert
 wiederverwendet. Keine Live-Verbindung. Producer-/Formatbeispiele sind keine API-Belege.
+
+## Funktionsmodule0.25 – unveränderte API-Verträge
+
+Nur MCP-Komposition/Startupkonfiguration, keine neue KIX-Methode/Route/Parameter/Projektion
+oder Geschäftsoperation. Interne Querverweise gewählter Werkzeuge sowie die fünf festen
+connection-Proben bleiben unverändert. Keine HTTP-Routenfilterung oder Mandantengrenze aus
+ausgeblendeten MCP-Tools ableiten. Keine Live-Proben, Rechte-/Schalter- oder Secretänderung.
