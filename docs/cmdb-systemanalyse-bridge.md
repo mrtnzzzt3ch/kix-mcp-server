@@ -134,6 +134,6 @@ Testfixture stammt aus einem vorherigen erlaubten KIX-Leseabruf, nicht aus einem
 Systemanalyse-Skill. Das ist kein unabhängiger Fakten-/Identitäts- oder echter Skill-Nachweis.
 Das dafür fehlende lokale Leserprofil wurde nach ausdrücklicher Freigabe für genau
 SectionGeneral.Model/SectionSoftware.OperatingSystem in Klasse4 ergänzt, ohne KIX-Rollenänderung.
-Der nächste Schritt verbindet einen geprüften Delta-Kandidaten mit der vorhandenen
-Asset-Schreibvorschau. Ausführung bleibt an unabhängige lokale, operationsbezogene Freigabe
+Seit 0.22 verbindet die [Delta-Vorbereitung](cmdb-asset-preview.md) ausdrücklich ausgewählte
+Kandidaten mit der vorhandenen Asset-Schreibvorschau. Ausführung bleibt an unabhängige lokale, operationsbezogene Freigabe
 gebunden. Audit-/Kali-Adapter, CMDB-Beziehungspflege und FAQ-Publikation bleiben offen.

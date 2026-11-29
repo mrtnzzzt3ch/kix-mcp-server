@@ -12,8 +12,12 @@ def read_local(path: Path, suffixes: tuple[str, ...]) -> bytes:
     return read_manifest(path, suffixes=suffixes)
 
 
+def private_json_bytes(data: dict) -> bytes:
+    return (json.dumps(data, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode()
+
+
 def write_private_json(path: Path, data: dict) -> str:
-    raw = (json.dumps(data, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode()
+    raw = private_json_bytes(data)
     if any(parent.is_symlink() for parent in path.absolute().parents):
         raise IntakeError("CMDB output parent must not be a symlink.")
     try:

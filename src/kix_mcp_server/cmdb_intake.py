@@ -74,7 +74,7 @@ def read_manifest(path: Path, *, suffixes: tuple[str, ...] = (".json",)) -> byte
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Inspect/export CMDB evidence or compare a bound asset; no KIX writes."
+        description="Inspect/export/compare CMDB evidence or prepare a plan; no KIX writes."
     )
     sub = parser.add_subparsers(dest="command", required=True)
     inspect = sub.add_parser("inspect")
@@ -87,6 +87,10 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("document", type=Path)
     compare.add_argument("--binding", type=Path, required=True)
     compare.add_argument("--report", type=Path)
+    prepare = sub.add_parser("prepare-update")
+    prepare.add_argument("document", type=Path)
+    prepare.add_argument("--binding", type=Path, required=True)
+    prepare.add_argument("--selection", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "inspect":
@@ -101,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
             result["manifest_sha256"] = write_private_json(
                 args.output, manifest.model_dump(mode="json")
             )
-        else:
+        elif args.command == "compare":
             import asyncio
 
             from kix_mcp_server.cmdb_files import write_private_json
@@ -113,6 +117,18 @@ def main(argv: list[str] | None = None) -> int:
             if args.report is not None:
                 write_private_json(args.report, report)
             result = public_summary(report)
+        else:
+            import asyncio
+
+            from kix_mcp_server.cmdb_prepare import prepare_from_manifest
+
+            result = asyncio.run(
+                prepare_from_manifest(
+                    read_manifest(args.document),
+                    read_manifest(args.binding),
+                    read_manifest(args.selection),
+                )
+            )
     except IntakeError as error:
         print(str(error), file=sys.stderr)
         return 2

@@ -3,7 +3,11 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.21.0** ergänzt [Systemanalyse-Export und lesenden Asset-Abgleich](docs/cmdb-systemanalyse-bridge.md):
+Version **0.22.0** verbindet [geprüfte CMDB-Deltas mit Asset-Vorschauen](docs/cmdb-asset-preview.md):
+explizite Auswahl, frischer Reader-/Writer-Abgleich und digestgebundene Provenienz.
+Ausführung bleibt separat lokal und operationsbezogen freizugeben.
+
+0.21 ergänzt [Systemanalyse-Export und lesenden Asset-Abgleich](docs/cmdb-systemanalyse-bridge.md):
 digestgebundener Review, explizite Bestandszuordnung und privater Delta-Bericht; keine KIX-Writes.
 
 0.20 ergänzt den [lokalen CMDB-Import-Check](docs/cmdb-intake.md) für einen
@@ -249,7 +253,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

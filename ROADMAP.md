@@ -192,6 +192,13 @@
   Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
 - [ ] Echter Skill-Quelllauf und Delta→bestehende Schreibvorschau als Folgeschritt; keine Ausführung freigegeben.
 
+## 0.22 – CMDB-Deltas → Asset-Vorschau
+
+- [x] Explizite Auswahl samt Manifest-/Binding-/Report-/Auswahldigests und Writer-Login.
+- [x] Frischer Reader-/Writer-Abgleich, konservative Metadaten-/Data-/Schema-Bindung.
+- [x] Provenienz im bestehenden Update-Plan, Legacy-Digests erhalten; keine neue Ausführung.
+- [x] Mock-End-to-End samt Freigabe, genau einem POST, Rückprüfung/Replay und Manipulationsschutz.
+- [ ] Abschlussprüfungen, unabhängiges Review und Veröffentlichung nachweisen.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.

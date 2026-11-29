@@ -692,3 +692,12 @@ nur intern, ausgewählte lokal erlaubte Werte im privaten Vergleichsbericht.
 YAML-Verarbeitung zusätzlich nach eigener Spec begrenzt; PyYAML-SafeLoader-API anhand der
 [Herstellerdokumentation](https://pyyaml.org/wiki/PyYAMLDocumentation) geprüft. SafeLoader
 allein wäre kein Nachweis gegen Aliase/Duplikate oder Ressourcenüberlastung; eigene Grenzen ergänzen.
+
+## CMDB-Delta-Vorschau 0.22 – unveränderte API-Verträge
+
+Keine neue KIX-Route/Methode/Parameter/Feldauswahl oder Payloadart. Vorbereitung verwendet
+vorhandene belegte Asset-GETs aus 0.11/0.21; erst die separat genehmigte bestehende
+Ausführung verwendet POST /cmdb/configitems/{assetId}/versions mit ConfigItemVersion.
+Zusätzliche Digests/Source/Evidence bleiben lokal, werden nicht als API-Felder versandt.
+Reader-/Writer-Sichtabweichungen blockieren; keine atomare Serverbindung behauptet.
+Kein neuer Live-POST oder positiver Live-Vorschauversuch. Lokale Profile/Opt-ins bleiben erhalten.

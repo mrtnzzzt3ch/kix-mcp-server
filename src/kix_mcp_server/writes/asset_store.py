@@ -94,7 +94,7 @@ def check(stored: StoredAssetPlan, sha256: str, config: AssetWriteSettings) -> N
 
 def preview(stored: StoredAssetPlan) -> dict:
     p = stored.proposal
-    return dict(
+    result = dict(
         operation=p.operation,
         plan_id=p.plan_id,
         sha256=fingerprint(p.model_dump(mode="json")),
@@ -110,6 +110,9 @@ def preview(stored: StoredAssetPlan) -> dict:
         state=stored.status,
         approval_required=True,
     )
+    if p.intake is not None:
+        result["intake"] = p.intake.model_dump(mode="json")
+    return result
 
 
 def persist(p: AssetProposal) -> dict:

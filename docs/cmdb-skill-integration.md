@@ -118,3 +118,10 @@ und Dublettenprüfung; eine neue Ticketanlage pro Scan ist kein tragfähiger Pro
 Ein Timeout oder alter Snapshot darf keine Feldlöschung begründen. Pflichtangaben wie ein
 erster Nutzungszeitpunkt dürfen nicht mit dem Auditdatum aufgefüllt werden. Beziehungsrichtung
 und KIX-Linktyp werden nicht aus Ähnlichkeit der Wörter abgeleitet.
+
+## Delta-Vorschau 0.22
+
+[Vorhandene Asset-Pläne](cmdb-asset-preview.md) können aus ausdrücklich ausgewählten,
+frisch abgeglichenen Fakten vorbereitet werden. Quellen-Snapshot und Evidence sind im
+Plan-Digest gebunden; lokale Genehmigung und Geschäftsausführung bleiben unabhängig.
+Kein automatischer Audit-/Kali-Import oder echter Skill-Pilot nachgewiesen.

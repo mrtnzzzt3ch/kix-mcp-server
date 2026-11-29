@@ -19,6 +19,7 @@ from kix_mcp_server.models.asset_writes import (
     AssetVersionPayload,
     StoredAssetPlan,
 )
+from kix_mcp_server.models.cmdb_plans import AssetIntakeProvenance, AssetPreparationGuard
 from kix_mcp_server.models.write_plans import PlanApproval
 from kix_mcp_server.seed.journal import read_private, save_journal
 from kix_mcp_server.writes import asset_store as store
@@ -98,8 +99,23 @@ async def prepare_update(
     name: str | None = None,
     deployment_state_id: int | None = None,
     incident_state_id: int | None = None,
+    intake: AssetIntakeProvenance | None = None,
+    expected_snapshot: AssetPreparationGuard | None = None,
 ) -> dict:
+    if (intake is None) != (expected_snapshot is None):
+        raise KixError("CMDB provenance and snapshot guard must be supplied together.")
     config = store.settings("update_asset")
+    if intake is not None:
+        if (
+            str(expected_snapshot.target_url).rstrip("/") != str(config.base_url).rstrip("/")
+            or expected_snapshot.writer_login != config.username
+            or expected_snapshot.asset_id != asset_id
+            or set(intake.selected_fields.values()) != set(attributes or {})
+            or any(v is not None for v in (name, deployment_state_id, incident_state_id))
+        ):
+            raise KixError("CMDB writer, target or selected attribute scope changed.")
+        if not set(attributes or {}) <= set(config.paths(expected_snapshot.class_id)):
+            raise KixError("CMDB selected attributes are not approved for this writer.")
     if (
         not attributes
         and name is None
@@ -117,6 +133,23 @@ async def prepare_update(
                 asset_id, asset.last_version_id, asset.class_id
             )
             schema = await client.get_schema(asset.class_id)
+            if intake is not None:
+                guard = expected_snapshot
+                if (
+                    asset.asset_number != guard.asset_number
+                    or asset.class_id != guard.class_id
+                    or asset.last_version_id != guard.version_id
+                    or schema.definition_id != guard.definition_id
+                    or schema.fingerprint != guard.schema_sha256
+                    or fingerprint(asset.model_dump(mode="json")) != guard.state_sha256
+                    or fingerprint(version["Data"]) != guard.data_sha256
+                ):
+                    raise KixError("CMDB asset snapshot changed between reader and writer.")
+                final = await client.get_asset(asset_id)
+                if final != asset:
+                    raise KixError("CMDB asset metadata changed during writer preparation.")
+                if store.settings("update_asset") != config:
+                    raise KixError("CMDB writer configuration changed during preparation.")
         if old_schema != schema:
             raise KixError(
                 "Asset definition differs from the current class; no implicit migration."
@@ -165,6 +198,7 @@ async def prepare_update(
             before_data_hash=fingerprint(old),
             payload=payload,
             changes=changes,
+            intake=intake,
         )
         store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
         return store.persist(p)
@@ -217,6 +251,20 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                         or fingerprint(flat_data(version["Data"], schema)) != p.before_data_hash
                     ):
                         raise KixError("Asset or preserved attributes changed since preview.")
+                    if p.intake is not None:
+                        current_values = flat_data(version["Data"], schema)
+                        changed_paths = {
+                            key
+                            for key in set(current_values) | set(expected)
+                            if current_values.get(key) != expected.get(key)
+                        }
+                        if changed_paths != set(p.intake.selected_fields.values()) or any(
+                            p.changes[key]["before"] != current_values.get(key)
+                            for key in changed_paths
+                        ):
+                            raise KixError(
+                                "Asset intake changes exceed or differ from selected attributes."
+                            )
                 # Re-load all opt-ins, policies and credentials after network preflight.
                 fresh = store.settings(operation)
                 store.check(stored, sha256, fresh)

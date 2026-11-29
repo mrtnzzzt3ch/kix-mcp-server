@@ -2,8 +2,9 @@
 
 from typing import Literal
 
-from pydantic import Field, HttpUrl, JsonValue, field_validator
+from pydantic import Field, HttpUrl, JsonValue, field_validator, model_validator
 
+from kix_mcp_server.models.cmdb_plans import AssetIntakeProvenance
 from kix_mcp_server.models.seed import SeedModel
 
 
@@ -36,6 +37,38 @@ class AssetProposal(SeedModel):
     before_data_hash: str | None = None
     payload: AssetVersionPayload
     changes: dict[str, dict[str, JsonValue]]
+    intake: AssetIntakeProvenance | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def intake_scope(self):
+        if self.intake is not None and (
+            self.operation != "update_asset"
+            or self.before_state is None
+            or self.asset_id is None
+            or set(self.changes) != set(self.intake.selected_fields.values())
+        ):
+            raise ValueError("Intake proposals contain only selected attribute updates")
+        if self.intake is not None:
+            if (
+                self.payload.Name != self.before_state.get("name")
+                or self.payload.DeplStateID != self.before_state.get("deployment_state_id")
+                or self.payload.InciStateID != self.before_state.get("incident_state_id")
+            ):
+                raise ValueError("Intake proposals preserve root metadata")
+            for path in self.intake.selected_fields.values():
+                value = self.payload.Data
+                for part in path.split("."):
+                    if not isinstance(value, dict) or part not in value:
+                        raise ValueError("Intake selected payload path is missing")
+                    value = value[part]
+                if (
+                    set(self.changes[path]) != {"before", "after"}
+                    or value != self.changes[path]["after"]
+                ):
+                    raise ValueError("Intake selected payload differs from displayed changes")
+        return self
 
 
 class AssetReceipt(SeedModel):

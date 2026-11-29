@@ -390,3 +390,18 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Digests/Status/Zähler; Report nur gemappte lokal freigegebene Werte. ready_for_write bleibt false.
 - Historische lokale Leserprofilfreigabe: ausschließlich bereits geprüfte Klassen/Feldpfade; keine KIX-Rollen-/Write-Änderung.
   Technischer Readback-Test ist kein echter Systemanalyse-/Schreibpilot.
+
+
+## CMDB-Delta-Vorschau 0.22
+
+- kix-cmdb prepare-update erzeugt ausschließlich einen unfreigegebenen bestehenden Asset-Update-Plan.
+  Keine neue Geschäftsroute, MCP-Genehmigung, automatische Anlage oder Schalter-/Rechteänderung.
+- Strikte Digest-/Subject-/Ziel-/Writer-Bindung und vollständige Source; höchstens16 explizite
+  Entscheidungen fill/replace_conflict. Same/O/fehlend/leer/ungemappt unverändert lassen.
+- Frischer Reader-Vergleich und Writer-Abgleich von Metadaten/Data/Schema vor Persistenz;
+  lokale Leser-/Writer-Feldprofile und Opt-ins prüfen, keine atomare Snapshotgarantie.
+- Quellenprovenienz in Plan-Digest, alte Pläne ohne intake unverändert serialisieren.
+  Auswahl darf keine Root-/unselektierten Payloadänderungen verbergen; Execute erneut prüfen.
+- Show/Approve/Execute, TTL/Pending/Rückprüfung bleiben getrennt. Quelldateien bei Execute
+  nicht neu öffnen; genehmigter Source-Snapshot, keine unabhängige Wahrheits-/Frischeprüfung.
+- Entwicklungs-/Publikationsauftrag ist keine Live-Änderungsfreigabe. Tests nur synthetisch.

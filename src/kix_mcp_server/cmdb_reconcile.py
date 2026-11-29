@@ -10,7 +10,12 @@ from kix_mcp_server.asset_config import AssetPolicy
 from kix_mcp_server.cmdb_export import parse_model
 from kix_mcp_server.cmdb_intake import IntakeError
 from kix_mcp_server.config import KixSettings
-from kix_mcp_server.models.asset_schema import selected_attributes, validate_paths, validate_value
+from kix_mcp_server.models.asset_schema import (
+    fingerprint,
+    selected_attributes,
+    validate_paths,
+    validate_value,
+)
 from kix_mcp_server.models.cmdb_intake import IntakeManifest
 from kix_mcp_server.models.cmdb_reconcile import AssetBinding
 
@@ -125,6 +130,8 @@ async def compare_manifest(raw: bytes, binding_raw: bytes) -> dict:
                 version_id=asset.last_version_id,
                 definition_id=schema.definition_id,
                 schema_sha256=schema.fingerprint,
+                state_sha256=fingerprint(asset.model_dump(mode="json")),
+                data_sha256=fingerprint(version["Data"]),
             ),
         )
         return report

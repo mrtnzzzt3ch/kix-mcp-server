@@ -14,6 +14,7 @@ Rollen, Plugins, Seiteneffekte oder Daten auf jeder Installation.
 | Claude Desktop/macOS | Nutzerbestätigte Ticket-Recherche; kein Nachweis aller 39 Werkzeuge in jedem Client |
 | Andere MCP-Clients | Protokoll-/Discovery-Tests; keine pauschale Client-Matrix |
 | HTTP-/Remote-MCP-Transport | Nicht implementiert |
+| CMDB-Delta-Vorschau 0.22 | Mock-End-to-End mit vorhandener Approval-/Execute-Kette; kein positiver Live-Vorschauversuch bei deaktivierten Writer-Schaltern |
 | CMDB-Eingang 0.20 / Systemanalyse-Brücke 0.21 | JSON-/YAML-/Datei-/CLI-Prüfungen; expliziter lesender Abgleich technisch live bestätigt, echter Skill-Pilot offen |
 
 ## KIX-Funktionen

@@ -1,6 +1,6 @@
 # Einsatzvorbereitung und offene Nachweise
 
-Stand: 29.11.2026, nach Härtung 0.19.1, CMDB-Eingang 0.20 und Systemanalyse-Brücke 0.21.
+Stand: 29.11.2026, nach Härtung 0.19.1, CMDB-Eingang 0.20 und Systemanalyse-Brücke 0.21 und Delta-Vorschau 0.22.
 Ziel ist die Abnahme eines konkreten Arbeitsablaufs.
 Die Zahl der Werkzeuge und 100 % Coverage ersetzen diese Abnahme nicht.
 
@@ -15,6 +15,8 @@ Audit ist laut Nutzer im Pilotbetrieb, Systemanalyse im Entwurf. [Auswertung](cm
 Nutzerentscheidung: KIX führt die CMDB, GitLab hält Nachweise. Der neue JSON-Exportvertrag
 und Offline-Check sind implementiert. 0.21 ergänzt ausgewählten Systemanalyse-YAML-Export
 mit strukturiertem Review und explizit gebundenen, lesenden Asset-Vergleich; Audit-/Kali-Adapter fehlen.
+0.22 verbindet ausgewählte Deltas mit der [bestehenden Asset-Vorschau](cmdb-asset-preview.md),
+inklusive frischer Prüfung und Provenienzbindung. Kein echter Skill-/Live-Schreibpilot daraus abgeleitet.
 
 Daraus folgt die nächste Reihenfolge:
 
