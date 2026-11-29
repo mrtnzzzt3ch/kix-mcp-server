@@ -52,3 +52,19 @@ Runtime aus dem entpackten Paket und ruft über echten STDIO-Prozess Discovery/s
 Sie meldet ausdrücklich keinen KIX-Kontakt. GUI-Installation, sensible Host-Konfiguration
 und die obigen KIX-Abrufe müssen zusätzlich in Claude beobachtet werden. Aktueller Nachweis:
 [Integrationsprotokoll](integration-validation.md).
+
+## Ergebnis des ersten Betreiberpiloten (29.11.2026)
+
+**Für Ticket- und Asset-Recherche bestanden — vom Nutzer über Claude Desktop bestätigt.**
+Paket 0.27.1 läuft im Recherchekontext; Anmeldung und alle fünf begrenzten Listenproben
+liefern HTTP 200 mit Daten. Ticket und Asset wurden jeweils über Liste und Einzelabruf
+verglichen: ID, Nummer, Titel/Name sowie gemeinsame Statusfelder stimmen überein; keine
+Fehler berichtet. Keine zusätzlichen Attribute und keine Geschäftsschreiboperationen.
+
+Die erste falsche API-Adresse und anschließend ein falsch eingegebenes Passwort wurden
+lokal korrigiert. Daraus folgt kein nachgewiesener CA-, Rollen- oder Paketfehler.
+Kontakte, Organisationen und FAQ-Kategorien sind nur auf Ebene der Diagnose-Listenprobe
+bestätigt; eigene Listen-/Detailtools bleiben gesondert zu prüfen. Logout-Erfolg ist durch
+die Toolantwort nicht belegt. Kleine Seiten beweisen keinen vollständigen Gesamtbestand.
+
+Quelle und genaue Nachweisgrenze: [Integrationsnachweis](integration-validation.md).

@@ -47,3 +47,12 @@ API-Belege mit Quellstand und Einschränkungen: [kix-api-analysis.md](kix-api-an
 sind nicht durch diese Matrix abgedeckt. Es gibt keine behauptete vollständige
 Start-/Pro-Zertifizierung. Die Übersicht schließt die Dokumentationslücke; die fehlenden
 Editionsprüfungen bleiben ausdrücklich offen.
+
+## Desktop-Paket 0.27.1: erster Betreiberpilot
+
+Am 29.11.2026 bestätigt der Nutzer Installation und Betrieb über Claude Desktop an der
+bisherigen KIX-Testinstanz. Anmeldung/fünf Listenproben und je ein Ticket-/Asset-Einzelabruf
+sind erfolgreich; Listen-/Detailidentitäten und gemeinsame Felder passen. Das ist kein
+separater KIX-Start-/Pro-Vergleich und kein Windows-/Linux-Desktop-Nachweis. Weitere
+Objektdetails und erfolgreiche Session-Bereinigung sind damit nicht belegt.
+[Prüfquelle und Grenzen](integration-validation.md).
