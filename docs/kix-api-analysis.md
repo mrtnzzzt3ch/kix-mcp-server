@@ -722,3 +722,17 @@ Nur MCP-Komposition/Startupkonfiguration, keine neue KIX-Methode/Route/Parameter
 oder Geschäftsoperation. Interne Querverweise gewählter Werkzeuge sowie die fünf festen
 connection-Proben bleiben unverändert. Keine HTTP-Routenfilterung oder Mandantengrenze aus
 ausgeblendeten MCP-Tools ableiten. Keine Live-Proben, Rechte-/Schalter- oder Secretänderung.
+
+## Recherchekontexte0.26 – unveränderte belegte API
+
+Keine neue Route/Methode/Filter/Feldauswahl oder Kundenschreiboperation. Bestehende Kontakte,
+Organisationen und Ticketbeziehungen aus0.12/0.13/0.18 werden mit getrennten synthetischen
+Konfigurationen getestet. Keine Asset-Organisation-Zuordnung aus Namen/Kontaktmitgliedschaft
+erfinden und Organisationsfilter nicht als Authgrenze behandeln. Auth/Logout weiter zulässig;
+Geschäftsschreibpfade und bekannte Legacy-GET-Mutatoren im neuen Modus vor Auth gesperrt.
+Kein Live-Nachweis echter Konten-/Kunden-/Start-Pro-Isolation und keine KIX-Rollenänderung.
+Private Quellenparser anhand installierter Pydantic-Settings2.x-Schnittstellen geprüft;
+konkret EnvSettingsSource und BaseModel-Validierung des installierten2.x-Stacks. python-dotenv
+Binding-Parser ist versioniert/mit Negativtests abgesichert, keine Shell-/Variableninterpolation.
+[python-dotenv-Referenz](https://bbc2.github.io/python-dotenv/reference/) und lokaler Paketquellstand
+1.2.4; kein KIX-API-Beleg aus einer Bibliotheksfunktion abgeleitet.

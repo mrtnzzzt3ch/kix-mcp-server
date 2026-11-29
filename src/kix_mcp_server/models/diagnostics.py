@@ -2,7 +2,14 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class ResearchContextInfo(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    context_id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
+    mode: Literal["research"] = "research"
+    business_writes: Literal["blocked"] = "blocked"
 
 
 class ServerInfo(BaseModel):
@@ -15,3 +22,7 @@ class ServerInfo(BaseModel):
     status: Literal["ready"] = "ready"
     transport: Literal["stdio"] = "stdio"
     kix_connection: Literal["not_checked"] = "not_checked"
+
+    context: ResearchContextInfo | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )

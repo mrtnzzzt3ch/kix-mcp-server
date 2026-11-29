@@ -11,5 +11,5 @@ def load_kix_settings() -> KixSettings:
         return KixSettings()
     except (ValidationError, OSError, ValueError):
         raise ToolError(
-            "KIX configuration is missing or invalid. Check the local .env file."
+            "KIX configuration is missing or invalid. Check the local reader configuration."
         ) from None

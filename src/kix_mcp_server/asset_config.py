@@ -4,10 +4,11 @@ import re
 from typing import Annotated
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import SettingsConfigDict
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.config import KixSettings
+from kix_mcp_server.context_config import ContextSettings
 from kix_mcp_server.models.asset_schema import PATH
 
 
@@ -23,7 +24,7 @@ def validate_profiles(value: dict[str, tuple[str, ...]]) -> dict[str, tuple[str,
     return value
 
 
-class AssetPolicy(BaseSettings):
+class AssetPolicy(ContextSettings):
     model_config = SettingsConfigDict(
         env_prefix="KIX_ASSET_",
         env_file=".env",
@@ -40,7 +41,7 @@ class AssetPolicy(BaseSettings):
         return self.fields[str(class_id)]
 
 
-class AssetWriteSwitch(BaseSettings):
+class AssetWriteSwitch(ContextSettings):
     model_config = SettingsConfigDict(
         env_prefix="KIX_WRITE_",
         env_file=".env.write",

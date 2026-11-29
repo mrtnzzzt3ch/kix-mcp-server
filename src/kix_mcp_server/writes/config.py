@@ -3,9 +3,10 @@
 from typing import Annotated
 
 from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import SettingsConfigDict
 
 from kix_mcp_server.config import KixSettings
+from kix_mcp_server.context_config import ContextSettings
 
 CONFIG = SettingsConfigDict(
     env_prefix="KIX_WRITE_",
@@ -17,7 +18,7 @@ CONFIG = SettingsConfigDict(
 PositiveID = Annotated[int, Field(strict=True, gt=0)]
 
 
-class WriteSwitch(BaseSettings):
+class WriteSwitch(ContextSettings):
     model_config = CONFIG
     enabled: bool = False
 

@@ -108,3 +108,10 @@ prüfen Verträge und Fehlergrenzen. Ein frischer Diagnoseprozess lädt keine ei
 Seed-, Adapter- oder anderen Toolmodule. Kundenkontexte und eine bequemere Installation
 sind weiterhin separate nächste Etappen. Das Legacy-Beispielpaket0.1.1 ist für Host0.24/0.25
 freigegeben und unverändert formatgetestet;0.1.0 war auf Host0.24 begrenzt.
+
+## Recherchekontexte ab0.26
+
+[Prozessgebundene private Kontexte](customer-contexts.md) sind unabhängig von Modulauswahl.
+Auch ausdrücklich angebotene Schreib-/FAQ-/Anhangswerkzeuge bleiben in diesem neuen Modus
+vor Auth gesperrt. Ohne Kontext gelten die bisherigen Opt-ins. server_info kann zusätzlich
+eine technische Kontextkennung ausgeben; weder Discovery noch diese Kennung belegen KIX-Kundenrechte.

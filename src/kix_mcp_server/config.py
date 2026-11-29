@@ -3,7 +3,9 @@
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import SettingsConfigDict
+
+from kix_mcp_server.context_config import ContextSettings
 
 
 class Settings(BaseModel):
@@ -15,7 +17,7 @@ class Settings(BaseModel):
     transport: Literal["stdio"] = "stdio"
 
 
-class KixSettings(BaseSettings):
+class KixSettings(ContextSettings):
     """Loaded only on a KIX tool call; .env is relative to the working directory."""
 
     model_config = SettingsConfigDict(

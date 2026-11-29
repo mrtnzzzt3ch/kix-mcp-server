@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kix-mcp-server"
-version = "0.25.0"
+version = "0.26.0"
 description = "Independent Model Context Protocol server foundation for KIX 18 Start and Pro"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
@@ -13,6 +13,7 @@ dependencies = [
     "httpx>=0.28,<1",
     "pydantic>=2.12,<3",
     "pydantic-settings>=2.12,<3",
+    "python-dotenv>=1.2.4,<2",
 ]
 
 [project.scripts]

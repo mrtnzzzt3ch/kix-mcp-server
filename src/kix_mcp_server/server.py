@@ -7,6 +7,7 @@ from fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from kix_mcp_server.config import Settings
+from kix_mcp_server.context import ContextConfigurationError, get_context
 from kix_mcp_server.module_config import ModuleConfigurationError, selected_modules
 from kix_mcp_server.modules import ModuleName, register_modules
 from kix_mcp_server.tools.diagnostics import server_info
@@ -15,6 +16,7 @@ from kix_mcp_server.tools.diagnostics import server_info
 def create_server(*, modules: tuple[ModuleName, ...] | None = None) -> FastMCP:
     """Build research and disabled-by-default creation tools without connecting to KIX."""
     selected = selected_modules(modules)
+    get_context()  # Bind only the selected private directory, never reader credentials.
     settings = Settings()
     server = FastMCP(
         name=settings.name,
@@ -45,7 +47,7 @@ def main() -> None:
     """Run over STDIO; stdout is reserved for MCP protocol messages."""
     try:
         server = create_server()
-    except ModuleConfigurationError as error:
+    except (ModuleConfigurationError, ContextConfigurationError) as error:
         print(str(error), file=sys.stderr)
         raise SystemExit(2) from None
     server.run(transport=Settings().transport, show_banner=False)

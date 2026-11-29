@@ -13,7 +13,10 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 - [x] 0.25:15 feste Module, explizite Prozessauswahl/lazy Toolimporte, Default39 kompatibel.
 - [x] Abschluss0.25:1156 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
   v0.25.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimechecks grün.
-- [ ] Organisationen/Kontakte/Kundenkontexte mit Isolation und Zuordnungen prüfen.
+- [x] 0.26: Private Recherchekontexte ohne Konfigurationsfallback, Prozessbindung/Write-Sperre.
+  Synthetische Kundenbeziehungen/403/401 und gleiche IDs getrennt geprüft; keine echte KIX-Tenantgarantie.
+- [ ] Abschluss0.26: Review/Abnahme/Release nachweisen.
+- [ ] Echte Kundenkonten-/KIX-Sichtbarkeiten und schreibfähige Kontexte separat prüfen.
 - [ ] Lokale MCPB-Installation; Daten-/Konfigurationspfade vom Repository trennen.
 - [ ] Optionaler Remote-Konnektor mit eigenem Auth-/Freigabe-/Betriebskonzept.
 

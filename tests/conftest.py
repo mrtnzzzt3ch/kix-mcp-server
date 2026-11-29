@@ -13,7 +13,13 @@ def isolate_configuration_and_network(monkeypatch, tmp_path):
         if key.startswith("KIX_"):
             monkeypatch.delenv(key)
 
+    from kix_mcp_server.context import get_context
+
+    get_context.cache_clear()
+
     async def forbidden_http(*args, **kwargs):
         pytest.fail("Tests must use MockTransport, never a real HTTP connection")
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", forbidden_http)
+    yield
+    get_context.cache_clear()

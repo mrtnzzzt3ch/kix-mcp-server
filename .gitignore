@@ -30,3 +30,7 @@ coverage.xml
 # Private MCP creation proposals, approvals and write state
 .kix-mcp-writes/
 .kix-cmdb-intake/
+
+# Private process-scoped customer reader profiles
+.kix-contexts/
+reader.env

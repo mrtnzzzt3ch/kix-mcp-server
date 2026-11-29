@@ -447,3 +447,20 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Auswahl ist keine Rechte-/API-/Mandantengrenze. Interne Querverweise und connection-Proben
   bleiben dokumentiert; keine automatischen Abhängigkeiten, Gates oder Kontowechsel aktivieren.
 - Neue Module einzeln mit Discovery/Call/Gates testen; reale STDIO-/Importprozesse zusätzlich.
+
+
+## Private Recherchekontexte0.26
+
+- KIX_MCP_CONTEXT_DIR ausschließlich Prozessvariable, erste Nutzung bindet private absolute
+  Auswahl. Keine MCP-Konto-/Kontextargumente oder Umwidmung laufender Prozesse.
+- Aktiver Modus liest nur private reader.env dieses Ordners, keine Env/CWD/init/Secretfile-
+  Fallbacks oder Interpolation. Start/server_info nur Verzeichnismetadaten; Kontext-ID kein Zielbeweis.
+- Reader-/Policy-/Writer-Settings müssen ContextSettings verwenden. Aktiv nur Readerprefixe
+  KIX_/KIX_ASSET_/KIX_CONTACT_; alle Geschäfts-Schreibwege/Seed-Apply und FAQ-/Anhangs-GETs
+  vor Auth sperren. Legacy-Opt-ins gelten ausschließlich im alten Modus weiter.
+- Keine Pläne/Approvals/Pending verschieben, neu signieren oder durch neuen Kontext umgehen.
+  Keine schreibfähigen Kontexte ohne gesonderte Bindungs-/Unklarheits-/Migrationslösung.
+- Kundenorg/Ticketorg/Kontaktprimärorg/Mitgliedschaften getrennt halten. Organisationsfilter,
+  technische Namen und gleiche IDs sind keine Kunden-/Rechte-/Mandantengrenze.
+- Nur synthetische Profile/Mocks in Tests; reale Profil-/Secret-/Rollenanlage nicht aus
+  Entwicklungsautonomie ableiten. POSIX-Modusprüfungen sind keine globale OS-Sandbox/ACL-Prüfung.

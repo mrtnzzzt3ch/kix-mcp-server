@@ -1,6 +1,6 @@
 # Produktgrenze und Modularisierung
 
-Stand: 29.11.2026, nach expliziter Modulauswahl0.25. Dieses Dokument beschreibt das Produkt;
+Stand: 29.11.2026, nach getrennten Recherchekontexten0.26. Dieses Dokument beschreibt das Produkt;
 ältere anwendungsspezifische Roadmaps sind historische Integrationsnachweise.
 
 ## Produkt und eigenständige Anwendungen
@@ -25,7 +25,7 @@ Ein Prozess und ein Python-Paket als schlanke Basis; kein verteiltes System oder
 Plugin-Framework. Bestehende Schichten und Domänen bleiben, gemeinsame Infrastruktur
 liegt außerhalb fachlicher Module:
 
-| Teil | Aufgabe | Stand0.25 |
+| Teil | Aufgabe | Stand0.26 |
 | --- | --- | --- |
 | api/session.py, auth, config | HTTPS, Sessions, Credentials, Fehler | Aus Ticketclient extrahiert |
 | models/base.py, local_files.py, cli.py | Strikte Modelle, private Dateien, sichere Argumentfehler | Aus Seed extrahiert |
@@ -48,7 +48,8 @@ Fehlern nicht zusätzlich zu ändern. Die Aliasnamen sind keine fachliche Seed-A
    bestehende CLI-/Plananwender festlegen. Kein stilles Ignorieren alter Freigaben/Pending.
 3. **Funktionsmodule0.25 umgesetzt:** [explizite Auswahl](modules.md) registrierter Domänen und Schreibfunktionen;
    stabile Toolnamen und sichere Standardwerte. Toolausblendung ersetzt keine KIX-Rechte.
-4. **Kundenkontext:** zunächst getrennte Betriebsprofile/Instanzen je Sicherheitskontext.
+4. **Recherchekontexte0.26 umgesetzt:** [private Prozessprofile](customer-contexts.md), zunächst
+   ohne Geschäftsschreibpfade; keine Übertragung alter Pending in andere Kontexte.
    Organisation, Kontaktmitgliedschaft und Assetzuordnung nicht gleichsetzen. Explizite
    Datenbeziehungen und negative Zugriffstests; keine generische Mandantentrennung behaupten.
 5. **Installation:** lokale Desktop-Bundles, Konfiguration und private Daten getrennt vom

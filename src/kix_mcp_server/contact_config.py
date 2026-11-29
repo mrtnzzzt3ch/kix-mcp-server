@@ -1,11 +1,12 @@
 """Lazy local opt-in for the explicitly requested contact email projection."""
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import SettingsConfigDict
 
 from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.context_config import ContextSettings
 
 
-class ContactPolicy(BaseSettings):
+class ContactPolicy(ContextSettings):
     model_config = SettingsConfigDict(
         env_prefix="KIX_CONTACT_",
         env_file=".env",
