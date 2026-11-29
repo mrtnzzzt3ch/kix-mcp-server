@@ -8,7 +8,7 @@ from pydantic import Field, ValidationError
 from kix_mcp_server.api.assets import AssetClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.assets import AssetDetails, AssetPage, AssetSearch
-from kix_mcp_server.tools.tickets import load_kix_settings
+from kix_mcp_server.tools.common import load_kix_settings
 
 
 async def kix_list_assets(

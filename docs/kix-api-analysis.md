@@ -701,3 +701,10 @@ Ausführung verwendet POST /cmdb/configitems/{assetId}/versions mit ConfigItemVe
 Zusätzliche Digests/Source/Evidence bleiben lokal, werden nicht als API-Felder versandt.
 Reader-/Writer-Sichtabweichungen blockieren; keine atomare Serverbindung behauptet.
 Kein neuer Live-POST oder positiver Live-Vorschauversuch. Lokale Profile/Opt-ins bleiben erhalten.
+
+## Modulares Fundament0.23 – unveränderte KIX-Verträge
+
+Nur lokale Verantwortlichkeiten/Imports extrahiert. HTTPX-Konfiguration, Auth/Logout,
+Routen, Feldauswahl, Payloads, Toolargumente und erlaubte Operationen unverändert.
+Keine neue API-Behauptung oder Live-Abfrage. Anwendungsspezifische Beispiele sind keine
+Produktvoraussetzung; siehe [Produktgrenze](project-boundaries.md).

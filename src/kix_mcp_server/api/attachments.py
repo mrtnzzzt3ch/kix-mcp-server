@@ -2,10 +2,10 @@
 
 from pydantic import ValidationError
 
-from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.contacts import positive_id
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
+from kix_mcp_server.api.session import SessionClient
 from kix_mcp_server.attachment_config import check_enabled
 from kix_mcp_server.models.attachments import AttachmentMetadata, AttachmentPage
 from kix_mcp_server.models.contacts import ContactPageRequest
@@ -15,7 +15,7 @@ ATTACHMENT_FIELDS = ",".join(
 )
 
 
-class AttachmentClient(KixClient):
+class AttachmentClient(SessionClient):
     async def list_attachments(
         self, ticket_id: int, article_id: int, *, limit=10, offset=0
     ) -> AttachmentPage:

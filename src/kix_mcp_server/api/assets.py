@@ -4,9 +4,9 @@ import json
 
 from pydantic import ValidationError
 
-from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
+from kix_mcp_server.api.session import SessionClient
 from kix_mcp_server.models.assets import AssetCollection, AssetDetails, AssetPage, AssetSearch
 
 ASSET_FIELDS = ",".join(
@@ -28,7 +28,7 @@ ASSET_DETAIL_FIELDS = (
 )
 
 
-class AssetClient(KixClient):
+class AssetClient(SessionClient):
     async def list_assets(self, *, limit: int = 10, offset: int = 0) -> AssetPage:
         if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 100 or offset < 0:
             raise KixError("Expected limit 1..100 and a non-negative integer offset.")

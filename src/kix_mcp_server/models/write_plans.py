@@ -4,12 +4,12 @@ from typing import Literal
 
 from pydantic import Field, HttpUrl
 
+from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
-from kix_mcp_server.models.seed import SeedModel
 from kix_mcp_server.models.states import StateDefinition, StateReceipt
 
 
-class TicketProposal(SeedModel):
+class TicketProposal(StrictModel):
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl
     writer_login: str
@@ -17,7 +17,7 @@ class TicketProposal(SeedModel):
     payload: TicketCreatePayload
 
 
-class NoteTarget(SeedModel):
+class NoteTarget(StrictModel):
     ticket_id: int = Field(gt=0)
     ticket_number: str = Field(max_length=256)
     title: str = Field(max_length=4096)
@@ -28,7 +28,7 @@ class NoteTarget(SeedModel):
     changed_at: str | None = Field(default=None, max_length=128)
 
 
-class NoteProposal(SeedModel):
+class NoteProposal(StrictModel):
     operation: Literal["add_note"]
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl
@@ -47,7 +47,7 @@ class StateTarget(NoteTarget):
     lock_name: str = Field(min_length=1, max_length=1024)
 
 
-class StateProposal(SeedModel):
+class StateProposal(StrictModel):
     operation: Literal["set_state"]
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl
@@ -64,7 +64,7 @@ class StatePreview(StateProposal):
     state: Literal["planned", "pending", "confirmed"] = "planned"
 
 
-class StoredTicketPlan(SeedModel):
+class StoredTicketPlan(StrictModel):
     proposal: TicketProposal | NoteProposal | StateProposal
     status: Literal["planned", "pending", "confirmed"] = "planned"
     ticket_id: int | None = Field(default=None, gt=0)
@@ -72,12 +72,12 @@ class StoredTicketPlan(SeedModel):
     state_receipt: StateReceipt | None = None
 
 
-class PlanApproval(SeedModel):
+class PlanApproval(StrictModel):
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
-class TicketPreview(SeedModel):
+class TicketPreview(StrictModel):
     plan_id: str
     sha256: str
     target_url: HttpUrl
@@ -88,7 +88,7 @@ class TicketPreview(SeedModel):
     state: Literal["planned", "pending", "confirmed"] = "planned"
 
 
-class TicketCreationReceipt(SeedModel):
+class TicketCreationReceipt(StrictModel):
     plan_id: str
     ticket_id: int
     replayed: bool = False
@@ -100,7 +100,7 @@ class NotePreview(NoteProposal):
     state: Literal["planned", "pending", "confirmed"] = "planned"
 
 
-class NoteReceipt(SeedModel):
+class NoteReceipt(StrictModel):
     plan_id: str
     ticket_id: int
     article_id: int

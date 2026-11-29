@@ -1,5 +1,8 @@
 # CMDB-Deltas als Asset-Vorschau 0.22
 
+> Historisches Integrationsbeispiel/Kompatibilität0.20–0.22; kein allgemeiner Produktvertrag.
+> Maßgeblich ist die [Produktgrenze](project-boundaries.md). Bestehende Schutzregeln bleiben gültig.
+
 `kix-cmdb prepare-update` überführt ausdrücklich ausgewählte Deltas in einen privaten,
 noch nicht genehmigten `update_asset`-Plan. Es verwendet die vorhandene Asset-Schreibstrecke;
 keine neue Geschäftsroute, automatische Anlage oder Änderung in KIX.

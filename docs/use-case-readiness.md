@@ -1,7 +1,9 @@
 # Einsatzvorbereitung und offene Nachweise
 
 Stand: 29.11.2026, nach Härtung 0.19.1, CMDB-Eingang 0.20 und Systemanalyse-Brücke 0.21 und Delta-Vorschau 0.22.
-Ziel ist die Abnahme eines konkreten Arbeitsablaufs.
+Die folgenden Anwendungen sind externe Test- und Anforderungsszenarien, keine
+Bestandteile oder verpflichtende Entwicklungsreihenfolge des Servers. Maßgeblich ist die
+[Produktgrenze](project-boundaries.md). Ziel ist die Abnahme allgemeiner KIX-Fähigkeiten.
 Die Zahl der Werkzeuge und 100 % Coverage ersetzen diese Abnahme nicht.
 
 ## Erster Use-Case: audit → systemanalyse → CMDB

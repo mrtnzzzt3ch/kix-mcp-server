@@ -2,9 +2,9 @@
 
 import asyncio
 
-from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.errors import KixError, KixHTTPError
 from kix_mcp_server.api.http import request_json
+from kix_mcp_server.api.session import SessionClient
 from kix_mcp_server.models.connection import EndpointCheck
 
 PROBE_BUDGET_SECONDS = 30
@@ -21,7 +21,7 @@ def unchecked() -> list[EndpointCheck]:
     return [EndpointCheck(name=name) for name, _, _, _ in PROBES]
 
 
-class ConnectionClient(KixClient):
+class ConnectionClient(SessionClient):
     async def check_endpoints(self) -> list[EndpointCheck]:
         checks = unchecked()
         deadline = asyncio.get_running_loop().time() + PROBE_BUDGET_SECONDS

@@ -1,5 +1,8 @@
 # Lokaler CMDB-Import-Check 0.20
 
+> Historisches Integrationsbeispiel/Kompatibilität0.20–0.22; kein allgemeiner Produktvertrag.
+> Maßgeblich ist die [Produktgrenze](project-boundaries.md). Bestehende Schutzregeln bleiben gültig.
+
 `kix-cmdb inspect <datei.json>` prüft den **neuen normalisierten Exportvertrag 1**.
 `inspect` ist kein direkter Import beliebiger Skill-Dateien. Seit 0.21 gibt es einen
 [expliziten Systemanalyse-YAML-Adapter](cmdb-systemanalyse-bridge.md) mit zusätzlichem

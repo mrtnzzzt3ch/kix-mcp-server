@@ -4,10 +4,10 @@ import json
 
 from pydantic import ValidationError
 
-from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.contacts import positive_id
 from kix_mcp_server.api.errors import KixError, KixHTTPError
 from kix_mcp_server.api.http import request_json
+from kix_mcp_server.api.session import SessionClient
 from kix_mcp_server.models.links import (
     LinkedObject,
     LinkPage,
@@ -26,7 +26,7 @@ OBJECTS = {
 }
 
 
-class LinkClient(KixClient):
+class LinkClient(SessionClient):
     async def list_ticket_asset_links(self, ticket_id: int, *, limit=10, offset=0) -> LinkPage:
         return await self._list_links("Ticket", ticket_id, limit=limit, offset=offset)
 

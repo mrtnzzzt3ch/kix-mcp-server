@@ -2,10 +2,10 @@
 
 from pydantic import ValidationError
 
-from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.contacts import positive_id
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
+from kix_mcp_server.api.session import SessionClient
 from kix_mcp_server.models.contacts import ContactPageRequest
 from kix_mcp_server.models.faq_categories import FAQCategory, FAQCategoryPage
 
@@ -14,7 +14,7 @@ CATEGORY_FIELDS = ",".join(
 )
 
 
-class FAQCategoryClient(KixClient):
+class FAQCategoryClient(SessionClient):
     async def list_categories(self, *, limit=10, offset=0) -> FAQCategoryPage:
         try:
             page = ContactPageRequest(limit=limit, offset=offset)

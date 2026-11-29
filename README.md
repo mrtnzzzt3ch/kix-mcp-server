@@ -3,17 +3,17 @@
 Herstellerunabhängiger Model Context Protocol Server für **KIX 18 Start und Pro**.
 Kein offizielles KIX-Produkt. Keine herstellerspezifischen MCP-Clients erforderlich.
 
-Version **0.22.0** verbindet [geprüfte CMDB-Deltas mit Asset-Vorschauen](docs/cmdb-asset-preview.md):
-explizite Auswahl, frischer Reader-/Writer-Abgleich und digestgebundene Provenienz.
-Ausführung bleibt separat lokal und operationsbezogen freizugeben.
+Version **0.23.0** trennt gemeinsame Infrastruktur von Ticket- und Seed-Funktionen.
+[Produktgrenze und Modularisierung](docs/project-boundaries.md): KIX-Fachmodule und
+Schreibschutz bilden das Produkt; externe Workflows bleiben eigenständige Anwendungen.
 
-0.21 ergänzt [Systemanalyse-Export und lesenden Asset-Abgleich](docs/cmdb-systemanalyse-bridge.md):
-digestgebundener Review, explizite Bestandszuordnung und privater Delta-Bericht; keine KIX-Writes.
-
-0.20 ergänzt den [lokalen CMDB-Import-Check](docs/cmdb-intake.md) für einen
-neuen strukturierten Exportvertrag. [Skill-/Kali-Auswertung](docs/cmdb-skill-integration.md):
-KIX ist die CMDB, GitLab hält Nachweise. Der Systemanalyse-Adapter übernimmt nur explizit
-ausgewählte, deklarierte Felder; kein automatischer Import beliebiger Skill-Ausgaben.
+Audit-/Systemanalyse-Skills, Kali, Monitoring, Deployment und ERP dienen als Integrations-
+und Testszenarien. Vorhandene Import-/Abgleich-CLI aus 0.20–0.22 bleibt vorerst kompatibel,
+ist aber noch anwendungsspezifisch und wird ausgegliedert. Kein automatischer Import oder
+festgeschriebener Nachweisspeicher gehört zum allgemeinen MCP-Vertrag.
+Historische Anleitungen: [Import-Check](docs/cmdb-intake.md),
+[Systemanalyse-Beispiel](docs/cmdb-systemanalyse-bridge.md),
+[Delta-Vorschau](docs/cmdb-asset-preview.md). Ihre Freigabe-/Sicherheitsgrenzen gelten weiter.
 
 0.19.1 härtet die Anhangs-Aktivierungsgrenze und prüft zusammenhängende
 Rechercheabläufe. [Einsatzvorbereitung](docs/use-case-readiness.md) und
@@ -253,7 +253,7 @@ Lokale Diagnose gibt beispielsweise zurück:
 ```json
 {
   "name": "kix-mcp-server",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "status": "ready",
   "transport": "stdio",
   "kix_connection": "not_checked"

@@ -11,6 +11,12 @@ from pathlib import Path
 
 from kix_mcp_server.api.creation import TicketCreateClient
 from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.local_files import (
+    read_private,
+    reject_symlinks,
+    save_journal,
+    secure_directory,
+)
 from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
 from kix_mcp_server.models.write_plans import (
     NotePreview,
@@ -22,12 +28,6 @@ from kix_mcp_server.models.write_plans import (
     TicketCreationReceipt,
     TicketPreview,
     TicketProposal,
-)
-from kix_mcp_server.seed.journal import (
-    read_private,
-    reject_symlinks,
-    save_journal,
-    secure_directory,
 )
 from kix_mcp_server.writes.config import WriteSettings, WriteSwitch
 

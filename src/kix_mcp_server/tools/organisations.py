@@ -13,8 +13,8 @@ from kix_mcp_server.models.organisations import (
     OrganisationPage,
     OrganisationSearch,
 )
+from kix_mcp_server.tools.common import load_kix_settings
 from kix_mcp_server.tools.contacts import ID, Limit, Offset
-from kix_mcp_server.tools.tickets import load_kix_settings
 
 
 async def _call(method, **kwargs):

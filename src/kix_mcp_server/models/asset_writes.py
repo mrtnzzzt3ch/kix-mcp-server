@@ -4,11 +4,11 @@ from typing import Literal
 
 from pydantic import Field, HttpUrl, JsonValue, field_validator, model_validator
 
+from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.cmdb_plans import AssetIntakeProvenance
-from kix_mcp_server.models.seed import SeedModel
 
 
-class AssetVersionPayload(SeedModel):
+class AssetVersionPayload(StrictModel):
     Name: str = Field(min_length=1, max_length=128)
     DeplStateID: int = Field(gt=0)
     InciStateID: int = Field(gt=0)
@@ -22,7 +22,7 @@ class AssetVersionPayload(SeedModel):
         return value
 
 
-class AssetProposal(SeedModel):
+class AssetProposal(StrictModel):
     operation: Literal["create_asset", "update_asset"]
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl
@@ -71,7 +71,7 @@ class AssetProposal(SeedModel):
         return self
 
 
-class AssetReceipt(SeedModel):
+class AssetReceipt(StrictModel):
     operation: Literal["create_asset", "update_asset"]
     plan_id: str
     asset_id: int = Field(gt=0)
@@ -80,7 +80,7 @@ class AssetReceipt(SeedModel):
     replayed: bool = False
 
 
-class StoredAssetPlan(SeedModel):
+class StoredAssetPlan(StrictModel):
     proposal: AssetProposal
     status: Literal["planned", "pending", "confirmed"] = "planned"
     asset_id: int | None = Field(default=None, gt=0)

@@ -6,7 +6,7 @@ import os
 from contextlib import contextmanager
 
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.seed.journal import read_private, reject_symlinks, secure_directory
+from kix_mcp_server.local_files import read_private, reject_symlinks, secure_directory
 from kix_mcp_server.writes import service
 
 

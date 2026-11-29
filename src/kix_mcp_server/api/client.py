@@ -1,15 +1,14 @@
 """Explicit allowlisted ticket reads, one short-lived session per tool call."""
 
 import json
-import logging
 
 import httpx
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.history import HistoryMixin
 from kix_mcp_server.api.http import request_json
-from kix_mcp_server.auth.session import login, logout
+from kix_mcp_server.api.session import SessionClient
 from kix_mcp_server.config import KixSettings
 from kix_mcp_server.models.articles import ArticleCollection, ArticlePage, build_article_page
 from kix_mcp_server.models.search import TicketSearch
@@ -20,7 +19,6 @@ from kix_mcp_server.models.tickets import (
     TicketPage,
 )
 
-logger = logging.getLogger(__name__)
 TICKET_FIELDS = ",".join(
     f"Ticket.{field}"
     for field in (
@@ -72,46 +70,12 @@ ARTICLE_FIELDS = ",".join(
 )
 
 
-class KixClient(HistoryMixin):
+class KixClient(HistoryMixin, SessionClient):
     """No general-purpose request method is exposed to MCP callers."""
 
     def __init__(self, settings: KixSettings, *, transport: httpx.AsyncBaseTransport | None = None):
-        self._settings = settings
-        self._token: SecretStr | None = None
+        super().__init__(settings, transport=transport)
         self._actor_logins: dict[int, str | None] = {}
-        self._http = httpx.AsyncClient(
-            base_url=str(settings.base_url).rstrip("/") + "/",
-            timeout=httpx.Timeout(settings.timeout),
-            verify=True,
-            follow_redirects=False,
-            trust_env=False,
-            transport=transport,
-            headers={"Accept": "application/json", "Accept-Encoding": "identity"},
-        )
-
-    async def __aenter__(self) -> "KixClient":
-        try:
-            self._token = await login(self._http, self._settings)
-        except BaseException:
-            await self._http.aclose()
-            raise
-        return self
-
-    async def __aexit__(self, *exc_info: object) -> None:
-        try:
-            if self._token is not None:
-                try:
-                    await logout(self._http, self._token)
-                except KixError:
-                    logger.warning("KIX session cleanup failed; server-side expiry is required.")
-        finally:
-            self._token = None
-            await self._http.aclose()
-
-    def _headers(self) -> dict[str, str]:
-        if self._token is None:
-            raise KixError("KIX session is not active.")
-        return {"Authorization": f"Token {self._token.get_secret_value()}"}
 
     async def list_tickets(self, *, limit: int = 10, offset: int = 0) -> TicketPage:
         if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 100 or offset < 0:

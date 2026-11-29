@@ -7,19 +7,10 @@ from pydantic import Field, ValidationError
 
 from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.config import KixSettings
 from kix_mcp_server.models.articles import ArticlePage
 from kix_mcp_server.models.search import TicketSearch
 from kix_mcp_server.models.tickets import TicketDetails, TicketPage
-
-
-def load_kix_settings() -> KixSettings:
-    try:
-        return KixSettings()
-    except (ValidationError, OSError, ValueError):
-        raise ToolError(
-            "KIX configuration is missing or invalid. Check the local .env file."
-        ) from None
+from kix_mcp_server.tools.common import load_kix_settings as load_kix_settings
 
 
 async def kix_list_tickets(

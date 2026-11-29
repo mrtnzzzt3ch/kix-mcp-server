@@ -8,14 +8,14 @@ from pathlib import Path
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.asset_config import AssetWriteSettings, AssetWriteSwitch
-from kix_mcp_server.models.asset_schema import fingerprint
-from kix_mcp_server.models.asset_writes import AssetProposal, StoredAssetPlan
-from kix_mcp_server.models.write_plans import PlanApproval
-from kix_mcp_server.seed.journal import (
+from kix_mcp_server.local_files import (
     read_private,
     reject_symlinks,
     secure_directory,
 )
+from kix_mcp_server.models.asset_schema import fingerprint
+from kix_mcp_server.models.asset_writes import AssetProposal, StoredAssetPlan
+from kix_mcp_server.models.write_plans import PlanApproval
 
 DIRECTORY = Path(".kix-mcp-writes/assets")
 

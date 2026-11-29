@@ -5,6 +5,7 @@ import uuid
 
 from kix_mcp_server.api.creation import TicketCreateClient
 from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.local_files import read_private, save_journal
 from kix_mcp_server.models.creation import CreateArticle
 from kix_mcp_server.models.tickets import TicketDetails
 from kix_mcp_server.models.write_plans import (
@@ -14,7 +15,6 @@ from kix_mcp_server.models.write_plans import (
     NoteTarget,
     PlanApproval,
 )
-from kix_mcp_server.seed.journal import read_private, save_journal
 from kix_mcp_server.writes import service
 
 

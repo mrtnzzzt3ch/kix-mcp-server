@@ -8,8 +8,8 @@ from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.asset_config import AssetPolicy
 from kix_mcp_server.models.asset_schema import AssetSchema, selected_attributes, validate_paths
+from kix_mcp_server.tools.common import load_kix_settings
 from kix_mcp_server.tools.creation import _safe_error
-from kix_mcp_server.tools.tickets import load_kix_settings
 
 
 async def kix_get_asset_schema(class_id: Annotated[int, Field(strict=True, gt=0)]) -> AssetSchema:

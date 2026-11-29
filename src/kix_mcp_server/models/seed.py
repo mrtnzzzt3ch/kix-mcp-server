@@ -2,17 +2,14 @@
 
 from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
+from pydantic import Field, HttpUrl, field_validator, model_validator
 
 from kix_mcp_server.config import KixSettings
+from kix_mcp_server.models.base import StrictModel as SeedModel
 from kix_mcp_server.models.creation import CreateArticle as SeedArticle
 from kix_mcp_server.models.creation import TicketCreatePayload as SeedTicket
 
 __all__ = ["SeedArticle", "SeedTicket", "SeedModel", "SeedItem", "SeedPlan", "SeedResult"]
-
-
-class SeedModel(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid", frozen=True, hide_input_in_errors=True)
 
 
 class SeedItem(SeedModel):

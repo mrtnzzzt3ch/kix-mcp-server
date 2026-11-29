@@ -5,9 +5,9 @@ from typing import Literal, Self
 from pydantic import Field, HttpUrl, field_validator, model_validator
 
 from kix_mcp_server.config import KixSettings
+from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.cmdb_intake import Evidence, FactKey, IntakeModel, Source, Subject
 from kix_mcp_server.models.cmdb_reconcile import AssetBinding, AssetPath, Digest, One
-from kix_mcp_server.models.seed import SeedModel
 
 
 class DeltaSelection(IntakeModel):
@@ -22,7 +22,7 @@ class DeltaSelection(IntakeModel):
     _login = field_validator("writer_login")(KixSettings.validate_username)
 
 
-class AssetPreparationGuard(SeedModel):
+class AssetPreparationGuard(StrictModel):
     target_url: HttpUrl
     writer_login: str = Field(min_length=1, max_length=256)
     asset_id: int = Field(gt=0)
@@ -37,7 +37,7 @@ class AssetPreparationGuard(SeedModel):
     _login = field_validator("writer_login")(KixSettings.validate_username)
 
 
-class AssetIntakeProvenance(SeedModel):
+class AssetIntakeProvenance(StrictModel):
     manifest_sha256: Digest
     binding_sha256: Digest
     comparison_sha256: Digest

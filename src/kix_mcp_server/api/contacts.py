@@ -4,9 +4,9 @@ import json
 
 from pydantic import ValidationError
 
-from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.errors import KixError, KixHTTPError
 from kix_mcp_server.api.http import request_json
+from kix_mcp_server.api.session import SessionClient
 from kix_mcp_server.contact_config import check_email
 from kix_mcp_server.models.contacts import (
     ContactPage,
@@ -42,7 +42,7 @@ def parse_contact(raw: dict, include_email: bool) -> ContactSummary:
     )
 
 
-class ContactClient(KixClient):
+class ContactClient(SessionClient):
     async def list_contacts(self, *, limit=10, offset=0, include_email=False) -> ContactPage:
         try:
             page = ContactPageRequest(limit=limit, offset=offset)

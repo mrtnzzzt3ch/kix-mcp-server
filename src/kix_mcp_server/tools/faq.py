@@ -9,8 +9,8 @@ from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.faq import FAQClient
 from kix_mcp_server.faq_config import check_enabled
 from kix_mcp_server.models.faq import FAQDetails, FAQPage, FAQSearch
+from kix_mcp_server.tools.common import load_kix_settings
 from kix_mcp_server.tools.contacts import ID, Limit, Offset
-from kix_mcp_server.tools.tickets import load_kix_settings
 
 
 async def _call(method, **kwargs):

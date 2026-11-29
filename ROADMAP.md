@@ -1,5 +1,20 @@
 # Roadmap
 
+## Aktuelle Produktreihenfolge nach 0.22
+
+Maßgeblich: [Produktgrenze](docs/project-boundaries.md). Ältere anwendungsbezogene Abschnitte
+sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
+
+- [x] 0.23: Produktgrenze und neutrale Infrastruktur aus Ticket/Seed extrahieren.
+- [ ] Importprovenienz neutralisieren, externen Formatadapter kompatibel ausgliedern.
+- [ ] Funktionsmodule explizit aktivierbar registrieren.
+- [ ] Organisationen/Kontakte/Kundenkontexte mit Isolation und Zuordnungen prüfen.
+- [ ] Lokale MCPB-Installation; Daten-/Konfigurationspfade vom Repository trennen.
+- [ ] Optionaler Remote-Konnektor mit eigenem Auth-/Freigabe-/Betriebskonzept.
+
+Monitoring, Deployment, Dateisystemsammlung, ERP, Audit und Kali liefern mögliche Szenarien;
+ihre Implementierung erfolgt außerhalb des Serverkerns.
+
 ## 0.1 – Lokales Fundament
 
 - [x] Python 3.13, uv-Lockfile, src-Layout und getrennte Paketgrenzen.

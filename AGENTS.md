@@ -405,3 +405,17 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Show/Approve/Execute, TTL/Pending/Rückprüfung bleiben getrennt. Quelldateien bei Execute
   nicht neu öffnen; genehmigter Source-Snapshot, keine unabhängige Wahrheits-/Frischeprüfung.
 - Entwicklungs-/Publikationsauftrag ist keine Live-Änderungsfreigabe. Tests nur synthetisch.
+
+
+## Produktgrenze und Modularisierung ab 0.23
+
+- Skills, Kali, Prometheus, Ansible, Terraform, Dateisystemsammlung und ERP sind unabhängige
+  Beispielanwendungen. Keine Producer-/Workflow-/Nachweisablagepflicht in den Produktkern einbauen.
+- Maßgebliche Grenze und Reihenfolge: docs/project-boundaries.md. Alte 0.20–0.22-Regeln
+  gelten für bestehende Kompatibilität weiter, nicht als Pflicht zur Erweiterung dieser Adapter.
+- Gemeinsame Infrastruktur aus models/base.py, local_files.py, cli.py, api/session.py und
+  tools/common.py verwenden. Allgemeine Writer/Modelle nicht von Seed oder Tickettools abhängig machen.
+- Historische Pläne/Digests/Approvals/Pending niemals bei Entkopplung still verändern oder umgehen.
+- Organisationsfilter und Kontaktmitgliedschaften sind keine Mandantengrenzen. Kundenprofile
+  nicht frei aus Prompt/Objektname/Quell-URL erzeugen oder automatisch aufwerten.
+- MCPB und Remote sind getrennte Betriebsarten; keine HTTP-Exposition/Writer-Aktivierung ableiten.

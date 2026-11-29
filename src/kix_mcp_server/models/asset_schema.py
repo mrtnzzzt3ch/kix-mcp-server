@@ -8,7 +8,7 @@ from datetime import datetime
 from pydantic import Field
 
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.models.seed import SeedModel
+from kix_mcp_server.models.base import StrictModel
 
 SIMPLE = {"Text", "TextArea", "Date", "DateTime"}
 PATH = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}(?:\.[A-Za-z][A-Za-z0-9_]{0,63}){0,3}")
@@ -22,7 +22,7 @@ def fingerprint(value: object) -> str:
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
 
-class AssetField(SeedModel):
+class AssetField(StrictModel):
     path: str
     label: str
     input_type: str
@@ -33,7 +33,7 @@ class AssetField(SeedModel):
     max_length: int = Field(default=2000, ge=1, le=2000)
 
 
-class AssetSchema(SeedModel):
+class AssetSchema(StrictModel):
     class_id: int = Field(gt=0)
     definition_id: int = Field(gt=0)
     definition_version: int = Field(gt=0)

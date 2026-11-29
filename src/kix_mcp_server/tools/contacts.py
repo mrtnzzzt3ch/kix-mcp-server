@@ -14,7 +14,7 @@ from kix_mcp_server.models.contacts import (
     ContactSummary,
     TicketContactContext,
 )
-from kix_mcp_server.tools.tickets import load_kix_settings
+from kix_mcp_server.tools.common import load_kix_settings
 
 ID = Annotated[int, Field(strict=True, gt=0)]
 Limit = Annotated[int, Field(strict=True, ge=1, le=100)]

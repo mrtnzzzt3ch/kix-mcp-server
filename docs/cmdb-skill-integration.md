@@ -1,5 +1,8 @@
 # Audit, Systemanalyse und MCP-Kali: Integrationsbewertung
 
+> Historisches Integrationsbeispiel/Kompatibilität0.20–0.22; kein allgemeiner Produktvertrag.
+> Maßgeblich ist die [Produktgrenze](project-boundaries.md). Bestehende Schutzregeln bleiben gültig.
+
 Stand 29.11.2026. Nutzerentscheidung: **KIX ist die maßgebliche CMDB; GitLab hält Nachweise.**
 Beigefügte Skill-Anweisungen wurden als Quellmaterial gelesen, nicht ausgeführt. Keine
 Scans, Systemzugriffe, GitLab-Projekte/-Schreibvorgänge, Kali-Installation oder KIX-Writes.

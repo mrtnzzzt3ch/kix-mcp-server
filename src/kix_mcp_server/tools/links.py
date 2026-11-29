@@ -8,8 +8,8 @@ from pydantic import Field, ValidationError
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.links import LinkClient
 from kix_mcp_server.models.links import LinkPage
+from kix_mcp_server.tools.common import load_kix_settings
 from kix_mcp_server.tools.contacts import ID, Offset
-from kix_mcp_server.tools.tickets import load_kix_settings
 
 LinkLimit = Annotated[int, Field(strict=True, ge=1, le=20)]
 

@@ -7,8 +7,8 @@ from kix_mcp_server.api.attachments import AttachmentClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.attachment_config import check_enabled
 from kix_mcp_server.models.attachments import AttachmentPage
+from kix_mcp_server.tools.common import load_kix_settings
 from kix_mcp_server.tools.contacts import ID, Limit, Offset
-from kix_mcp_server.tools.tickets import load_kix_settings
 
 
 async def kix_list_ticket_article_attachments(

@@ -8,7 +8,7 @@ from pydantic import Field
 from kix_mcp_server.api.client import KixClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.history import HistoryPage, TicketTimeline
-from kix_mcp_server.tools.tickets import load_kix_settings
+from kix_mcp_server.tools.common import load_kix_settings
 
 
 async def kix_list_ticket_history(

@@ -10,6 +10,7 @@ from pydantic import Field, HttpUrl, ValidationError
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.seed import SeedWriter
+from kix_mcp_server.cli import SafeParser as _SafeParser
 from kix_mcp_server.models.seed import SeedModel, SeedPlan
 from kix_mcp_server.seed.config import SeedSettings
 from kix_mcp_server.seed.journal import (
@@ -31,12 +32,6 @@ class SafetyReview(SeedModel):
     mail_isolation_evidence: str = Field(min_length=32, max_length=2048)
     automation_evidence: str = Field(min_length=32, max_length=2048)
     identity_mapping_evidence: str = Field(min_length=32, max_length=2048)
-
-
-class _SafeParser(argparse.ArgumentParser):
-    def error(self, message: str) -> None:
-        self.print_usage()
-        self.exit(2, "Invalid seed arguments. Never pass credentials on the command line.\n")
 
 
 def _parser() -> argparse.ArgumentParser:

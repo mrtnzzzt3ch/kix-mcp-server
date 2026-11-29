@@ -1,5 +1,8 @@
 # Systemanalyse → gebundener, lesender Asset-Abgleich 0.21
 
+> Historisches Integrationsbeispiel/Kompatibilität0.20–0.22; kein allgemeiner Produktvertrag.
+> Maßgeblich ist die [Produktgrenze](project-boundaries.md). Bestehende Schutzregeln bleiben gültig.
+
 KIX führt die CMDB, GitLab hält Nachweise. Dieser Schritt exportiert ausgewählte Felder
 des Systemanalyse-CI-YAML-Entwurfs und vergleicht sie mit **einem ausdrücklich zugeordneten
 bestehenden Asset**. Er legt kein Asset an, schreibt keine Version, ändert keine Rechte,

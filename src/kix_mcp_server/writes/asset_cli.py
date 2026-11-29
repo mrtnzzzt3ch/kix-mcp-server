@@ -5,7 +5,7 @@ import json
 from pydantic import ValidationError
 
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.seed.cli import _SafeParser
+from kix_mcp_server.cli import SafeParser as _SafeParser
 from kix_mcp_server.writes.asset_store import approve_asset_plan, inspect_asset_plan
 
 

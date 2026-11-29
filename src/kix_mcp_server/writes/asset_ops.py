@@ -5,6 +5,7 @@ import uuid
 
 from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.local_files import read_private, save_journal
 from kix_mcp_server.models.asset_schema import (
     build_data,
     canonical,
@@ -21,7 +22,6 @@ from kix_mcp_server.models.asset_writes import (
 )
 from kix_mcp_server.models.cmdb_plans import AssetIntakeProvenance, AssetPreparationGuard
 from kix_mcp_server.models.write_plans import PlanApproval
-from kix_mcp_server.seed.journal import read_private, save_journal
 from kix_mcp_server.writes import asset_store as store
 
 

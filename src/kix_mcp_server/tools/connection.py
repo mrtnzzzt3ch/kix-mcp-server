@@ -5,7 +5,7 @@ from fastmcp.exceptions import ToolError
 from kix_mcp_server.api.connection import ConnectionClient, unchecked
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.connection import ConnectionReport
-from kix_mcp_server.tools.tickets import load_kix_settings
+from kix_mcp_server.tools.common import load_kix_settings
 
 
 async def kix_check_connection() -> ConnectionReport:
