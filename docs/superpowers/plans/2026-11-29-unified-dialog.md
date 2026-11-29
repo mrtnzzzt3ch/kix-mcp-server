@@ -36,7 +36,7 @@ normaler Build/Release enthält nur das gemeinsame Paket.
   Defaults ohne Writer und Writer-Dialog mit synthetischen Daten prüfen.
 - [x] Menschenlesbare Installation, vollständige Feldübersicht, Update-/Rückweg,
   Rollen- und Profilgrenzen, keine Behauptung bestandener Claude-GUI-Prüfung.
-- [ ] Pflichtprüfungen, unabhängiger Review, main/Tag/Push/CI, Release und Nachweise.
+- [x] Pflichtprüfungen, unabhängiger Review, main/Tag/Push/CI, Release und Nachweise.
 
 ## Ausführungsnachweise
 
@@ -51,3 +51,8 @@ normaler Build/Release enthält nur das gemeinsame Paket.
   übernommen: Writer-Assetfelder aktivieren keine erweiterten Leserfelder oder Kontakt-E-Mails.
 - Explizite Prüfgrenze: keine echte Claude-Dialoginstallation, keine echten KIX-Aufrufe,
   keine Änderungen privater vorhandener Betreiberprofile/Journale.
+
+- Abschluss: 1356 Tests/100% Statement-/Branch-Coverage, Builds, Paket-/Runtimeprüfungen grün.
+  Commit historical-commit, Tag v0.30.0, main-CI 46298004810 und Tag-CI 46298004761 erfolgreich.
+  Release mit genau einem gemeinsamen MCPB samt Prüfsumme veröffentlicht. Tatsächlicher
+  Claude-Formular-/Updatepilot bleibt separat offen.
