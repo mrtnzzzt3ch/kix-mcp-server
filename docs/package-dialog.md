@@ -119,5 +119,7 @@ sie in erweiterten Hostdetails sichtbar werden; diese Ansicht nicht als Screensh
 Kein zusätzlicher Port/Webdienst, kein Remote-Konnektor, weiterhin STDIO und macOS-MCPB.
 Legacy-CLI und separater Writer-Einstieg bleiben im Code als Kompatibilitätswege erhalten;
 der normale Build und Release liefern ein gemeinsames Paket. Windows ist nicht zugesichert.
-Die Formulardarstellung, Checkbox-/Leerwertübergabe und der tatsächliche Updateweg in Claude
-müssen für 0.30 separat live bestätigt werden; Paket-/Schema-/Prozesstests ersetzen das nicht.
+Der tatsächliche Claude-Update-/Formularweg ist bis zur Notizvorbereitung über ein vorhandenes
+Profil bestätigt: deaktivierter Standard und anschließende Aktivierung nur interner Notizen.
+Die Ausführung unter 0.30 sowie der Live-Weg mit manuell eingegebenen Policyfeldern bleiben
+offen. Paket-/Schema-/Prozesstests ersetzen diese Nachweise nicht.

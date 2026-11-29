@@ -79,3 +79,10 @@ Helfer. Entpacktes Paket startet als echter STDIO-Prozess außerhalb des Checkou
 installierte Helfer wird im TTY geprüft. Keine neue Claude-GUI-/KIX-Live-Bestätigung für
 0.30; der 0.29-Notizpilot ist kein Nachweis des neuen Formular-/Updatewegs. Keine zusätzliche
 Windows-, Mehrbenutzer-, Remote- oder Editionszusage.
+
+
+Nachtrag zum Betreiberpilot 0.30: Der tatsächliche Claude-Update-/Formularweg, deaktivierter
+Standard, Aktivierung nur interner Notizen über vorhandenes Profil und erfolgreiche
+Vorschlagsvorbereitung sind vom Betreiber bestätigt. Keine Ausführung der neuen Notiz.
+Andere MCP-Clients und der Weg mit ausschließlich manuell eingegebenen Policyfeldern
+bleiben ungeprüft. Details im [Integrationsnachweis](integration-validation.md).
