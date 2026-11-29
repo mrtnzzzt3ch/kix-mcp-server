@@ -114,7 +114,7 @@ installation.md, index.md, ROADMAP.md, integration-validation.md und Versionsdat
 - [x] Legacy-Umstieg, Betrieb ohne fremdes Konto, Doppelbetrieb und Update/Runtimeverlust
   erklären. Tatsächliche API-ID-Prüfung bleibt Betreiberaufgabe; keine Vollautomatik behaupten.
 - [x] Vollständige Pflichtchecks, beide Builds, Paket-/Runtime-Checks und unabhängiges Review.
-- [ ] Funktionsversion erst nach Umsetzung/Prüfung veröffentlichen, Commit/main/Tag/Push/CI;
+- [x] Funktionsversion erst nach Umsetzung/Prüfung veröffentlichen, Commit/main/Tag/Push/CI;
   Nachweise mit tatsächlichen Links nachtragen. Keine neuen Live-Writes ohne konkrete Freigabe.
 
 ## Separater Live-Pilot nach Implementierung
@@ -139,9 +139,13 @@ Diese Planungsfreigabe ist weder Schreibfreigabe noch bereits bestandener Pakett
 - Historische Digests/Default39/alte CWD- und CLI-Verträge bleiben grün. Zusätzliche Tests für
   alle Netzvorbereitungen, Asset-Manipulation nach Anzeige und Launcher-Shellzeichen.
 - Erstes unabhängiges Review ohne belegten Sicherheitsdefekt/Blocker; Hinweise auf zusätzliche
-  Tests und Eingabekorrektur aufgenommen. Finale QA und Nachreview folgen vor Veröffentlichung.
+  Tests und Eingabekorrektur aufgenommen. Finale QA und Nachreview anschließend erfolgreich.
 
 - Finale lokale QA:1288 Tests/100% Coverage,4351Statements/990Branches; beide Builds,
   no-dev-Wheel-/Beispielgrenze und beide entpackten MCPBs samt tatsächlichem TTY-Helfer grün.
 - Abschließendes unabhängiges Nachreview ohne relevante Findings/Blocker. Keine KIX-Live-
-  Operationen oder echte private Konfiguration verwendet. Veröffentlichungsabschluss folgt.
+  Operationen oder echte private Konfiguration verwendet.
+- Veröffentlichung: Commit `historical-commit`, Tag `v0.28.0`, main-CI `46282565652` und
+  Tag-CI `46282565711` erfolgreich; beide MCPBs mit geprüften SHA-256-Dateien im
+  [Release](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases).
+  Tatsächlicher Writer-GUI-/KIX-Pilot bleibt offen.

@@ -32,6 +32,9 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
   [Bedienentwurf](docs/writer-workbench-design.md); Architekturgrundlage der Umsetzung.
 - [x] 0.28: Writer-Paket, versiegeltes Profil, dauerhafte gemeinsame Ablage, lokale Planbindung
   und unabhängiger Terminalhelfer implementiert; keine neuen KIX-Geschäftsoperationen.
+- [x] 0.28.0 veröffentlicht: Commit `historical-commit`, main-/Tag-CI auf Linux und macOS grün;
+  [beide Pakete samt Prüfsummen](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
+  aus dem geprüften macOS-Tag-Artefakt bereitgestellt.
 - [x] Direkter Doku-Einstieg für Altinstallation, Paket und Writer; bestehende Konfiguration gezielt sichern.
 - [ ] Entwickler-Toolkit: neutraler gezielter Import-/Exportvertrag und weitere Testdatenprofile.
   Entwurf: docs/developer-toolkit.md; bestehendes Ticket-Seed bleibt gesondert nutzbar.
