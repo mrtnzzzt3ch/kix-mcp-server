@@ -4,6 +4,17 @@
 Kundenbeziehungen verstehen. Ein unabhängiger Server für KIX 18 Start und Pro,
 kein offizielles KIX-Produkt.
 
+## Den passenden Einstieg wählen
+
+| Ausgangslage | Direkt zur Anleitung |
+| --- | --- |
+| KIX ist bereits per Claude-JSON eingerichtet | [Alten Eintrag sichern und zum Paket wechseln](docs/claude-migration.md) |
+| Ich richte KIX erstmals ein und möchte lesen | [Paket installieren](docs/installation.md#paket-installieren) |
+| Ich möchte Tickets oder Assets schreiben | [Schreibfunktionen einrichten](docs/write-setup.md) |
+
+**Das aktuelle Paket ist ausschließlich ein Recherchepaket.** Schreibfunktionen gibt es
+bereits im Quellcode-Server; ihre komfortable Paketinstallation ist noch offen.
+
 ## Schnell zum ersten Ergebnis
 
 Für **Claude Desktop auf macOS** gibt es ab **0.27.1** ein lokales Installationspaket.

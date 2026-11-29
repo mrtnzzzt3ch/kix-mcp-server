@@ -8,7 +8,9 @@ der neuen Installationsstrecke nicht.
 
 Das [Paket installieren](installation.md), ein passendes Lesekonto eintragen und KIX vom Mac
 aus erreichbar halten. Benötigt werden keine neuen Passwörter im Chat und kein SSH-Zugang.
-Die alte Verbindung zunächst behalten; im Test die neue Erweiterung **KIX Recherche** wählen.
+Bei bestehender JSON-Einrichtung zuerst [die Umstiegsanleitung](claude-migration.md)
+durchführen: privat sichern, alten KIX-Eintrag deaktivieren, andere Einstellungen erhalten.
+Dann im Test ausschließlich die neue Erweiterung **KIX Recherche** verwenden.
 
 ## Vier Schritte in Claude
 

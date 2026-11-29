@@ -4,6 +4,8 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
 
 | Ich möchte … | Hier beginnen |
 | --- | --- |
+| Vom bisherigen Claude-JSON-Eintrag zum Paket wechseln | [Umstieg mit privater Sicherung](claude-migration.md) |
+| Schreibfunktionen einrichten | [Writer-Einrichtung von Anfang bis Freigabe](write-setup.md) |
 | Claude mit KIX verbinden | [Installation](installation.md) |
 | Den ersten echten Durchlauf prüfen | [Desktop-Live-Pilot](desktop-live-pilot.md) |
 | Eine Verbindung oder fehlende Rechte untersuchen | [Verbindungsdiagnose](connection-diagnostics.md) |

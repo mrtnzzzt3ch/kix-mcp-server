@@ -27,6 +27,8 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
   [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions) Ubuntu/macOS grün.
   [Installationspaket mit Prüfsumme](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
   aus geprüftem macOS-Tag-Artefakt veröffentlicht.
+- [ ] Writer-Paket mit verständlichem Profil-/Freigabedialog; derzeit nur Recherche komfortabel paketiert.
+- [x] Direkter Doku-Einstieg für Altinstallation, Paket und Writer; bestehende Konfiguration gezielt sichern.
 - [ ] Desktop-GUI-Installation und echter KIX-Leseabruf über das neue Paket beobachten.
 - [ ] Entwickler-Toolkit: neutraler gezielter Import-/Exportvertrag und weitere Testdatenprofile.
   Entwurf: docs/developer-toolkit.md; bestehendes Ticket-Seed bleibt gesondert nutzbar.

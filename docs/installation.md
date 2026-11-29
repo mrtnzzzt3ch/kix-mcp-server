@@ -1,5 +1,9 @@
 # Installation
 
+**KIX schon per Claude-JSON eingerichtet?** Zuerst [den alten Eintrag sichern und
+gezielt deaktivieren](claude-migration.md). **Du möchtest schreiben?** Direkt zur
+[Writer-Einrichtung](write-setup.md); das Recherchepaket enthält keine Schreibtools.
+
 ## Claude Desktop auf macOS
 
 Das Paket **KIX Recherche** installiert einen lokalen STDIO-Server. Du brauchst eine aktuelle
@@ -62,10 +66,10 @@ weiter die [privaten Dateikontexte](customer-contexts.md) einsetzen.
 | Verbindung scheitert | DNS, TLS, Routing und Reverse-Proxy vom Mac prüfen; Zertifikatsprüfung eingeschaltet lassen |
 | HTTP 403 | Proxy-Regeln und KIX-Rechte getrennt prüfen; 403 allein beweist keinen Rollenfehler |
 | Liste ist leer | Kann leerer Datenbestand oder eingeschränkte Sicht sein; keine Rechte automatisch erweitern |
-| Alte und neue KIX-Tools erscheinen doppelt | Die bisherige lokale Verbindung in Claude gezielt deaktivieren, sobald die neue geprüft ist |
+| Alte und neue KIX-Tools erscheinen doppelt | [Umstiegsanleitung](claude-migration.md) nutzen und die bisherige Verbindung für den Pakettest gezielt deaktivieren |
 
-Keinen alten Eintrag und keine Konfiguration vorsorglich löschen. Erst den neuen Weg prüfen,
-dann aufräumen — der Besen muss nicht den Probelauf führen.
+Für den Pakettest den alten Eintrag zunächst privat sichern und gezielt aus der aktiven
+JSON-Konfiguration entfernen. Repository und Konfigurationsdateien bleiben als Rückweg erhalten.
 
 ### Updates und Entfernen
 
