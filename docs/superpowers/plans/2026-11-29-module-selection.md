@@ -38,7 +38,7 @@ Nachweise, pyproject.toml/uv.lock, Beispielpaket-Metadaten/Packagechecks.
 - [x] Querverweise/connection, keine Rollen-/API-/Tenantisolation oder CLI-Sperre ausdrücklich dokumentieren.
 - [x] Hostkompatibilität Beispiel0.1.1 bis<0.26, kein Formatcodewechsel.
 - [x] Locked Sync, Ruff, vollständige Coverage, beide Builds/Paket-/Core-Runtimechecks.
-- [ ] Unabhängiges Review, commit/main/tag/push/CI, Ergebnisnachtrag separat.
+- [x] Unabhängiges Review, commit/main/tag/push/CI, Ergebnisnachtrag separat.
 
 ## Ledger
 
@@ -56,3 +56,6 @@ Task1: complete —40 Modultests inkl. Rekursion/Null/realem Invalid- und Profil
 Task2:1156 Tests/100% Statements/Branches,185 Dateien Ruff/Locked Sync, beide Builds und echte
 Corewheel-No-Dev-Runtime grün. Review ohne Befund; keine offenen Review-Minors.
 Veröffentlichung/CI-Ergebnisnachtrag folgt; keine Live-/Konfigurationsänderung außerhalb Repository.
+
+Releasehistorical-commit/v0.25.0: main-CI46259407342 und Tag-CI46259407513 Ubuntu/macOS grün.
+Ergebnisnachtrag separat, Tag unverändert. Keine offenen Review-Minors.
