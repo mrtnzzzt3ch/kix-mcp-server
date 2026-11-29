@@ -666,3 +666,13 @@ wie die FAQ-Client-Grenze. Die MCP-Schicht prüft weiterhin vor Credentials/Auth
 Fachübergreifende synthetische Abläufe verbinden bereits belegte Verträge; sie erweitern
 weder deren öffentlichen Quellcodebeleg noch den Live-/Editionsnachweis. Gebündelte
 Betreiber-SQL bleibt READ ONLY und wurde in diesem Schritt nicht live ausgeführt.
+
+## Lokaler CMDB-Eingang 0.20 – keine neue KIX-API
+
+Skill-Archiv und öffentlicher MCP-Kali-Quellstand ausgewertet; Details und Herkunft unter
+[cmdb-skill-integration.md](cmdb-skill-integration.md). Neuer lokaler JSON-Prüfvertrag,
+keine KIX-Routen/Felder/Parameter/Schreiboperationen ergänzt oder live aufgerufen.
+Quellenneutrale Klassen-/Beziehungsbegriffe aus der Systemanalyse sind kein API-Beleg.
+Asset–Asset-Linkpflege, FAQ-Publikation und Incident-/Change-/Case-Verträge bleiben offen;
+vor neuer Integration offizielle Dokumentation/Backendbeleg und Instanznachweis erforderlich.
+Bestehende Asset-IDs und Feldprofile sind installationsgebunden, keine Produktkonstanten.

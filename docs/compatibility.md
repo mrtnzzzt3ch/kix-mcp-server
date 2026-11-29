@@ -1,6 +1,6 @@
 # Kompatibilitäts- und Nachweismatrix
 
-Stand: 28.11.2026. Unterstützungsziel sind KIX 18 Start und Pro. Getestet wurde eine
+Stand: 29.11.2026. Unterstützungsziel sind KIX 18 Start und Pro. Getestet wurde eine
 KIX-18.38.0.0-Installation; eine unabhängige Vergleichsprüfung beider Editionen fehlt.
 Ein öffentlicher Backend-Vertrag belegt weder identischen Lieferumfang noch konfigurierte
 Rollen, Plugins, Seiteneffekte oder Daten auf jeder Installation.
@@ -14,6 +14,7 @@ Rollen, Plugins, Seiteneffekte oder Daten auf jeder Installation.
 | Claude Desktop/macOS | Nutzerbestätigte Ticket-Recherche; kein Nachweis aller 39 Werkzeuge in jedem Client |
 | Andere MCP-Clients | Protokoll-/Discovery-Tests; keine pauschale Client-Matrix |
 | HTTP-/Remote-MCP-Transport | Nicht implementiert |
+| Lokaler CMDB-Import-Check 0.20 | Synthetische JSON-/Datei-/CLI-Prozessprüfungen; kein KIX-Nachweis und keine direkten Skill-Adapter |
 
 ## KIX-Funktionen
 

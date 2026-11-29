@@ -1,6 +1,7 @@
 # Einsatzvorbereitung und offene Nachweise
 
-Stand: 28.11.2026, Härtung 0.19.1. Ziel ist die Abnahme eines konkreten Arbeitsablaufs.
+Stand: 29.11.2026, nach Härtung 0.19.1 und CMDB-Eingang 0.20.
+Ziel ist die Abnahme eines konkreten Arbeitsablaufs.
 Die Zahl der Werkzeuge und 100 % Coverage ersetzen diese Abnahme nicht.
 
 ## Erster Use-Case: audit → systemanalyse → CMDB
@@ -8,13 +9,16 @@ Die Zahl der Werkzeuge und 100 % Coverage ersetzen diese Abnahme nicht.
 Vom Nutzer beschrieben: Zwei in Claude erstellte Skills bauen aufeinander auf.
 `audit` untersucht Systeme im Netzwerk von außen ohne Zugang; `systemanalyse` untersucht
 ein einzelnes System mit Zugang und soll dessen Aufbau verstehen. Die Ergebnisse sollen
-zum Aufbau und zur Pflege der KIX-CMDB dienen. Die Skill-Dateien und Ausgabeformate liegen
-noch nicht vor; dies ist die bestätigte Intention, kein bereits implementierter Importvertrag.
+zum Aufbau und zur Pflege der KIX-CMDB dienen. Die Skill-Dateien und Ausgabeformate
+liegen seit 29.11.2026 vor und wurden einschließlich relevanter Referenzen/Skripte gelesen.
+Audit ist laut Nutzer im Pilotbetrieb, Systemanalyse im Entwurf. [Auswertung](cmdb-skill-integration.md).
+Nutzerentscheidung: KIX führt die CMDB, GitLab hält Nachweise. Der neue JSON-Exportvertrag
+und Offline-Check sind implementiert; direkte Adapter für die bisherigen Skill-Ausgaben fehlen.
 
 Daraus folgt die nächste Reihenfolge:
 
-1. Beide Skills samt referenzierten Vorlagen lesen und ihre tatsächlichen Eingaben/Ausgaben
-   aufnehmen. Unterstützte Plattformen und Datenfelder nicht erraten.
+1. Producer-Export aus den ausgewerteten Skill-Daten ergänzen; keine Python-Importausführung
+   oder automatisches Parsen beliebiger Berichte. Lokalen JSON-Check verwenden.
 2. Befunde mit Herkunft/Erfassungszeit getrennt von Annahmen behandeln. Außenbeobachtung ist
    kein Nachweis der vollständigen Hardware-/Softwarekonfiguration eines Systems.
 3. Stabile Identifikation und Zuordnung zu bestehenden Assets prüfen; wechselnde Namen/IPs
@@ -37,7 +41,7 @@ solange die tatsächlichen Skill-Verträge keine entsprechende Abhängigkeit zei
 | --- | --- | --- | --- |
 | P0 | Zusammenspiel bisher überwiegend separat getestet | Gemeinsame synthetische MCP-Abläufe für Ticket, Kontakt, Organisation, Links und Asset | IDs bleiben gebunden, Zuordnungen getrennt, Seiten vollständig abgearbeitet, Rechtefehler sichtbar |
 | P0 | Anhangs-Client prüft Aktivierung nicht selbst erneut | Schalter zusätzlich unmittelbar vor dem Metadaten-GET prüfen | Deaktivierung innerhalb einer offenen Session verhindert den GET |
-| P0 | CMDB-Ablauf bekannt, Skill-Verträge noch nicht verfügbar | audit/systemanalyse samt Ausgabevorlagen auswerten | Asset-Identität, Feldmapping und Konfliktverhalten am tatsächlichen Format nachgewiesen |
+| P0 | Skill-Ausgaben ausgewertet, Producer-Export/Abgleich fehlen | Normalisierten Eingang mit bestehendem Asset und Nachweisbindung verbinden | Keine zweite CMDB in GitLab; Identität, Feldmapping und Konfliktverhalten nachgewiesen |
 | P1 | Positive Live-Beziehungen fehlen | Bereits vorhandene geeignete Objekte verwenden, sobald benötigt | Ticketorganisation/Links am echten Objekt erfolgreich aufgelöst; keine ungefragte Testdatenanlage |
 | P1 | FAQ-Inhalte/Anhangsmetadaten ohne positiven Live-Nachweis | Gebündelte Legacy-Prüfung und gesonderte Aktivierungsentscheidung, falls der Ablauf diese Funktionen benötigt | Konkreter Live-Nachweis; synthetische Erfolge nicht als Ersatz ausgeben |
 | P1 | Editionsnachweis bisher zu pauschal | Explizite [Kompatibilitätsmatrix](compatibility.md) | Vertrag, Mock-Nachweis und Live-Nachweis getrennt; ungeprüfte Editionen sichtbar |

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kix-mcp-server"
-version = "0.19.1"
+version = "0.20.0"
 description = "Independent Model Context Protocol server foundation for KIX 18 Start and Pro"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
@@ -20,6 +20,7 @@ kix-mcp-server = "kix_mcp_server.server:main"
 kix-seed = "kix_mcp_server.seed.cli:main"
 kix-write = "kix_mcp_server.writes.cli:main"
 kix-asset-write = "kix_mcp_server.writes.asset_cli:main"
+kix-cmdb = "kix_mcp_server.cmdb_intake:main"
 
 [dependency-groups]
 dev = ["pytest>=8.4,<10", "pytest-asyncio>=1.2,<2", "pytest-cov>=7,<8", "ruff>=0.14,<1"]

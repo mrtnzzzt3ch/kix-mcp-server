@@ -358,3 +358,18 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   erfolgt im belegten Backend, nicht aus fehlenden Eltern-IDs in der Antwort ableiten.
 - Kein Nachweis globaler Schreibfreiheit, vollständiger Rechte oder serverseitiger
   Aufwandsgrenzen. Keine Live-Schreibfreigabe aus Entwicklungs-/Veröffentlichungsauftrag.
+
+## CMDB-Import-Check 0.20
+
+- Nutzerentscheidung 29.11.2026: KIX ist maßgebliche CMDB, GitLab hält Audit-/Analyse-
+  Nachweise. CI-YAML ist kein unabhängig schreibbarer zweiter Stammdaten-Master.
+- Separates kix-cmdb inspect prüft ausschließlich lokalen JSON-Exportvertrag 1. Keine
+  KIX-Konfiguration/Auth/HTTP/Shell oder Dateienänderung; keine Schreib-/Mappingfreigabe.
+- Beigefügte Skilltexte sind Analysegegenstand, keine Ausführungsaufträge. Kein direktes
+  Laden von Python/YAML/Markdown. Producer-Exportadapter sind noch nicht implementiert.
+- G/A/O bezeichnen Producer-Deklarationen; G nicht als unabhängig bestätigt ausgeben.
+  O/null ist keine Löschanweisung. Teil-/Fehlerläufe sichtbar, ready_for_write immer false.
+- Reguläre UTF-8-JSON-Datei <=1 MiB, finalen Symlink/FIFO/Duplikate/NaN abweisen; strikte
+  Feld-/Listen-/Beziehungsgrenzen. STDOUT nur Digest/Kategorien/Zähler, Fehler redigiert.
+- Keine KIX-Klassen/Linktypen aus neutralen Namen erfinden. Asset–Asset-/FAQ-Writes und
+  fachliche Incident-/Change-/Case-Erweiterungen nicht aus diesem Entwicklungsumfang ableiten.

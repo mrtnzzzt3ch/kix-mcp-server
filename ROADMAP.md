@@ -170,9 +170,15 @@
 - [x] v0.19.1 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
   Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
 - [x] Erster Use-Case erfasst: audit → systemanalyse → Aufbau/Pflege der CMDB.
-- [ ] Beide Claude-Skills samt Ausgabevorlagen auswerten; Identität/Feldmapping/Konflikte
-  konkretisieren, dann synthetischen Gesamtfluss und gesondert freigegebenen Live-Pilot abnehmen.
+## 0.20 – Lokaler CMDB-Eingang und konkrete Skill-/Kali-Auswertung
 
+- [x] Neuer normalisierter JSON-Vertrag und kix-cmdb inspect ohne KIX-/Netz-/Schreibzugriff.
+- [x] G/A/O-Deklarationen, Quellenzeit/-referenz, Teil-/Fehlerstatus und Identitäten geprüft.
+- [x] Struktur-/Größen-/Dateigrenzen, kontrollierte Fehler, keine Rohwerte in STDOUT.
+- [x] Skill-Konflikte, Kali-Betriebsgrenze und fehlende Asset–Asset-/FAQ-/ITSM-Verträge dokumentiert.
+- [x] 963 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
+- [ ] Release- und tatsächlichen CI-Nachweis nach Veröffentlichung ergänzen.
+- [ ] Producer-Exportadapter und lesenden Bestandsabgleich mit Klassen-/Feldmapping entwickeln.
 ## Weitere Reihenfolge
 
 1. Assets – 0.10 Basisrecherche live bestätigt, 0.11 Details und Schreibpilot live bestätigt.
