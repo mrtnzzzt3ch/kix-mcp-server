@@ -162,3 +162,6 @@ Writer-Vertrag. Der Gegenpunkt ist real: Wer beide Funktionen benötigt, hat heu
 unterschiedlich bequeme Einrichtungswege. Ein vollständiges Writer-Paket braucht einen eigenen
 Dialog für Profile, private Ablage und unabhängige lokale Freigabe. Das ist ein offener
 Produktpunkt, keine Aufgabe, die Anwender durch Suchen lösen sollen.
+
+Geplanter vereinfachter Weg: [Writer-Paket und lokale Freigabe für 0.28](writer-workbench-design.md).
+Das ist ein Entwurf, noch kein installierbares Paket.
