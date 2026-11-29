@@ -8,7 +8,8 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 - [x] 0.23: Produktgrenze und neutrale Infrastruktur aus Ticket/Seed extrahieren.
   v0.23.0 alshistorical-commit veröffentlicht;1091 Tests/100% Coverage, main-/Tag-CI Ubuntu/macOS grün.
 - [x] 0.24: Neutrale optionale Provenienz, Legacy-Digests erhalten, YAML-Beispiel separat.
-- [ ] Abschluss0.24: Review/Prüfungen/Veröffentlichung nachweisen.
+- [x] Abschluss0.24:1116 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
+  v0.24.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimeprüfung grün.
 - [ ] Funktionsmodule explizit aktivierbar registrieren.
 - [ ] Organisationen/Kontakte/Kundenkontexte mit Isolation und Zuordnungen prüfen.
 - [ ] Lokale MCPB-Installation; Daten-/Konfigurationspfade vom Repository trennen.

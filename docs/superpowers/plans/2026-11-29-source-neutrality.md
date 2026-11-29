@@ -46,7 +46,7 @@ Files: README/AGENTS/ROADMAP, docs/source-neutrality.md, project-boundaries, Kom
 Integration/API-Nachweise, Version0.24.0.
 - [x] Einschränkungen/Installation/Legacy/Erweiterungspunkt/kein neues MCP-Provenienzargument erklären.
 - [x] Locked Sync, Ruff, vollständige100%-Coverage, beide Distributionen, unabhängiges Review.
-- [ ] Commit/main/tag/push, CI abwarten, tatsächlichen Nachweis separat nachtragen.
+- [x] Commit/main/tag/push, CI abwarten, tatsächlichen Nachweis separat nachtragen.
 
 ## Ledger
 
@@ -62,3 +62,6 @@ Ruling: Legacy-Manifest1 bleibt strikt statt still seine Producer-/Evidencevalid
 lockern — verhindert Umdeutung alter Pläne; Kosten: generische Anwendungen nutzen den
 neutralen optionalen Erweiterungspunkt oder normale MCP-Assetargumente, keinen neuen Universalimport.
 Keine offenen Review-Minors. Keine API-/Live-Operationen oder Schalteränderung.
+
+Releasehistorical-commit/v0.24.0: main-CI46256405809 und Tag-CI46256405990 Ubuntu/macOS grün.
+Locked Sync/Ruff179 Dateien/beide Builds/Paketprüfungen erfolgreich; Ergebnisnachtrag separat.
