@@ -6,6 +6,7 @@ Maßgeblich: [Produktgrenze](docs/project-boundaries.md). Ältere anwendungsbezo
 sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 
 - [x] 0.23: Produktgrenze und neutrale Infrastruktur aus Ticket/Seed extrahieren.
+  v0.23.0 alshistorical-commit veröffentlicht;1091 Tests/100% Coverage, main-/Tag-CI Ubuntu/macOS grün.
 - [ ] Importprovenienz neutralisieren, externen Formatadapter kompatibel ausgliedern.
 - [ ] Funktionsmodule explizit aktivierbar registrieren.
 - [ ] Organisationen/Kontakte/Kundenkontexte mit Isolation und Zuordnungen prüfen.
