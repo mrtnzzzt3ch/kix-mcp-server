@@ -177,7 +177,8 @@
 - [x] Struktur-/Größen-/Dateigrenzen, kontrollierte Fehler, keine Rohwerte in STDOUT.
 - [x] Skill-Konflikte, Kali-Betriebsgrenze und fehlende Asset–Asset-/FAQ-/ITSM-Verträge dokumentiert.
 - [x] 963 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
-- [ ] Release- und tatsächlichen CI-Nachweis nach Veröffentlichung ergänzen.
+- [x] v0.20.0 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
+  Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
 - [ ] Producer-Exportadapter und lesenden Bestandsabgleich mit Klassen-/Feldmapping entwickeln.
 ## Weitere Reihenfolge
 

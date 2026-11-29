@@ -65,7 +65,7 @@ docs/cmdb-intake.md, docs/use-case-readiness.md, docs/integration-validation.md.
   keine internen Inventarwerte oder Zugangsdaten übernehmen.
 - [x] Synthetisches gültiges JSON-Beispiel, CLI-Ergebnis und die fehlenden Producer-Adapter erklären.
 - [x] locked Sync, Ruff Check/Format, pytest --cov, Build; unabhängige Nachprüfung.
-- [ ] Geprüften Schritt automatisch committen/main fast-forward/tag/push/CI; tatsächliche
+- [x] Geprüften Schritt automatisch committen/main fast-forward/tag/push/CI; tatsächliche
   Ergebnisse nachtragen, erforderlichen Doku-Folgecommit ebenfalls prüfen. Kein Retag.
 
 ## Ausführungsnachweis
@@ -75,3 +75,4 @@ Gesamtsuite 963 Tests/100 % Coverage, Ruff und Build erfolgreich; unabhängige P
 Ruling: Neuer normalisierter JSON-Vertrag statt implizitem Import des noch nicht stabilen
 Skill-YAML-/Python-Formats; dadurch bleiben Producer-Adapter ein expliziter Folgeschritt.
 Nutzerentscheidung zur CMDB-Führung während der Arbeit erfasst und in Spec/Doku übernommen.
+Release v0.20.0 als historical-commit veröffentlicht; main-/Tag-CI auf Ubuntu/macOS erfolgreich.
