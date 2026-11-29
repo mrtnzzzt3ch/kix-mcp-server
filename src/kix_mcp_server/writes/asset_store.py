@@ -20,7 +20,17 @@ from kix_mcp_server.models.write_plans import PlanApproval
 DIRECTORY = Path(".kix-mcp-writes/assets")
 
 
+def directory():
+    from kix_mcp_server.write_storage import asset_directory
+
+    return asset_directory(DIRECTORY)
+
+
 def settings(operation: str) -> AssetWriteSettings:
+    from kix_mcp_server import workbench_config
+
+    if workbench_config._active is not None:
+        workbench_config.require_operation(operation)
     switch = AssetWriteSwitch()
     if not switch.enabled or not getattr(
         switch, "asset_create_enabled" if operation == "create_asset" else "asset_update_enabled"
@@ -31,13 +41,13 @@ def settings(operation: str) -> AssetWriteSettings:
 
 def path_for(plan_id: str) -> Path:
     PlanApproval(plan_id=plan_id, sha256="0" * 64)
-    return DIRECTORY / f"{plan_id}.json"
+    return directory() / f"{plan_id}.json"
 
 
 @contextmanager
 def file_lock(key: str):
-    secure_directory(DIRECTORY)
-    path = DIRECTORY / f"{key}.lock"
+    secure_directory(directory())
+    path = directory() / f"{key}.lock"
     reject_symlinks(path)
     descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, "r+b") as stream:
@@ -66,7 +76,7 @@ def locked_plan(plan_id: str):
 def target_guard(target_url: str, operation: str, target: int):
     key = "target-" + fingerprint([target_url.rstrip("/"), operation, target])
     with file_lock(key):
-        pending = DIRECTORY / f"{key}.pending.json"
+        pending = directory() / f"{key}.pending.json"
         if pending.exists() or pending.is_symlink():
             read_private(pending)
             raise KixError("Asset target has an unresolved outcome; manual review required.")
@@ -75,7 +85,12 @@ def target_guard(target_url: str, operation: str, target: int):
 
 def check(stored: StoredAssetPlan, sha256: str, config: AssetWriteSettings) -> None:
     p = stored.proposal
-    settings(p.operation)  # re-read opt-in before approval and again after network preflight
+    from kix_mcp_server import workbench_config
+    from kix_mcp_server.write_storage import validate_plan_binding
+
+    validate_plan_binding(p.local_binding, p.operation)
+    if workbench_config._active is None:
+        settings(p.operation)  # legacy opt-in recheck
     if (
         fingerprint(p.model_dump(mode="json")) != sha256
         or p.target_url != config.base_url
@@ -110,6 +125,8 @@ def preview(stored: StoredAssetPlan) -> dict:
         state=stored.status,
         approval_required=True,
     )
+    if p.local_binding is not None:
+        result["local_binding"] = p.local_binding.model_dump()
     if p.intake is not None:
         result["intake"] = p.intake.model_dump(mode="json")
     if p.provenance is not None:
@@ -122,7 +139,7 @@ def persist(p: AssetProposal) -> dict:
     raw = stored.model_dump_json().encode()
     if len(raw) > 60000:
         raise KixError("Asset plan exceeds the private storage limit.")
-    secure_directory(DIRECTORY)
+    secure_directory(directory())
     fd = os.open(path_for(p.plan_id), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as out:
         out.write(raw)
@@ -138,11 +155,18 @@ def inspect_asset_plan(plan_id: str) -> dict:
 
 def approve_asset_plan(plan_id: str, sha256: str) -> dict:
     with locked_plan(plan_id) as (_, stored):
-        check(stored, sha256, settings(stored.proposal.operation))
+        from kix_mcp_server import workbench_config
+
+        config = (
+            workbench_config.policy_settings(stored.proposal.operation)
+            if workbench_config._active
+            else settings(stored.proposal.operation)
+        )
+        check(stored, sha256, config)
         if stored.status != "planned":
             raise KixError("Only an unused asset plan can be approved.")
         approval = PlanApproval(plan_id=plan_id, sha256=sha256)
-        path = DIRECTORY / f"{plan_id}.approval.json"
+        path = directory() / f"{plan_id}.approval.json"
         reject_symlinks(path)
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "w") as out:

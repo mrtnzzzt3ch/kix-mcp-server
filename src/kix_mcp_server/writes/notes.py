@@ -23,7 +23,7 @@ def snapshot(ticket: TicketDetails) -> NoteTarget:
 
 
 async def prepare_note(*, ticket_id: int, subject: str, body: str) -> NotePreview:
-    settings = service.settings_for_writing()
+    settings = service.settings_for_writing("add_note")
     if not settings.notes_enabled:
         raise KixError("Internal note writing is disabled locally.")
     subject = subject.strip()
@@ -47,7 +47,10 @@ async def prepare_note(*, ticket_id: int, subject: str, body: str) -> NotePrevie
     )
     async with TicketCreateClient(settings) as client:
         target = snapshot(await client.get_ticket(ticket_id))
+    from kix_mcp_server.workbench_config import current_binding
+
     proposal = NoteProposal(
+        local_binding=current_binding("add_note"),
         operation="add_note",
         plan_id=uuid.uuid4().hex,
         target_url=settings.base_url,
@@ -61,13 +64,13 @@ async def prepare_note(*, ticket_id: int, subject: str, body: str) -> NotePrevie
 
 
 async def add_note(plan_id: str, sha256: str) -> NoteReceipt:
-    settings = service.settings_for_writing()
+    settings = service.settings_for_writing("add_note")
     with service._locked(plan_id) as (path, stored):
         if not isinstance(stored.proposal, NoteProposal):
             raise KixError("This plan is not an internal note plan.")
         service._check(stored, sha256, settings)
         approval = PlanApproval.model_validate_json(
-            read_private(service.DIRECTORY / f"{plan_id}.approval.json")
+            read_private(service.directory() / f"{plan_id}.approval.json")
         )
         if approval.plan_id != plan_id or approval.sha256 != sha256:
             raise KixError("Local operator approval does not match this note plan.")

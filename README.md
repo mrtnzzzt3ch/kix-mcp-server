@@ -10,18 +10,19 @@ kein offizielles KIX-Produkt.
 | --- | --- |
 | KIX ist bereits per Claude-JSON eingerichtet | [Alten Eintrag sichern und zum Paket wechseln](docs/claude-migration.md) |
 | Ich richte KIX erstmals ein und möchte lesen | [Paket installieren](docs/installation.md#paket-installieren) |
-| Ich möchte Tickets oder Assets schreiben | [Schreibfunktionen einrichten](docs/write-setup.md) |
+| Ich möchte Tickets oder Assets schreiben | [Writer-Paket installieren und freigeben](docs/writer-package.md) |
 
-**Das aktuelle Paket ist ausschließlich ein Recherchepaket.** Schreibfunktionen gibt es
-bereits im Quellcode-Server; ihre komfortable Paketinstallation ist noch offen.
+**Ab 0.28.0 gibt es zwei Pakete:** KIX Recherche zum Lesen und KIX Änderungen für
+kontrollierte Schreibabläufe. Die lokale Freigabe bleibt unabhängig von Claude; der
+Prüfhelfer startet per Doppelklick in einem Terminalfenster.
 
 ## Schnell zum ersten Ergebnis
 
-Für **Claude Desktop auf macOS** gibt es ab **0.27.1** ein lokales Installationspaket.
+Für **Claude Desktop auf macOS** gibt es ab **0.28.0** ein lokales Installationspaket.
 KIX-Adresse und Lesekonto trägst du in einem Dialog ein. Kein Git-Checkout und keine
 Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hause bleiben.
 
-1. Das Paket `kix-mcp-server-0.27.1.mcpb` von der
+1. Das Paket `kix-mcp-server-0.28.0.mcpb` von der
    [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
    herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen → Erweiterte
@@ -48,8 +49,8 @@ Runtime-Installation, ein erreichbares KIX und ein gültiges TLS-Zertifikat sind
 
 Das **Desktop-Paket ist ein Rechercheprofil mit 25 Tools**. Geschäftsschreiben, FAQ-Artikel
 und Anhangsmetadaten sind dort gesperrt; Asset-Feldprofile und Kontakt-E-Mail-Ausgabe
-werden nicht aus bestehenden Konfigurationen übernommen. Für gezielte Attribute und
-Schreibabläufe die dokumentierte CLI-/Profilinstallation verwenden.
+werden nicht aus bestehenden Konfigurationen übernommen. Für Schreibabläufe das [separate Writer-Paket](docs/writer-package.md) verwenden; für
+gezielte Leser-Attribute weiterhin private Dateiprofile.
 
 Der normale Server bleibt über STDIO mit anderen MCP-Clients nutzbar. Funktionsmodule
 sind wählbar. Externe Audit-, Monitoring-, Deployment- und ERP-Projekte bleiben eigenständig.

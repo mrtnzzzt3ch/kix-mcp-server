@@ -18,6 +18,9 @@ def isolate_configuration_and_network(monkeypatch, tmp_path):
 
     monkeypatch.setattr(context, "_desktop_context", None)
     get_context.cache_clear()
+    from kix_mcp_server import workbench_config
+
+    monkeypatch.setattr(workbench_config, "_active", None)
 
     async def forbidden_http(*args, **kwargs):
         pytest.fail("Tests must use MockTransport, never a real HTTP connection")

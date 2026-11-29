@@ -482,3 +482,27 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   GUI-Installation und authentifizierte KIX-Nutzung getrennt als Live-Nachweis führen.
 - Entwickler-Toolkit ist vorerst ein Entwurf neben vorhandenen CLIs; kein globaler
   Sicherheits-Bypass. Neue Import-/Export-/Generator-Schreiboperationen separat spezifizieren.
+
+## Getrennte Writer-Workbench 0.28
+
+- Eigenes Paket KIX Änderungen: zehn vorhandene Write-Tools plus kix_writer_info, keine
+  Recherchetools/server_info/Approval-Funktion. Recherchepaket und Legacy-CLI erhalten.
+- Nur explizite private JSON-Profile und separat vom Host übergebenes Passwort. Keine
+  env/dotenv/Seed-/Leserkonto-Fallbacks. Aktive Funktionen benötigen geprüfte vollständige
+  Profile; unbekannte/duplizierte Felder, falsche Pfade und Zielwechsel blockieren vor Auth.
+- Gemeinsame private macOS-Workbench außerhalb des Checkouts/Pakets. Resolver statt chdir;
+  alle Plan-/Approval-/Pending-/Zielsperrpfade gemeinsam verwenden, keine Versions- oder
+  Kontext-Unterablage für Zielsperren. Bestehende DIRECTORY/CWD-Verträge ohne Opt-in erhalten.
+- Optionale local_binding an Vorschlägen: workspace_id/context_id/kanonischer Profilhash.
+  None vollständig ausschließen, historische Digests unverändert. Fremde/ungebundene Pläne
+  nicht in Workbench ausführen; gebundene nicht über Legacy-Ausführung übernehmen.
+- Lokaler Helfer: vollständig offline, interaktives Terminal, tatsächliche vollständige
+  gespeicherte Payload, Steuerzeichen escaped, unabhängige ausdrückliche Einzelfreigabe.
+  Gequoteter Launcher verwendet installierten Interpreter ohne Secrets/Businessdaten in
+  Argumenten. Kein HTTP-/MCP-Approval, kein automatischer Browser-/Terminalstart aus Prepare.
+- Geheimnisse nicht in Profile/Launcher/Logs schreiben. Sensible Hostfelder können in
+  erweiterten Hostdetails sichtbar sein. Shell-/Datei-/UI-Steuerung ist separate Vertrauensgrenze.
+- Updates erhalten Workspaceidentität/Journale/Sperren. Alte Ablagen nicht automatisch
+  migrieren, löschen oder reparieren. Vor Umstieg unklare alte Writer-Ausgänge klären.
+- Neue Paket-/TTY-/Mock-Tests sind kein echter GUI-/KIX-Schreibpilot. Neue Live-Writes
+  weiterhin nur nach konkreter operationsbezogener Freigabe und Prüfung der Nebenwirkungen.

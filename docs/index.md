@@ -5,8 +5,8 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
 | Ich möchte … | Hier beginnen |
 | --- | --- |
 | Vom bisherigen Claude-JSON-Eintrag zum Paket wechseln | [Umstieg mit privater Sicherung](claude-migration.md) |
-| Das geplante Writer-Paket verstehen | [Ablauf und Architektur für 0.28](writer-workbench-design.md) |
-| Schreibfunktionen einrichten | [Writer-Einrichtung von Anfang bis Freigabe](write-setup.md) |
+| Writer-Paket installieren und Änderungen freigeben | [KIX Änderungen – Schritt für Schritt](writer-package.md) |
+| Den bisherigen Writer ohne Paket weiterverwenden | [Quellcode-/CLI-Einrichtung](write-setup.md) |
 | Claude mit KIX verbinden | [Installation](installation.md) |
 | Den ersten echten Durchlauf prüfen | [Desktop-Live-Pilot](desktop-live-pilot.md) |
 | Eine Verbindung oder fehlende Rechte untersuchen | [Verbindungsdiagnose](connection-diagnostics.md) |

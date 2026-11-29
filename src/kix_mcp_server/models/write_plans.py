@@ -6,10 +6,14 @@ from pydantic import Field, HttpUrl
 
 from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
+from kix_mcp_server.models.local_binding import LocalPlanBinding
 from kix_mcp_server.models.states import StateDefinition, StateReceipt
 
 
 class TicketProposal(StrictModel):
+    local_binding: LocalPlanBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl
     writer_login: str
@@ -29,6 +33,9 @@ class NoteTarget(StrictModel):
 
 
 class NoteProposal(StrictModel):
+    local_binding: LocalPlanBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     operation: Literal["add_note"]
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl
@@ -48,6 +55,9 @@ class StateTarget(NoteTarget):
 
 
 class StateProposal(StrictModel):
+    local_binding: LocalPlanBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     operation: Literal["set_state"]
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl
@@ -78,6 +88,9 @@ class PlanApproval(StrictModel):
 
 
 class TicketPreview(StrictModel):
+    local_binding: LocalPlanBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     plan_id: str
     sha256: str
     target_url: HttpUrl

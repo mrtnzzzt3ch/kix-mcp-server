@@ -11,7 +11,8 @@ Danach installieren wir **KIX Recherche** und prüfen diese neue Verbindung eind
 Andere MCP-Server und Claude-Einstellungen bleiben erhalten. Repository, `.env`, `.env.write`
 und lokale Schreibjournale werden weder verschoben noch gelöscht.
 
-**Vorher wissen:** Das Paket bietet Recherche. Wer bisher Schreibtools oder freigegebene
+**Vorher wissen:** Diese Umstiegsanleitung behandelt das Recherchepaket. Das separate
+[Writer-Paket ab 0.28](writer-package.md) hat eine eigene Einrichtung. Wer bisher Schreibtools oder freigegebene
 Asset-Attribute verwendet, erhält diese nicht automatisch über das Paket. Dafür bleibt der
 [separate Einrichtungsweg für Schreibfunktionen](write-setup.md) verfügbar. Dieser Test ist
 kein Ersatz für die bisherige vollständige Installation.
@@ -86,7 +87,7 @@ In einem **neuen Chat**:
 
 > Rufe ausschließlich server_info der Erweiterung KIX Recherche auf.
 
-Erwartet: Version 0.27.1, deine Kontextkennung, `business_writes: blocked` und STDIO.
+Erwartet: passende Paketversion, deine Kontextkennung, `business_writes: blocked` und STDIO.
 Die Version allein genügt nicht: Der alte Checkout kann dieselbe Version liefern.
 Danach mit [Verbindung und erstem Objektabruf](desktop-live-pilot.md#vier-schritte-in-claude)
 fortfahren. Fehlende Schreibtools sind im Recherchepaket beabsichtigt.

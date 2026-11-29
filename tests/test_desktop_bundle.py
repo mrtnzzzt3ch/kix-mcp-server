@@ -36,3 +36,17 @@ def test_schema_pin_matches_the_official_commit_original_bytes():
         "068557824c651d6d49b86ad132adeafe62ca788d918b3e1e2b224bf0f91320fd"
     )
     assert "70fe3b34cd6dff1b3bba046638edc72a6467a4fb" in script["SCHEMA_URL"]
+
+
+def test_writer_manifest_is_separate_and_has_no_approval_rpc():
+    manifest = json.loads((ROOT / "desktop/writer-manifest.json").read_text())
+    assert manifest["name"] == "kix-mcp-writer"
+    assert manifest["display_name"] == "KIX Änderungen"
+    assert set(manifest["user_config"]) == {"context", "password", "profile"}
+    assert manifest["user_config"]["password"]["sensitive"]
+    assert manifest["user_config"]["profile"]["type"] == "file"
+    assert set(manifest["server"]["mcp_config"]["env"]) == {
+        "KIX_WORKBENCH_CONTEXT",
+        "KIX_WORKBENCH_PASSWORD",
+        "KIX_WORKBENCH_PROFILE",
+    }

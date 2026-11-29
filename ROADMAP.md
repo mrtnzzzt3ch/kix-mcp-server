@@ -29,8 +29,9 @@ sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
   aus geprüftem macOS-Tag-Artefakt veröffentlicht.
 - [x] Architektur und Umsetzungsplan für 0.28: eigenes Writer-Paket ohne doppelte Tools,
   gemeinsamer privater Speicher, gebundene Profile und unabhängiger Offline-Prüfhelfer.
-  [Bedienentwurf](docs/writer-workbench-design.md); noch keine Implementierung/Version 0.28.
-- [ ] Writer-Paket umsetzen und prüfen; zunächst Terminalhelfer statt zusätzlicher nativer GUI.
+  [Bedienentwurf](docs/writer-workbench-design.md); Architekturgrundlage der Umsetzung.
+- [x] 0.28: Writer-Paket, versiegeltes Profil, dauerhafte gemeinsame Ablage, lokale Planbindung
+  und unabhängiger Terminalhelfer implementiert; keine neuen KIX-Geschäftsoperationen.
 - [x] Direkter Doku-Einstieg für Altinstallation, Paket und Writer; bestehende Konfiguration gezielt sichern.
 - [ ] Entwickler-Toolkit: neutraler gezielter Import-/Exportvertrag und weitere Testdatenprofile.
   Entwurf: docs/developer-toolkit.md; bestehendes Ticket-Seed bleibt gesondert nutzbar.

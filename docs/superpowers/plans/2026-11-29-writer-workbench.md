@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans; native Umsetzung
 > mit einem unabhängigen Gesamt-Review vor Veröffentlichung. Dieser Plan dokumentiert
-> die nächste Implementierung; seine Aufgaben sind noch nicht umgesetzt.
+> die native Umsetzung; Ausführungsstand und Entscheidungen siehe Ledger unten.
 
 **Goal:** Bestehende KIX-Schreiboperationen ohne Checkout einrichten und unabhängig lokal freigeben.
 **Architecture:** Eigenes MCPB-Paket, versiegeltes Betreiberprofil, gemeinsame private Ablage,
@@ -42,13 +42,13 @@ asset_ops.py; tests/test_workbench_storage.py und bestehende Legacy-Digesttests.
 - `validate_plan_binding(binding) -> None`: Workbench fordert exakte aktive Bindung;
   Legacy-Ausführung akzeptiert nur ungebundene Pläne. Inspektion bleibt ohne Ausführung möglich.
 
-- [ ] RED: Defaultpfade/alte Hashes unverändert; alle direkten Schreibpfade nutzen Resolver;
+- [x] RED: Defaultpfade/alte Hashes unverändert; alle direkten Schreibpfade nutzen Resolver;
   zwei Profilkontexte/Prozesse teilen API-Zielsperre; fremde Workspace-/Kontext-/Policybindung
   blockiert. Symlink/0700/0600/Lock/unklares Pending über Neustart erhalten.
-- [ ] Tests rot ausführen; kleinste Resolver/Bindung implementieren; Tests grün ausführen.
-- [ ] Neue optionale Felder beim Persistieren binden und vor Approval/Request erneut prüfen.
+- [x] Tests rot ausführen; kleinste Resolver/Bindung implementieren; Tests grün ausführen.
+- [x] Neue optionale Felder beim Persistieren binden und vor Approval/Request erneut prüfen.
   Änderungen an `None`-Serialisierung durch eingefrorene alte Digest-Fixtures abfangen.
-- [ ] Kein alter Plan wird importiert; Abbruch meldet den notwendigen alten Betreiberabgleich.
+- [x] Kein alter Plan wird importiert; Abbruch meldet den notwendigen alten Betreiberabgleich.
 
 ## Task2: Striktes Profil und isolierte Writer-Konfiguration
 
@@ -65,11 +65,11 @@ create tests/test_workbench_config.py.
 - `workbench_settings(settings_cls) -> dict`: nur KIX_WRITE_-Settings und explizite aktive
   Operation; keine env/dotenv/secrets-Quellen konstruieren. Passwort nicht in repr/Fehler/Profil.
 
-- [ ] RED: Fremde env/.env.write/.env.seed ignorieren; ungültig/fehlend/oversize/doppelte
+- [x] RED: Fremde env/.env.write/.env.seed ignorieren; ungültig/fehlend/oversize/doppelte
   Schlüssel/falsche Klassenprofile vor Auth ablehnen. Inaktive Bereiche benötigen keine IDs.
-- [ ] RED: erster Ziel-/Kontobezug bleibt prozessgebunden; Profiländerung invalidiert alte
+- [x] RED: erster Ziel-/Kontobezug bleibt prozessgebunden; Profiländerung invalidiert alte
   Pläne; alle Recherchekontext-/Seed-/FAQ-/Attachment-Sperren bleiben bestehen.
-- [ ] Parser/Provider implementieren und Modelle gezielt an bestehende WriteSettings bzw.
+- [x] Parser/Provider implementieren und Modelle gezielt an bestehende WriteSettings bzw.
   AssetWriteSettings adaptieren; Tests grün einschließlich historischer Einstellungen.
 
 ## Task3: Lokaler Einrichtungs- und Freigabehelfer
@@ -83,13 +83,13 @@ create tests/test_workbench_config.py.
 - `run_review(argv=None) -> int`: ausschließlich interaktive lokale Einrichtung/Inspektion/
   Approval. Verwendet bestehende inspect/approve-Funktionen hinter strenger LocalPlanBinding.
 
-- [ ] RED: Einrichtung vollständig offline; keine vorhandene Datei ohne explizite Bestätigung
+- [x] RED: Einrichtung vollständig offline; keine vorhandene Datei ohne explizite Bestätigung
   ersetzen. Abbruch/EOF/non-TTY erzeugen keine Approval-Datei. Ungültige Eingabe erlaubt Korrektur.
-- [ ] RED: tatsächliche gespeicherte Payload vollständig anzeigen, Steuerzeichen neutralisieren;
+- [x] RED: tatsächliche gespeicherte Payload vollständig anzeigen, Steuerzeichen neutralisieren;
   keine Auth/externen Abrufe; abgelaufene/veränderte/unklare/fremde Pläne nicht freigeben.
-- [ ] RED: Update ändert nur Runtime-Verweis; fehlender Interpreter scheitert kontrolliert;
+- [x] RED: Update ändert nur Runtime-Verweis; fehlender Interpreter scheitert kontrolliert;
   Workspace-/Profile-/Pending-Dateien bleiben bytegetreu erhalten.
-- [ ] Helfer implementieren, bestehende CLI-Operationen weiterverwenden, Tests grün.
+- [x] Helfer implementieren, bestehende CLI-Operationen weiterverwenden, Tests grün.
 
 ## Task4: Eigenes Writer-MCPB und menschenlesbare Einrichtung
 
@@ -104,16 +104,16 @@ installation.md, index.md, ROADMAP.md, integration-validation.md und Versionsdat
   keine Credentials-Validierung/Auth und keine Aussage erfolgreicher KIX-Rechte.
 - Eindeutiger Writer-Paketname; keine Änderung/Überschreibung des Recherche-Releases 0.27.1.
 
-- [ ] RED: parallele Discovery beider Erweiterungen ohne Namensüberschneidung; keine geerbten
+- [x] RED: parallele Discovery beider Erweiterungen ohne Namensüberschneidung; keine geerbten
   Module; Tools mit deaktivierter Operation scheitern vor Auth. Modell darf keine lokale
   Genehmigung anfordern/ausführen oder Profildatei verändern.
-- [ ] RED: Paket-Allowlist ohne Secrets/Adapter/Pläne/Journale; offizielles gepinntes Schema;
+- [x] RED: Paket-Allowlist ohne Secrets/Adapter/Pläne/Journale; offizielles gepinntes Schema;
   extrahierte echte STDIO-Prozesse und offline Helferaufruf ohne Checkout/globales uv.
-- [ ] CLI-/Paketbau implementieren; Anfängerweg dokumentieren: installieren → Helfer/Profil
+- [x] CLI-/Paketbau implementieren; Anfängerweg dokumentieren: installieren → Helfer/Profil
   einrichten → Konto lokal konfigurieren → Prepare → Helfer prüfen/freigeben → Execute.
-- [ ] Legacy-Umstieg, Betrieb ohne fremdes Konto, Doppelbetrieb und Update/Runtimeverlust
+- [x] Legacy-Umstieg, Betrieb ohne fremdes Konto, Doppelbetrieb und Update/Runtimeverlust
   erklären. Tatsächliche API-ID-Prüfung bleibt Betreiberaufgabe; keine Vollautomatik behaupten.
-- [ ] Vollständige Pflichtchecks, beide Builds, Paket-/Runtime-Checks und unabhängiges Review.
+- [x] Vollständige Pflichtchecks, beide Builds, Paket-/Runtime-Checks und unabhängiges Review.
 - [ ] Funktionsversion erst nach Umsetzung/Prüfung veröffentlichen, Commit/main/Tag/Push/CI;
   Nachweise mit tatsächlichen Links nachtragen. Keine neuen Live-Writes ohne konkrete Freigabe.
 
@@ -123,3 +123,25 @@ Einen Vorschlag auf bekanntem synthetischem Ziel vorbereiten und lokal tatsächl
 Erst dann konkrete Freigabe für die ausgewählte einzelne Geschäftsoperation einholen.
 Nach Ausführung Rückprüfung/Quittung; keine automatische Wiederholung bei unklarem Ausgang.
 Diese Planungsfreigabe ist weder Schreibfreigabe noch bereits bestandener Pakettest.
+
+## Ausführungsledger
+
+- Umsetzung nativ im bestehenden Feature-Branch codex/writer-workbench-028; keine neue
+  Repository-/Worktree-Struktur. Kein KIX-Zugriff oder Lesen tatsächlicher Konfigurationssecrets.
+- RED/GREEN für neue Storage-/Profil-/Review-/Writer-/Manifest-Verträge dokumentiert durch
+  zunächst fehlende Module/Manifest, anschließend positive und negative synthetische Tests.
+- Ruling: Offline-Approval nutzt credentialfreie Policy-Objekte statt fingierter Passwörter.
+  Bestehende Geschäftsprüfungen bleiben gemeinsam; nur die Credentials-Erzeugung wird getrennt.
+- Ruling: Feld-/API-/Login-/ID-Eingaben im Helfer unmittelbar prüfen und Korrektur erlauben.
+  Deutsche Texte bleiben lesbar, Unicode-/Terminalsteuerzeichen werden escaped.
+- Echte entpackte Pakete starten über STDIO. Installierter Helfer läuft über ein tatsächliches
+  Terminal-Pseudogerät ohne Checkout/globales uv/Python; nur synthetisches deaktiviertes Profil.
+- Historische Digests/Default39/alte CWD- und CLI-Verträge bleiben grün. Zusätzliche Tests für
+  alle Netzvorbereitungen, Asset-Manipulation nach Anzeige und Launcher-Shellzeichen.
+- Erstes unabhängiges Review ohne belegten Sicherheitsdefekt/Blocker; Hinweise auf zusätzliche
+  Tests und Eingabekorrektur aufgenommen. Finale QA und Nachreview folgen vor Veröffentlichung.
+
+- Finale lokale QA:1288 Tests/100% Coverage,4351Statements/990Branches; beide Builds,
+  no-dev-Wheel-/Beispielgrenze und beide entpackten MCPBs samt tatsächlichem TTY-Helfer grün.
+- Abschließendes unabhängiges Nachreview ohne relevante Findings/Blocker. Keine KIX-Live-
+  Operationen oder echte private Konfiguration verwendet. Veröffentlichungsabschluss folgt.

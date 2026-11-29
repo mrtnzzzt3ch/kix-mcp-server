@@ -14,16 +14,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--offline", action="store_true", help="Use cached registry metadata only")
-    options = parser.parse_args()
+def build(kind, offline):
+    """Build one package; all inputs are explicit allowlisted repository artifacts."""
+    options = argparse.Namespace(offline=offline)
+
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     version = project["version"]
     wheel = ROOT / "dist" / f"kix_mcp_server-{version}-py3-none-any.whl"
     if not wheel.is_file():
         raise SystemExit("Build the current core wheel with uv build first.")
-    manifest = json.loads((ROOT / "desktop/manifest.json").read_text())
+    manifest = json.loads(
+        (
+            ROOT / ("desktop/writer-manifest.json" if kind == "writer" else "desktop/manifest.json")
+        ).read_text()
+    )
     if manifest["version"] != version:
         raise SystemExit("Manifest and project versions differ.")
     packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
@@ -48,9 +52,12 @@ def main():
             check=True,
         )
         (stage / "server").mkdir()
-        (stage / "server/main.py").write_text("from kix_mcp_server.desktop import main\n\nmain()\n")
+        module = "desktop_writer" if kind == "writer" else "desktop"
+        (stage / "server/main.py").write_text(
+            f"from kix_mcp_server.{module} import main\n\nmain()\n"
+        )
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-        output = ROOT / "dist" / f"kix-mcp-server-{version}.mcpb"
+        output = ROOT / "dist" / f"{manifest['name']}-{version}.mcpb"
         members = [
             "manifest.json",
             "pyproject.toml",
@@ -67,6 +74,15 @@ def main():
         digest = hashlib.sha256(output.read_bytes()).hexdigest()
         output.with_suffix(".mcpb.sha256").write_text(f"{digest}  {output.name}\n")
         print(f"Built {output.name}: {output.stat().st_size} bytes; SHA256 {digest}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", action="store_true", help="Use cached registry metadata only")
+    parser.add_argument("--kind", choices=("research", "writer", "both"), default="both")
+    options = parser.parse_args()
+    for kind in ("research", "writer") if options.kind == "both" else (options.kind,):
+        build(kind, options.offline)
 
 
 if __name__ == "__main__":

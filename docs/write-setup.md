@@ -1,10 +1,8 @@
-# Schreibfunktionen einrichten
+# Klassischer Writer: Quellcode und CLI
 
-**Kurzfassung:** Schreiben ist bereits implementiert. Das aktuelle Desktop-Paket **KIX
-Recherche** bietet dafür aber keinen Einrichtungsdialog und keine Schreibtools. Es gibt
-keinen Schalter, der das Paket nachträglich zum Writer macht. Dafür benötigst du derzeit
-den Quellcode-/CLI-Weg. Die komfortable Paketinstallation deckt somit noch nicht den
-vollständigen Funktionsumfang ab.
+Für die Installation **ohne Checkout und JSON-Eintrag**: [KIX Änderungen ab 0.28](writer-package.md).
+Diese Seite beschreibt den weiterhin unterstützten bisherigen Weg. Das Recherchepaket
+bleibt davon getrennt und bietet keine Schreibtools.
 
 ## Wähle deinen Weg
 
@@ -157,11 +155,6 @@ und keine Pending-Dateien löschen. Zuerst den tatsächlichen Zustand klären.
 
 ## Einordnung
 
-Die Trennung schützt den einfachen Rechercheeinsatz und erhält den bestehenden kontrollierten
-Writer-Vertrag. Der Gegenpunkt ist real: Wer beide Funktionen benötigt, hat heute noch zwei
-unterschiedlich bequeme Einrichtungswege. Ein vollständiges Writer-Paket braucht einen eigenen
-Dialog für Profile, private Ablage und unabhängige lokale Freigabe. Das ist ein offener
-Produktpunkt, keine Aufgabe, die Anwender durch Suchen lösen sollen.
-
-Geplanter vereinfachter Weg: [Writer-Paket und lokale Freigabe für 0.28](writer-workbench-design.md).
-Das ist ein Entwurf, noch kein installierbares Paket.
+Paket und Quellcode nutzen dieselben Geschäfts-/Freigabegrenzen. Alte Pläne und unklare
+Ergebnisse bleiben in ihrer bisherigen Ablage; [Umstieg und Betrieb](writer-package.md)
+erklären den Wechsel ohne automatische Migration.

@@ -13,9 +13,9 @@ from kix_mcp_server.writes import service
 @contextmanager
 def locked_target(target_url: str, ticket_id: int):
     key = hashlib.sha256(f"{target_url.rstrip('/')}\n{ticket_id}".encode()).hexdigest()
-    secure_directory(service.DIRECTORY)
-    lock = service.DIRECTORY / f"state-target-{key}.lock"
-    pending = service.DIRECTORY / f"state-target-{key}.pending.json"
+    secure_directory(service.directory())
+    lock = service.directory() / f"state-target-{key}.lock"
+    pending = service.directory() / f"state-target-{key}.pending.json"
     reject_symlinks(lock)
     descriptor = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, "r+b") as stream:

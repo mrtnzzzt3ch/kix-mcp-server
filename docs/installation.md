@@ -2,9 +2,13 @@
 
 **KIX schon per Claude-JSON eingerichtet?** Zuerst [den alten Eintrag sichern und
 gezielt deaktivieren](claude-migration.md). **Du möchtest schreiben?** Direkt zur
-[Writer-Einrichtung](write-setup.md); das Recherchepaket enthält keine Schreibtools.
+[Writer-Paket](writer-package.md); das Recherchepaket enthält keine Schreibtools.
 
 ## Claude Desktop auf macOS
+
+Zwei Pakete: **KIX Recherche** zum Lesen (diese Anleitung) und
+**[KIX Änderungen](writer-package.md)** zum kontrollierten Schreiben. Beide sind getrennt
+konfiguriert und bieten keine doppelten Toolnamen.
 
 Das Paket **KIX Recherche** installiert einen lokalen STDIO-Server. Du brauchst eine aktuelle
 Claude-Desktop-Version mit UV-Erweiterungen. Die lokal untersuchte Version **7.37095.0**
@@ -21,8 +25,8 @@ Kein Administratorkonto eintragen. Ein Paket kann fehlende KIX-Rechte nicht herb
 
 ### Paket installieren
 
-1. Die [Downloadseite für v0.27.1](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases) öffnen.
-2. Unter **Assets** die Datei `kix-mcp-server-0.27.1.mcpb` herunterladen; daneben liegt die
+1. Die [Downloadseite für v0.28.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases) öffnen.
+2. Unter **Assets** die Datei `kix-mcp-server-0.28.0.mcpb` herunterladen; daneben liegt die
    SHA-256-Prüfsumme. Alternativ das Artefakt `kix-desktop-macos` eines erfolgreichen
    Tag-CI-Laufs laden und das Artefakt-ZIP entpacken (dafür ist eine GitHub-Anmeldung nötig).
 3. In Claude **Einstellungen → Desktop-App → Erweiterungen verwalten** öffnen.
@@ -111,7 +115,9 @@ Runtime-Lock. Er benötigt normalerweise Netzwerk für Registry-Metadaten; bei v
 gefülltem Cache ist `scripts/build_desktop_bundle.py --offline` möglich. Die Prüfung lädt das offizielle, commit- und
 SHA-256-gepinnte MCPB-Schema, installiert nur das gesperrte Paketprojekt und prüft echte
 STDIO-Discovery sowie `server_info`. Sie ruft KIX nicht auf und installiert nicht in Claude.
-Ergebnis: `dist/kix-mcp-server-0.27.1.mcpb` samt Prüfsumme. Das Paket enthält das Core-Wheel,
+Ergebnis: `dist/kix-mcp-server-0.28.0.mcpb` und `dist/kix-mcp-writer-0.28.0.mcpb` samt Prüfsummen.
+Der Writer-Check startet zusätzlich den installierten Helfer in einem echten Terminal-Pseudogerät
+und erzeugt ausschließlich ein synthetisches, vollständig deaktiviertes Betreiberprofil. Das Paket enthält das Core-Wheel,
 Launcher, Manifest und Runtime-Lock, keinen Beispieladapter und keine lokale Konfiguration.
 
 ## Quellen und Nachweisgrenze

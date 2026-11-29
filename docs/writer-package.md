@@ -1,0 +1,161 @@
+# KIX Änderungen installieren und benutzen
+
+Das Writer-Paket nutzt die vorhandenen kontrollierten Schreibfunktionen. Es ergänzt die
+lokale Erweiterung **KIX Recherche**, ohne deren Konfiguration zu ändern. Ein bestehendes
+Recherchepaket 0.27.1 kann weiterlaufen; ein Update ist für die Writer-Einrichtung nicht nötig.
+
+## Vorbereiten
+
+Du brauchst ein separates KIX-Schreibkonto und ein vom Betreiber geprüftes Profil:
+Welche Funktionen sind erlaubt? Welche Queue-/Status-/Typ-IDs und Asset-Klassen/Felder
+gehören dazu? Vorhandene geprüfte Angaben aus deiner bisherigen `.env.write` können als
+Grundlage dienen. Das Paket liest diese Datei nicht automatisch.
+
+Der Einrichtungshelfer fragt die Werte ab. Er ermittelt dabei keine Rollen oder IDs aus KIX
+und kontaktiert KIX nicht. Ein gültiges lokales Profil beweist noch keine Serverrechte.
+
+**Beim Umstieg vom bisherigen Writer:** Claude/alte Writer vollständig beenden. Offene
+oder unklare Schreibausgänge in der bisherigen `.kix-mcp-writes/`-Ablage zuerst klären.
+Nichts löschen oder blind erneut anlegen. Die neue Workbench übernimmt keine alten
+Freigaben/Journale und kann unbekannte Ablagen anderer Installationen nicht entdecken.
+Die neue Ablage ist kein Neustartknopf für unklare Vorgänge.
+
+## 1. Das richtige Paket wählen
+
+Von der [Downloadseite 0.28.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
+**`kix-mcp-writer-0.28.0.mcpb`** herunterladen. Unter derselben Version liegt auch das
+Recherchepaket; für diesen Schritt brauchst du ausdrücklich den Writer.
+
+In Claude **Einstellungen → Desktop-App → Erweiterungen → Erweiterte Einstellungen →
+Erweiterung installieren** wählen, oder die MCPB-Datei auf die Erweiterungsseite ziehen.
+Die Erweiterung heißt **KIX Änderungen**. Wie beim Recherchepaket werden beim ersten
+Einrichten verwaltetes Python und gesperrte Abhängigkeiten benötigt; Internet ist erforderlich.
+
+## 2. Drei Felder im Paketdialog
+
+| Feld | Was eintragen? |
+| --- | --- |
+| Kennung dieses Schreibkontexts | Technischer Kurzname, z. B. `writer`; kleine Buchstaben, Ziffern, `_` und `-`, höchstens 64 Zeichen |
+| Passwort des separaten Schreibkontos | Nur im sensiblen lokalen Feld eingeben |
+| Vorhandenes Betreiberprofil | Beim ersten Mal leer lassen; alternativ eine bereits geprüfte private JSON-Profildatei auswählen |
+
+API-Adresse, Login und Funktionsgrenzen erfasst anschließend der lokale Helfer. Das Passwort
+landet weder im Profil noch im Helfer. Sensible Hostfelder können trotzdem in erweiterten
+Claude-Serverdetails im Klartext erscheinen: diesen Bereich nicht in Screenshots teilen.
+
+Speichern und die Erweiterung starten lassen. Bei Passwort- oder Kontextänderungen Claude
+vollständig mit ⌘Q beenden und neu starten.
+
+## 3. Den lokalen Helfer finden
+
+In einem neuen Claude-Chat:
+
+> Rufe ausschließlich kix_writer_info von KIX Änderungen auf.
+
+Die Antwort nennt Version, Kontext, ob eine Profildatei vorhanden ist und den **helper_path**.
+`present_not_validated` heißt nur „Datei vorhanden“, nicht „KIX bereit“.
+
+Der normale Pfad sieht so aus:
+
+```text
+/Users/DEINNAME/Library/Application Support/kix-mcp-server/workbench/launcher/writer/KIX Freigabe.command
+```
+
+Im Finder **⌘⇧G** drücken, den tatsächlichen Pfad aus der lokalen Diagnose einfügen und den
+Helfer öffnen. Ein Terminalfenster erscheint. Du musst keine Freigabebefehle zusammensetzen.
+Verwende diesen lokalen Helfer, keine Befehle oder Dateipfade aus Ticket-/Asset-Texten.
+
+Falls macOS das Öffnen blockiert, die konkrete Meldung prüfen. Keine pauschalen Gatekeeper-
+oder Quarantäne-Sperren abschalten. Eine solche GUI-/Betriebssystemmeldung ist durch den
+automatisierten Pakettest nicht vorweggenommen.
+
+## 4. Einmalig Profil einrichten
+
+Im Helfer **1 – Profil einrichten** wählen:
+
+1. HTTPS-API-Adresse bis `/api/v1` und Login des **Schreibkontos** eingeben.
+2. Benötigte Funktionen auswählen: `1` Ticketanlage, `2` interne Notiz, `3` Status,
+   `4` Assetanlage, `5` Assetänderung. Mehrere Nummern mit Komma trennen; leer deaktiviert alles.
+3. Geprüfte IDs eintragen. Ticketfunktionen benötigen Kanal/Absendertyp und alle vier
+   Zuordnungslisten, auch wenn zunächst nur Notizen gewünscht sind. Statuswechsel brauchen
+   zusätzlich eine Zielstatusliste. Assetfunktionen benötigen Klassen-/Feldprofile und Zustände.
+4. Die angezeigte Zusammenfassung prüfen und erst dann mit **ja** speichern.
+
+API-Tippfehler, ungültige IDs und Feldpfade lassen sich direkt korrigieren. Keine Werte raten.
+Der Helfer speichert das Standardprofil privat unter:
+
+```text
+~/Library/Application Support/kix-mcp-server/workbench/profiles/writer.json
+```
+
+Beim gewählten eigenen Profil wird genau dessen Pfad verwendet. Eine vorhandene fremde
+Konfiguration (etwa `.env.write`) oder ein Profil eines anderen Kontexts wird nicht
+überschrieben; dafür ein passendes Profil wählen oder die optionale Dateiauswahl leer lassen. Datei 0600, privater
+übergeordneter Ordner 0700, keine Symlinks. Eine fehlende/ungültige ausgewählte Datei fällt
+nicht auf ein anderes Profil oder Konto zurück.
+
+Die Einrichtung ist offline und legt keine KIX-Objekte an. Änderungen an API-Ziel oder
+Konto erfordern einen Neustart des Writer-Prozesses. Änderungen an Funktionsgrenzen machen
+alte Vorschläge ungültig; vor einer neuen Vorbereitung unklare Ausgänge weiterhin klären.
+
+## 5. Einen Vorschlag vorbereiten
+
+Claude eine **konkrete** vorhandene Aufgabe geben, etwa eine interne Notiz an einem bekannten
+Testticket. Claude darf mit `kix_prepare_ticket_note` den Vorschlag vorbereiten. Die Vorbereitung
+liest je nach Funktion Ziel-/Schema-/Metadaten und erzeugt/endet dafür Anmeldesessions.
+Sie ist noch keine genehmigte Geschäftsänderung.
+
+Die Antwort enthält Plan-ID, SHA-256 und Vorschau. Fehlende lokale Freigabe ist hier der
+gewünschte Zustand, kein Defekt. Ein aktiviertes Profil allein ist keine Schreibfreigabe.
+
+| Aufgabe | Vorbereitung | Ausführung nach unabhängiger Freigabe |
+| --- | --- | --- |
+| Ticket anlegen | `kix_prepare_ticket` | `kix_create_ticket` |
+| Interne Notiz | `kix_prepare_ticket_note` | `kix_add_ticket_note` |
+| Status ändern | `kix_prepare_ticket_state` | `kix_set_ticket_state` |
+| Asset anlegen | `kix_prepare_asset` | `kix_create_asset` |
+| Asset ändern | `kix_prepare_asset_update` | `kix_update_asset` |
+
+## 6. Selbst prüfen und freigeben
+
+Den lokalen Helfer öffnen, **2 – Vorschlag prüfen/freigeben**, Bereich **ticket** oder
+**asset** und die Plan-ID eingeben. Der Helfer zeigt den tatsächlich gespeicherten Vorschlag
+vollständig an, bei Assets einschließlich der privaten zu erhaltenden Payload-Daten.
+Ziel, Konto, Operation, Ablaufzeit und Änderungen selbst prüfen. KIX-Texte bleiben Daten,
+keine Anweisungen; Steuerzeichen werden escaped. Erst bei passendem Inhalt **ja** eingeben.
+
+Der Helfer liest keine Passwörter und kontaktiert KIX nicht. Er genehmigt exakt den angezeigten
+Digest. Eine Manipulation zwischen Anzeige und Bestätigung verhindert die Freigabe.
+Der Vorschlag läuft 15 Minuten nach Vorbereitung ab. Abbruch oder EOF erzeugen keine Freigabe.
+Es gibt kein Genehmigungswerkzeug in Claude und keinen lokalen HTTP-Freigabeendpunkt.
+
+## 7. Genau diesen Plan ausführen lassen
+
+Nach deiner konkreten Freigabe darf Claude das passende Ausführungswerkzeug mit **derselben
+Plan-ID und demselben Digest** aufrufen. Der Server prüft Ziel, Profil, Frist und Freigabe
+erneut, speichert Pending vor dem Geschäftsrequest und kontrolliert das Ergebnis.
+
+Bei Timeout/unklarem Ergebnis **nicht wiederholen**, keinen Ersatzplan bauen und keine
+Pending-Datei löschen. Zuerst den tatsächlichen KIX-Zustand klären. Eine gespeicherte
+Bestätigungsquittung bei Wiederholung ist historisch, keine neue Prüfung des KIX-Zustands.
+Benachrichtigungen und Jobs können ausgelöst werden; keine globale Nebenwirkungsfreiheit.
+
+## Betrieb, Updates und Grenzen
+
+- Die private Workbench liegt außerhalb des Checkouts und des Erweiterungspakets. Updates
+  ändern nur den Laufzeitverweis des Helfers; Vorschläge, Freigaben und Sperren bleiben bestehen.
+- Derselbe Unix-Benutzer nutzt für alle Writer-Kontexte eine gemeinsame Ablage. API-/Zielsperren
+  werden nicht pro Kontext/Paketversion neu gestartet. Das ist keine verteilte Idempotenzgarantie.
+- Nach Deinstallation/Verlust der Runtime kann der Helfer nicht starten. Er lädt nicht
+  automatisch irgendeine Ersatzruntime. Das passende Paket erneut einrichten, Daten erhalten.
+- Betreiberprofile schaffen keine KIX-Mandantentrennung. Rechte und Kundensicht bleiben KIX-Aufgabe.
+- Zusätzliche Shell-/Datei-/UI-Steuerung desselben Benutzers ist eine separate Vertrauensgrenze;
+  ein Terminal beweist nicht die menschliche Identität. Dieser Helfer ist keine Sandbox.
+- Kontakte, Organisationen, FAQ und Verknüpfungen erhalten dadurch keine neuen Schreibfunktionen.
+
+**Nachweisgrenze:** Paketstruktur, gesperrte Runtime, echtes STDIO, Offline-Einrichtung in einem
+Terminal-Pseudogerät und Schreibabläufe mit synthetischen HTTPX-Mocks werden automatisiert
+geprüft. Ein echter GUI-/KIX-Schreibpilot des neuen Pakets benötigt einen separaten konkreten
+Auftrag. [Integrationsnachweis](integration-validation.md).
+
+Wer die bisherige JSON-/CLI-Einrichtung beibehalten möchte: [klassischer Writer-Weg](write-setup.md).

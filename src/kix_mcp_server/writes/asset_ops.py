@@ -77,7 +77,10 @@ async def prepare_asset(
                 "@incident_state_id": {"before": None, "after": payload.InciStateID},
             }
         )
+        from kix_mcp_server.workbench_config import current_binding
+
         p = AssetProposal(
+            local_binding=current_binding("create_asset"),
             operation="create_asset",
             plan_id=uuid.uuid4().hex,
             target_url=config.base_url,
@@ -189,7 +192,10 @@ async def prepare_update(
                 changes[key] = {"before": before, "after": after}
         if not changes:
             raise KixError("Asset already has the proposed values; no write planned.")
+        from kix_mcp_server.workbench_config import current_binding
+
         p = AssetProposal(
+            local_binding=current_binding("update_asset"),
             operation="update_asset",
             plan_id=uuid.uuid4().hex,
             target_url=config.base_url,
@@ -219,7 +225,7 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
             raise KixError("Asset plan operation does not match this tool.")
         store.check(stored, sha256, config)
         approval = PlanApproval.model_validate_json(
-            read_private(store.DIRECTORY / f"{plan_id}.approval.json")
+            read_private(store.directory() / f"{plan_id}.approval.json")
         )
         if approval.plan_id != plan_id or approval.sha256 != sha256:
             raise KixError("Local approval does not match this asset plan.")
@@ -279,7 +285,7 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                 if fresh != config:
                     raise KixError("Asset write configuration changed during preflight.")
                 current_approval = PlanApproval.model_validate_json(
-                    read_private(store.DIRECTORY / f"{plan_id}.approval.json")
+                    read_private(store.directory() / f"{plan_id}.approval.json")
                 )
                 if current_approval != approval:
                     raise KixError("Asset approval changed during preflight.")

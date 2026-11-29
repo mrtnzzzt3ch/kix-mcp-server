@@ -34,7 +34,17 @@ from kix_mcp_server.writes.config import WriteSettings, WriteSwitch
 DIRECTORY = Path(".kix-mcp-writes")
 
 
-def settings_for_writing() -> WriteSettings:
+def directory():
+    from kix_mcp_server.write_storage import ticket_directory
+
+    return ticket_directory(DIRECTORY)
+
+
+def settings_for_writing(operation="create_ticket") -> WriteSettings:
+    from kix_mcp_server import workbench_config
+
+    if workbench_config._active is not None:
+        workbench_config.require_operation(operation)
     if not WriteSwitch().enabled:
         raise KixError("MCP ticket writing is disabled locally.")
     return WriteSettings()
@@ -48,14 +58,14 @@ def digest(proposal: TicketProposal | NoteProposal | StateProposal) -> str:
 def _path(plan_id: str) -> Path:
     # Validate here too: the CLI is not protected by MCP's argument validation.
     PlanApproval(plan_id=plan_id, sha256="0" * 64)
-    return DIRECTORY / f"{plan_id}.json"
+    return directory() / f"{plan_id}.json"
 
 
 @contextmanager
 def _locked(plan_id: str):
     path = _path(plan_id)
-    secure_directory(DIRECTORY)
-    lock = DIRECTORY / f"{plan_id}.lock"
+    secure_directory(directory())
+    lock = directory() / f"{plan_id}.lock"
     reject_symlinks(lock)
     descriptor = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, "r+b") as stream:
@@ -76,6 +86,10 @@ def _locked(plan_id: str):
 
 def _check(stored: StoredTicketPlan, sha256: str, settings: WriteSettings) -> None:
     proposal = stored.proposal
+    from kix_mcp_server.write_storage import validate_plan_binding
+
+    operation = getattr(proposal, "operation", "create_ticket")
+    validate_plan_binding(proposal.local_binding, operation)
     if (
         digest(proposal) != sha256
         or proposal.target_url != settings.base_url
@@ -142,7 +156,10 @@ def prepare_ticket(
             ),
         ),
     )
+    from kix_mcp_server.workbench_config import current_binding
+
     proposal = TicketProposal(
+        local_binding=current_binding("create_ticket"),
         plan_id=uuid.uuid4().hex,
         target_url=settings.base_url,
         writer_login=settings.username,
@@ -169,7 +186,7 @@ def persist_proposal(
     proposal: TicketProposal | NoteProposal | StateProposal,
 ) -> TicketPreview | NotePreview | StatePreview:
     stored = StoredTicketPlan(proposal=proposal)
-    secure_directory(DIRECTORY)
+    secure_directory(directory())
     path = _path(proposal.plan_id)
     # UUID name must never replace an existing plan.
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
@@ -187,13 +204,20 @@ def inspect_plan(plan_id: str) -> TicketPreview | NotePreview | StatePreview:
 
 
 def approve_plan(plan_id: str, sha256: str) -> TicketPreview | NotePreview | StatePreview:
-    settings = settings_for_writing()
+    from kix_mcp_server import workbench_config
+
     with _locked(plan_id) as (_, stored):
+        operation = getattr(stored.proposal, "operation", "create_ticket")
+        settings = (
+            workbench_config.policy_settings(operation)
+            if workbench_config._active
+            else settings_for_writing()
+        )
         _check(stored, sha256, settings)
         if stored.status != "planned":
             raise KixError("Only an unused ticket plan can be approved.")
         approval = PlanApproval(plan_id=plan_id, sha256=sha256)
-        path = DIRECTORY / f"{plan_id}.approval.json"
+        path = directory() / f"{plan_id}.approval.json"
         reject_symlinks(path)
         descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(descriptor, "w") as output:
@@ -210,7 +234,7 @@ async def create_ticket(plan_id: str, sha256: str) -> TicketCreationReceipt:
             raise KixError("This plan is not a ticket creation plan.")
         _check(stored, sha256, settings)
         approval = PlanApproval.model_validate_json(
-            read_private(DIRECTORY / f"{plan_id}.approval.json")
+            read_private(directory() / f"{plan_id}.approval.json")
         )
         if approval.plan_id != plan_id or approval.sha256 != sha256:
             raise KixError("Local operator approval does not match this ticket plan.")

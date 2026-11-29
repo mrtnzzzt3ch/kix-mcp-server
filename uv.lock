@@ -542,7 +542,7 @@ wheels = [
 
 [[package]]
 name = "kix-mcp-server"
-version = "0.27.1"
+version = "0.28.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
@@ -583,7 +583,7 @@ dev = [
 
 [[package]]
 name = "kix-systemanalyse-adapter"
-version = "0.1.3"
+version = "0.1.4"
 source = { editable = "examples/systemanalyse-adapter" }
 dependencies = [
     { name = "kix-mcp-server" },

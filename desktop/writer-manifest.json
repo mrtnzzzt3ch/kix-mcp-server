@@ -1,0 +1,63 @@
+{
+  "manifest_version": "0.4",
+  "name": "kix-mcp-writer",
+  "display_name": "KIX Änderungen",
+  "version": "0.28.0",
+  "description": "Geprüfte Ticket- und Asset-Änderungen mit unabhängiger lokaler Freigabe vorbereiten und ausführen.",
+  "author": {
+    "name": "kix-mcp-server contributors"
+  },
+  "homepage": "https://github.com/mrtnzzzt3ch/kix-mcp-server",
+  "server": {
+    "type": "uv",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--locked",
+        "--no-dev",
+        "server/main.py"
+      ],
+      "env": {
+        "KIX_WORKBENCH_CONTEXT": "${user_config.context}",
+        "KIX_WORKBENCH_PASSWORD": "${user_config.password}",
+        "KIX_WORKBENCH_PROFILE": "${user_config.profile}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "user_config": {
+    "context": {
+      "type": "string",
+      "title": "Kennung dieses Schreibkontexts",
+      "description": "Technischer Kurzname, z. B. writer. Kleine Buchstaben, Ziffern, _ und -; höchstens 64 Zeichen.",
+      "default": "writer",
+      "required": true
+    },
+    "password": {
+      "type": "string",
+      "title": "Passwort des separaten Schreibkontos",
+      "description": "Nur lokal eingeben. API-Adresse, Login und erlaubte Funktionen werden im privaten Betreiberprofil über den lokalen Helfer eingerichtet.",
+      "sensitive": true,
+      "required": true
+    },
+    "profile": {
+      "type": "file",
+      "title": "Vorhandenes Betreiberprofil (optional)",
+      "description": "Bei der ersten Einrichtung leer lassen. Dann richtet der lokale Helfer das private Standardprofil ein. Eine ausgewählte Datei wird niemals durch einen anderen Profilpfad ersetzt.",
+      "required": false,
+      "default": ""
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin"
+    ],
+    "runtimes": {
+      "python": ">=3.13,<3.14"
+    }
+  }
+}

@@ -59,6 +59,13 @@ class ReaderFileSource(EnvSettingsSource):
 
 class ContextSettings(BaseSettings):
     def __init__(self, **values):
+        from kix_mcp_server import workbench_config
+
+        if workbench_config._active is not None:
+            if values:
+                raise ContextConfigurationError("Workbench settings cannot be overridden locally.")
+            BaseModel.__init__(self, **workbench_config.settings_values(type(self)))
+            return
         context = get_context()
         if context is None:
             super().__init__(**values)

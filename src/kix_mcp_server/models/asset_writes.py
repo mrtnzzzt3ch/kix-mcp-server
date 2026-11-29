@@ -6,6 +6,7 @@ from pydantic import Field, HttpUrl, JsonValue, field_validator, model_validator
 
 from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
+from kix_mcp_server.models.local_binding import LocalPlanBinding
 from kix_mcp_server.models.provenance import ChangeProvenance
 
 
@@ -24,6 +25,9 @@ class AssetVersionPayload(StrictModel):
 
 
 class AssetProposal(StrictModel):
+    local_binding: LocalPlanBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     operation: Literal["create_asset", "update_asset"]
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl

@@ -56,3 +56,12 @@ sind erfolgreich; Listen-/Detailidentitäten und gemeinsame Felder passen. Das i
 separater KIX-Start-/Pro-Vergleich und kein Windows-/Linux-Desktop-Nachweis. Weitere
 Objektdetails und erfolgreiche Session-Bereinigung sind damit nicht belegt.
 [Prüfquelle und Grenzen](integration-validation.md).
+
+## Writer-Paket 0.28.0
+
+Elf separate Tools, Profil-/Speicher-/Freigabegrenzen und bestehende Geschäftsabläufe
+mit synthetischen Mocks geprüft. Beide Pakete mit echtem entpacktem STDIO-Prozess;
+Writer-Helfer in einem tatsächlichen Terminal-Pseudogerät offline eingerichtet.
+Kein neuer Claude-GUI-/KIX-Schreibnachweis und keine neue Editions-/Windows-Garantie.
+Das Recherchepaket 0.27.1 bleibt als bestehendes Release unverändert.
+[Einrichtung und Nachweisgrenzen](writer-package.md).

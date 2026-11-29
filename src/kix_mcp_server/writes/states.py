@@ -30,7 +30,7 @@ def supported(state: StateDefinition) -> None:
 
 
 def settings_for_state_change():
-    settings = service.settings_for_writing()
+    settings = service.settings_for_writing("set_state")
     if not settings.state_change_enabled:
         raise KixError("Ticket state changes are disabled locally.")
     return settings
@@ -54,7 +54,10 @@ async def prepare_state(*, ticket_id: int, state_id: int) -> StatePreview:
                 raise KixError("Ticket already has the requested state; no change proposed.")
             state = await client.get_state(state_id)
             supported(state)
+    from kix_mcp_server.workbench_config import current_binding
+
     proposal = StateProposal(
+        local_binding=current_binding("set_state"),
         operation="set_state",
         plan_id=uuid.uuid4().hex,
         target_url=settings.base_url,
@@ -77,7 +80,7 @@ async def set_state(plan_id: str, sha256: str) -> StateReceipt:
         service._check(stored, sha256, settings)
         supported(proposal.new_state)
         approval = PlanApproval.model_validate_json(
-            read_private(service.DIRECTORY / f"{plan_id}.approval.json")
+            read_private(service.directory() / f"{plan_id}.approval.json")
         )
         if approval.plan_id != plan_id or approval.sha256 != sha256:
             raise KixError("Local operator approval does not match this state plan.")

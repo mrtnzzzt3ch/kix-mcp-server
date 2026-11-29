@@ -745,3 +745,12 @@ bestehende Objekt-/Rechte-/Projektionsgrenzen bleiben erhalten. FAQ-Artikel und 
 metadaten sind in diesem Desktop-Profil ausgeschlossen. MCPB-Hostquellen und Paket-/Live-
 Nachweisgrenzen stehen in [Installation](installation.md#quellen-und-nachweisgrenze) und
 [Integrationsnachweis](integration-validation.md).
+
+## 0.28: Writer-Paket und lokale Freigabe
+
+Keine neuen KIX-Endpunkte, Methoden, Parameter oder Response-Felder. Das separate Paket
+komponiert ausschließlich die vorhandenen fünf Prepare-/Execute-Verträge für Tickets,
+Notizen, Status und Assets. local_binding, Betreiberprofil und Workspaceidentität sind
+lokale Datenmodelle und werden nicht an KIX als zusätzliche Payload-Felder gesendet.
+Die bisherigen API-/Snapshot-/Schema-/Rückprüfungen gelten weiter; ein vorbereitetes
+Profil ist kein Nachweis effektiver KIX-Rechte oder globaler Nebenwirkungsfreiheit.

@@ -1,6 +1,8 @@
 # So soll das Writer-Paket bedienbar werden
 
-**Entwurf für 0.28 — noch nicht verfügbar.** Der bestandene Recherchepilot bleibt bei 0.27.1.
+**Ursprünglicher Entwurf für 0.28.** Die Umsetzung und aktuelle Bedienung stehen unter
+[KIX Änderungen](writer-package.md). Der frühere Recherche-Live-Pilot bestätigt weiterhin 0.27.1,
+keinen neuen Writer-Live-Pilot.
 Die [heutige Writer-Einrichtung](write-setup.md) ist weiterhin der funktionierende Weg.
 
 ## Der geplante Ablauf
