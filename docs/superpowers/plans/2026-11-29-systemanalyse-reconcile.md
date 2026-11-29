@@ -54,7 +54,7 @@ docs/cmdb-systemanalyse-bridge.md, examples/, README/ROADMAP/AGENTS/API-/Integra
 - [x] CLI export-systemanalyse/compare lazy ergänzen; bisheriger inspect-Pfad bleibt offline.
 - [x] Echte CLI-Prozesse und Mock-Abgleich, Beispiel-Digests und lokale Dokumentlinks prüfen.
 - [x] locked Sync, Ruff, volle pytest-Coverage, Build und unabhängiges Review.
-- [ ] Dauerfreigabe: commit/main fast-forward/tag/push/CI, echte Ergebnisse nachtragen;
+- [x] Dauerfreigabe: commit/main fast-forward/tag/push/CI, echte Ergebnisse nachtragen;
   Doku-Folgecommit prüfen, keinen Tag umschreiben.
 
 ## Ausführungsnachweis
@@ -66,3 +66,4 @@ Zusätzlicher roter Test für sichtbare unverarbeitete Manifest-Beziehungen, dan
 126 fokussierte Tests; 1034 Gesamttests/100 % Coverage; Ruff/Build erfolgreich.
 Unabhängiges Review ohne Befunde. Fehlendes lokales Leserprofil nach konkreter Nutzerfreigabe
 auf zwei Felder ergänzt; technischer Live-Readback-Gesamtfluss erfolgreich, kein echter Skill-Lauf.
+Release v0.21.0 als historical-commit veröffentlicht; main-/Tag-CI auf Ubuntu/macOS erfolgreich.

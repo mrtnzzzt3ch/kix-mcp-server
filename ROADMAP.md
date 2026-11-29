@@ -188,7 +188,8 @@
 - [x] Aktuelle Version/Klassendefinition/Metadaten erneut geprüft; keine automatische Migration.
 - [x] Same/Unknown/NotProvided/FillCandidate/Conflict; keine Quellenwerte in STDOUT.
 - [x] 1034 Tests, 100 % Statement-/Branch-Coverage, Ruff, Build und unabhängige Nachprüfung.
-- [ ] Release-/CI-Nachweis nach Veröffentlichung ergänzen.
+- [x] v0.21.0 als historical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS erfolgreich.
+  Tatsächliche Lauf-Links im Integrationsnachweis ergänzt.
 - [ ] Echter Skill-Quelllauf und Delta→bestehende Schreibvorschau als Folgeschritt; keine Ausführung freigegeben.
 
 ## Weitere Reihenfolge
