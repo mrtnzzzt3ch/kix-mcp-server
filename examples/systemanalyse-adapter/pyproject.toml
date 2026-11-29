@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kix-systemanalyse-adapter"
-version = "0.1.4"
+version = "0.1.5"
 description = "Optional legacy YAML conversion example, not part of the KIX MCP server"
 requires-python = ">=3.13,<3.14"
-dependencies = ["kix-mcp-server>=0.24,<0.29", "pyyaml>=6.0.4,<7"]
+dependencies = ["kix-mcp-server>=0.24,<0.30", "pyyaml>=6.0.4,<7"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kix_systemanalyse_adapter"]

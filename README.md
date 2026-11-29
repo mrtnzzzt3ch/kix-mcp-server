@@ -22,7 +22,7 @@ Für **Claude Desktop auf macOS** gibt es ab **0.28.0** ein lokales Installation
 KIX-Adresse und Lesekonto trägst du in einem Dialog ein. Kein Git-Checkout und keine
 Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hause bleiben.
 
-1. Das Paket `kix-mcp-server-0.28.0.mcpb` von der
+1. Das Paket `kix-mcp-server-0.29.0.mcpb` von der
    [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
    herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen → Erweiterte

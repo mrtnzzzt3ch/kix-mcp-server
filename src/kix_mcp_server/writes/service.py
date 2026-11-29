@@ -85,6 +85,8 @@ def _locked(plan_id: str):
 
 
 def _check(stored: StoredTicketPlan, sha256: str, settings: WriteSettings) -> None:
+    if stored.status == "closed_not_written":
+        raise KixError("This note plan is permanently closed; no approval or execution allowed.")
     proposal = stored.proposal
     from kix_mcp_server.write_storage import validate_plan_binding
 

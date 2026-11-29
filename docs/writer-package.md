@@ -22,8 +22,8 @@ Die neue Ablage ist kein Neustartknopf für unklare Vorgänge.
 
 ## 1. Das richtige Paket wählen
 
-Von der [Downloadseite 0.28.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
-**`kix-mcp-writer-0.28.0.mcpb`** herunterladen. Unter derselben Version liegt auch das
+Von der [Downloadseite 0.29.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
+**`kix-mcp-writer-0.29.0.mcpb`** herunterladen. Unter derselben Version liegt auch das
 Recherchepaket; für diesen Schritt brauchst du ausdrücklich den Writer.
 
 In Claude **Einstellungen → Desktop-App → Erweiterungen → Erweiterte Einstellungen →
@@ -159,3 +159,37 @@ geprüft. Ein echter GUI-/KIX-Schreibpilot des neuen Pakets benötigt einen sepa
 Auftrag. [Integrationsnachweis](integration-validation.md).
 
 Wer die bisherige JSON-/CLI-Einrichtung beibehalten möchte: [klassischer Writer-Weg](write-setup.md).
+
+
+## Wenn die Notizanlage fehlgeschlagen ist
+
+Bei `pending` nicht wiederholen, keinen Ersatzplan anlegen und nichts aus der Ablage
+löschen. Die gemeinsame Fehlermeldung für HTTP 401/403 verrät nicht, an welchem Request
+der Fehler entstand. Eine erfolgreiche Vorbereitung beweist keine Artikel-Anlagerechte.
+Für bestehende Tickets kann zusätzlich UPDATE auf dem konkreten Ticket erforderlich sein.
+
+Ab Writer **0.29.0** bietet der lokale Helfer **3 – Ausstehende Notiz abschließen**:
+
+1. Zuerst unabhängig mit ausreichenden KIX-Rechten alle Artikel des richtigen Tickets prüfen.
+   Bei unvollständiger Sicht, passender Notiz oder widersprüchlichem Befund nicht abschließen.
+2. Im Helfer Aktion `3` und die alte Plan-ID eingeben. Vollständigen Vorschlag und SHA-256 prüfen.
+3. Den konkreten Prüfbefund angeben: welches Ticket, welche Sicht, wann geprüft und was fehlt.
+   Keine Passwörter oder unnötigen personenbezogenen Daten eintragen.
+4. Nur bei belegtem Nichtanlegen mit `ja` bestätigen. Der Helfer arbeitet offline; er dokumentiert
+   deine Feststellung und bestätigt nicht selbst, dass KIX nichts geschrieben hat.
+
+Der alte Plan erhält `closed_not_written`, Zeitstempel, Befund und gebundenen Hash. Vorschlag,
+Journal und alte Freigabedatei bleiben erhalten. Die Ausführung und erneute Freigabe dieses
+Plans sind dauerhaft gesperrt. Ein Ablauf der ursprünglichen 15 Minuten verhindert den
+lokalen Abschluss nicht. Die aktuelle Workspace-/Kontext-/Profilbindung muss weiterhin passen.
+
+Diese Funktion gilt nur für ausstehende Workbench-Notizen **ohne gespeicherte Artikel-ID**.
+Bei bekannter Artikel-ID, anderen Operationen oder weiterhin unklarem Ergebnis bleibt die
+Sperre bestehen. Sie ist kein Retry-Schalter und kein allgemeiner Reparaturmodus. Nach
+geklärter Ursache kann ein frischer Vorschlag unabhängig geprüft und neu freigegeben werden.
+Die alte Freigabe wird niemals auf einen neuen Plan übertragen.
+
+**Update von 0.28.0:** Das Writer-Paket 0.29.0 installieren und Claude vollständig neu starten.
+Kontext und Profilauswahl beibehalten. `kix_writer_info` muss 0.29.0 melden. Danach den von
+dieser Diagnose genannten Helfer neu öffnen; bereits offene alte Terminalfenster schließen.
+Das Update erhält die gemeinsame private Ablage und erweitert keine KIX-Rechte.

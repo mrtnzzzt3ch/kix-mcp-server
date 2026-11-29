@@ -93,7 +93,7 @@ def test_invalid_or_changed_plan_never_approves(creation, tmp_path, monkeypatch)
             target.write_text(json.dumps(data))
             return "ja"
         return {
-            "Aktion (1/2): ": "2",
+            "Aktion (1/2/3): ": "2",
             "Bereich (ticket/asset): ": "ticket",
             "Plan-ID: ": preview.plan_id,
         }[prompt]

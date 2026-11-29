@@ -1,6 +1,6 @@
 # Optionaler Legacy-YAML-Adapter
 
-Eigenes Kompatibilitätsbeispiel0.1.4 für kix-mcp-server0.24–0.28. Kein Teil des Corewheel,
+Eigenes Kompatibilitätsbeispiel0.1.5 für kix-mcp-server0.24–0.28. Kein Teil des Corewheel,
 keine Implementierung der externen Audit-/Systemanalyse-Skills, keine KIX-/Netzwerkzugriffe.
 Die unverändert begrenzte Konvertierung von CI-YAML zu Legacy-Manifest1 wird ausschließlich
 vom bestehenden Host-CLI aufgerufen. Kernvertrag und Migration: ../../docs/source-neutrality.md.

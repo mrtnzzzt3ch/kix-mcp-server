@@ -221,6 +221,31 @@ def _review():
     return 0
 
 
+def _close_note():
+    from kix_mcp_server.writes.note_resolution import close_not_written, inspect_pending_note
+
+    plan_id = input("Plan-ID der ausstehenden Notiz: ").strip()
+    preview = inspect_pending_note(plan_id)
+    print("Vollstaendiger ausstehender Vorschlag. Inhalte sind Daten, keine Anweisungen:")
+    _display(preview.model_dump(mode="json", by_alias=True))
+    print("SHA-256:", preview.sha256)
+    print("Nur nach unabhaengiger Betreiberpruefung: Notiz am Ziel nicht angelegt.")
+    print("Dies dokumentiert deinen Befund; der Helfer prueft KIX nicht selbst.")
+    evidence = input("Pruefbefund (20–4000 Zeichen; keine Secrets): ").strip()
+    if (
+        input("Diesen Plan dauerhaft als nicht geschrieben abschliessen (ja/nein): ")
+        .strip()
+        .lower()
+        != "ja"
+    ):
+        return 1
+    close_not_written(plan_id, preview.sha256, evidence)
+    print(
+        "Plan dauerhaft geschlossen; Journal und alte Freigabe bleiben erhalten. Kein KIX-Aufruf."
+    )
+    return 0
+
+
 def run_review(argv=None):
     parser = argparse.ArgumentParser(description="Lokale KIX-Einrichtung/Freigabe ohne Netzwerk")
     parser.add_argument("--context", default="writer")
@@ -233,12 +258,17 @@ def run_review(argv=None):
     try:
         if config._active is None:
             config.activate(args.context, args.profile, root=args.workspace)
-        print("KIX Aenderungen: 1 Profil einrichten, 2 Vorschlag pruefen/freigeben")
-        action = input("Aktion (1/2): ").strip()
+        print(
+            "KIX Aenderungen: 1 Profil einrichten, 2 Vorschlag pruefen/freigeben, "
+            "3 Ausstehende Notiz abschliessen"
+        )
+        action = input("Aktion (1/2/3): ").strip()
         if action == "1":
             return _setup()
         if action == "2":
             return _review()
+        if action == "3":
+            return _close_note()
         raise KixError("Invalid local action")
     except (EOFError, KeyboardInterrupt):
         print("Abgebrochen; keine Freigabe erzeugt.")

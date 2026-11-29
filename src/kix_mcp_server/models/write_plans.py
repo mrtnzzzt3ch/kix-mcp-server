@@ -71,15 +71,22 @@ class StateProposal(StrictModel):
 class StatePreview(StateProposal):
     sha256: str
     approval_required: bool = True
-    state: Literal["planned", "pending", "confirmed"] = "planned"
+    state: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
+
+
+class NoteResolution(StrictModel):
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    recorded_at: int = Field(gt=0)
+    evidence: str = Field(min_length=20, max_length=4000)
 
 
 class StoredTicketPlan(StrictModel):
     proposal: TicketProposal | NoteProposal | StateProposal
-    status: Literal["planned", "pending", "confirmed"] = "planned"
+    status: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
     ticket_id: int | None = Field(default=None, gt=0)
     article_id: int | None = Field(default=None, gt=0)
     state_receipt: StateReceipt | None = None
+    note_resolution: NoteResolution | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class PlanApproval(StrictModel):
@@ -98,7 +105,7 @@ class TicketPreview(StrictModel):
     expires_at: int
     payload: TicketCreatePayload
     approval_required: bool = True
-    state: Literal["planned", "pending", "confirmed"] = "planned"
+    state: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
 
 
 class TicketCreationReceipt(StrictModel):
@@ -110,7 +117,7 @@ class TicketCreationReceipt(StrictModel):
 class NotePreview(NoteProposal):
     sha256: str
     approval_required: bool = True
-    state: Literal["planned", "pending", "confirmed"] = "planned"
+    state: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
 
 
 class NoteReceipt(StrictModel):

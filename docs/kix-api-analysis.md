@@ -754,3 +754,10 @@ Notizen, Status und Assets. local_binding, Betreiberprofil und Workspaceidentit�
 lokale Datenmodelle und werden nicht an KIX als zusätzliche Payload-Felder gesendet.
 Die bisherigen API-/Snapshot-/Schema-/Rückprüfungen gelten weiter; ein vorbereitetes
 Profil ist kein Nachweis effektiver KIX-Rechte oder globaler Nebenwirkungsfreiheit.
+
+
+## 0.29 – lokaler Notizabschluss
+
+Kein zusätzlicher KIX-Endpunkt oder Request. Der Terminalhelfer dokumentiert einen
+unabhängigen Betreiberbefund zum Nichtanlegen einer ausstehenden Notiz und sperrt
+den alten Plan dauerhaft. Er beweist keine KIX-seitige Nichtausführung.

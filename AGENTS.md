@@ -506,3 +506,15 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   migrieren, löschen oder reparieren. Vor Umstieg unklare alte Writer-Ausgänge klären.
 - Neue Paket-/TTY-/Mock-Tests sind kein echter GUI-/KIX-Schreibpilot. Neue Live-Writes
   weiterhin nur nach konkreter operationsbezogener Freigabe und Prüfung der Nebenwirkungen.
+
+
+## Lokaler Notizabschluss 0.29
+
+- Nur lokaler interaktiver Helfer, keine MCP-/HTTP-Abschlussfunktion. Ausstehende gebundene
+  Workbench-Notizen ohne Artikel-ID dürfen nach unabhängigem Betreiberbefund als
+  closed_not_written abgeschlossen werden. Keine automatische Nichtanlegen-Behauptung.
+- Vollständigen Vorschlag/Hash anzeigen, Befund und explizites ja verlangen; unter derselben
+  Plansperre Profilbindung, Pending, Ziel und Digest erneut prüfen. Ablauf darf Abschluss
+  nicht verhindern. Keine Geschäftsrequests, automatischen Wiederholungen oder Ersatzpläne.
+- Vorschlag und alte Freigabe erhalten; Abschluss mit Befund, Zeit und Digest im Journal.
+  Geschlossene Pläne nie freigeben/ausführen; andere Operationen/Artikel-ID bleiben gesperrt.
