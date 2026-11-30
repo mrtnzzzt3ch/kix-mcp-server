@@ -287,3 +287,12 @@ synthetischen Antworten folgen weder bestätigte Live-Rechte noch universelle Ed
 
 Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Lizenzierter Patch 0.30.1 lokal und in CI geprüft; Release-/CI-Nachweis dokumentiert.
+
+## Bereinigung vor Public
+
+- [x] Personen-/Betreiberangaben aus erreichbarer Historie und aktuellen Dateien entfernt.
+- [x] Autoren, Committer und Tag-Ersteller neutralisiert; frischer Remote-Klon geprüft.
+- [x] Alte Releases, Actions-Läufe und Artefakte entfernt; bereinigter Patch 0.30.2 bereitgestellt.
+- [x] Neue main-/Tag-CI Ubuntu/macOS erfolgreich; 1.356 Tests, 100% Coverage.
+- [ ] GitHub-seitig weiterhin abrufbare alte Commit-Objekte mit dem Anbieter klären.
+- [ ] Erst danach öffentliche Sichtbarkeit gesondert entscheiden.

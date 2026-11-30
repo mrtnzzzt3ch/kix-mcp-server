@@ -46,3 +46,32 @@ keine automatische Erkennung jeder denkbaren persönlichen Information.
 Ein unabhängiges Review bestätigt den Erhalt aller 77 verschiedenen öffentlichen
 Upstream-Quellenlinks der API-Analyse. Konkrete Betreiberchroniken werden nicht publiziert.
 Synthetische Beispiele sind keine für eine Zielinstallation bestätigten Konten oder IDs.
+
+## Durchgeführte Remote-Bereinigung
+
+Die veröffentlichten Branch-/Tag-Refs wurden mit exakten Altstand-Leases atomar ersetzt.
+Ein anschließend frisch von GitHub geklonter Mirror enthält keine der geprüften privaten
+Kennungen und ausschließlich die neutrale Commit-/Tag-Identität. Alle 31 zuvor vorhandenen
+Remote-Refs stimmen mit den bereinigten lokalen Refs überein.
+
+91 alte Actions-Läufe, 22 alte Artefakte und fünf alte Releases wurden entfernt. Neue
+Prüfläufe und das bereinigte Paket bleiben davon getrennt. Frühere Tag-Namen verweisen
+jetzt auf bereinigte Quellstände; alte Commit-IDs und Binärdownloads sind nicht weiterzuverwenden.
+Andere alte Klone dürfen die entfernte Historie nicht erneut zurückpushen.
+
+## Noch offener Anbieter-Schritt
+
+Drei stichprobenartig über die authentifizierte GitHub-API geprüfte frühere Commit-Objekte
+waren nach dem Ref-Austausch weiterhin abrufbar und enthielten alte persönliche
+Identitätsdaten. Damit ist eine vollständige serverseitige Entfernung ausdrücklich
+**nicht bestätigt**. Die früheren Hashes und eine konkrete Supportvorlage werden nur
+lokal privat aufbewahrt, nicht hier veröffentlicht. Das Repository bleibt privat.
+
+Der Inhaber muss mit GitHub Support klären, ob diese nicht mehr referenzierten Objekte
+und Ansichten entfernt werden können. Support-Bereitschaft und vollständige Entfernung
+werden nicht zugesichert. Falls die Plattform diese Daten nicht entfernt, muss vor Public
+ein anderes Veröffentlichungsverfahren ausdrücklich entschieden werden.
+
+Auch 123 Actions-Caches einschließlich zwischenzeitlich entstandener Cachekopien wurden
+nach Abschluss der laufenden Prüfungen entfernt. Die anschließende Abschluss-CI startet
+ohne diesen Altbestand; neu entstehende Caches sind davon getrennt zu beurteilen.

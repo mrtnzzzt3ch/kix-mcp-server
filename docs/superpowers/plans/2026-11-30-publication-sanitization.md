@@ -35,8 +35,8 @@ retain API evidence, application behavior and synthetic protocol fixtures.
 - [x] Save ignored private bundle and remote ref inventories; establish failing identifier scan.
 - [x] Build reviewed deterministic rewrite, clean current docs and all reachable historical refs.
 - [x] Run identifier/secret scans, review and required tests/build/STDIO checks.
-- [ ] Update remote refs with leases; remove affected old downloadable GitHub copies.
-- [ ] Publish rebuilt patch, check CI and fresh remote clone, document residual cache boundary.
+- [x] Update remote refs with leases; remove affected old downloadable GitHub copies.
+- [x] Publish rebuilt patch, check CI and fresh remote clone, document residual cache boundary.
 
 Ruling: execute the user's explicit cleanup request without another routine approval loop.
 Rewriting the named data and removing its old downloadable copies are within this request;

@@ -25,3 +25,16 @@ isoliertem STDIO-Start geprüft; kein KIX-Aufruf. Zwei bekannte Authlib-Abkündi
 Der geprüfte lokale MCPB-Hash lautet
 `58d99ff9e63955fa6f68221b83f1c3147a6aefb64cdb8fe23934b19379fbbe27`.
 Remote-Bereinigung, neue CI und Release werden getrennt nachgetragen.
+
+### Bereinigter Remote-Stand
+
+Patch-/Tagcommit `1ac256c7701652fff10ca32d3e861a379899bc48`,
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46376961271) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46377132162)
+auf Ubuntu/macOS erfolgreich. Das macOS-CI-Artefakt entspricht dem lokal geprüften Hash.
+122 Dateien aus MCPB/enthaltenem Wheel zusätzlich auf die definierten privaten Kennungen
+geprüft, kein Befund; zusätzlicher Secret-Scan ohne Befund.
+
+[Release 0.30.2](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)
+ist der bereinigte Ersatz für zurückgezogene Downloads. Kein öffentlicher Sichtbarkeitswechsel.
+Der separate Altobjekt-Befund ist in publication.md ausdrücklich als offen dokumentiert.
