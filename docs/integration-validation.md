@@ -36,8 +36,9 @@ auf Ubuntu/macOS erfolgreich. Das macOS-CI-Artefakt entspricht dem lokal geprüf
 geprüft, kein Befund; zusätzlicher Secret-Scan ohne Befund.
 
 [Release 0.30.2](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)
-ist der bereinigte Ersatz für zurückgezogene Downloads. Kein öffentlicher Sichtbarkeitswechsel.
-Der separate Altobjekt-Befund ist in publication.md ausdrücklich als offen dokumentiert.
+ist der bereinigte Ersatz für zurückgezogene Downloads. Zu diesem damaligen Prüfschritt
+erfolgte noch kein öffentlicher Sichtbarkeitswechsel. Der Altobjekt-Befund betraf den
+privaten Vorgänger; der spätere unabhängige Umzug ist unten dokumentiert.
 
 ## KIX-seitige Einrichtungsanleitung
 
@@ -77,3 +78,14 @@ auf `1ac256c7701652fff10ca32d3e861a379899bc48` erfolgreich auf Ubuntu/macOS.
 Lokaler locked Sync, Ruff check/format, 1.356 Tests (100% Coverage) und Build erfolgreich;
 zwei bekannte Authlib-Abkündigungswarnungen. Repository-ID des neuen Remotes ist unabhängig
 vom privaten Vorgänger. Öffentliche Sichtbarkeit und private Sicherheitsmeldungen per API bestätigt.
+
+Anonyme öffentliche Gegenprüfung: Projektseite, README, Lizenz, Release und Sicherheitsseite
+HTTP 200; privater Meldeweg verlinkt, keine Testmeldung versendet. Heruntergeladenes MCPB
+mit identischem SHA-256. Frischer öffentlicher Klon: 1.253 erreichbare Objekte ohne
+Musterbefund, 61 alte Commitobjekte abwesend. Drei alte Commit-Webadressen und privates
+Archiv ohne Anmeldung HTTP 404.
+
+Veröffentlichungsdokumentation auf Commit `942b01ba5752ae22d24f5f196ffe5f0666a5031f`:
+[CI 46440112458](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46440112458)
+auf Ubuntu/macOS erfolgreich. Dieser Folgeeintrag hält die anschließend bestätigten
+anonymen Abrufe fest; Release-Tag und Paketdateien bleiben unverändert.

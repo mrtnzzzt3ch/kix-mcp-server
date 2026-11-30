@@ -80,3 +80,12 @@ Die neuen [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/4
 und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46439523759)
 sind auf Ubuntu/macOS erfolgreich. Private Sicherheitsmeldungen sind aktiviert. Frühere Actions-Laufnummern gehören zum privaten Vorgänger und sind
 keine Lauf-Links des neuen Repositorys.
+
+Nach der Umschaltung ohne Anmeldung geprüft: Projektseite, README, Apache-Lizenz,
+Release und Sicherheitsseite jeweils HTTP 200. Der öffentliche MCPB-Download stimmt
+mit dem oben genannten SHA-256 überein. Die Sicherheitsseite verlinkt private Meldungen;
+die API meldet `enabled: true`. Es wurde keine Testmeldung versendet.
+
+Ein anschließend anonym geklonter öffentlicher Stand enthält 1.253 erreichbare Objekte
+ohne Treffer für die festgelegten Muster; alle 61 ursprünglichen Commitobjekte fehlen.
+Die drei alten Commit-Webadressen sowie das private Archiv antworten anonym mit HTTP 404.

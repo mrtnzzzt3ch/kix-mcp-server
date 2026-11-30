@@ -313,3 +313,6 @@ Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Release v0.30.2 mit unverändertem geprüftem MCPB wiederhergestellt.
 - [x] Neue main-CI 46439523551 und Tag-CI 46439523759 auf Ubuntu/macOS erfolgreich.
 - [x] Öffentliche Sichtbarkeit und private Sicherheitsmeldungen per API bestätigt.
+- [x] Öffentliche Abrufe und Paket-Hash anonym geprüft; Alt-URLs/Archiv anonym HTTP 404.
+- [x] Abschlusscommit `942b01b`, [CI 46440112458](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46440112458)
+  auf Ubuntu/macOS erfolgreich; öffentliche Gegenprüfung im Doku-Folgeeintrag festgehalten.
