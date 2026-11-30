@@ -57,5 +57,5 @@ Task2:1156 Tests/100% Statements/Branches,185 Dateien Ruff/Locked Sync, beide Bu
 Corewheel-No-Dev-Runtime grün. Review ohne Befund; keine offenen Review-Minors.
 Veröffentlichung/CI-Ergebnisnachtrag folgt; keine Live-/Konfigurationsänderung außerhalb Repository.
 
-Releasehistorical-commit/v0.25.0: main-CI46259407342 und Tag-CI46259407513 Ubuntu/macOS grün.
+Release vor der Historienbereinigung/v0.25.0: main-CI46259407342 und Tag-CI46259407513 Ubuntu/macOS grün.
 Ergebnisnachtrag separat, Tag unverändert. Keine offenen Review-Minors.

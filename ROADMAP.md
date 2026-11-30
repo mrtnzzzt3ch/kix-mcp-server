@@ -6,17 +6,17 @@ Maßgeblich: [Produktgrenze](docs/project-boundaries.md). Ältere anwendungsbezo
 sind historische Nachweise, keine Pflicht zur Integration externer Projekte.
 
 - [x] 0.23: Produktgrenze und neutrale Infrastruktur aus Ticket/Seed extrahieren.
-  v0.23.0 alshistorical-commit veröffentlicht;1091 Tests/100% Coverage, main-/Tag-CI Ubuntu/macOS grün.
+  v0.23.0 vor der Historienbereinigung veröffentlicht;1091 Tests/100% Coverage, main-/Tag-CI Ubuntu/macOS grün.
 - [x] 0.24: Neutrale optionale Provenienz, Legacy-Digests erhalten, YAML-Beispiel separat.
 - [x] Abschluss0.24:1116 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
-  v0.24.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimeprüfung grün.
+  v0.24.0 vor der Historienbereinigung veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimeprüfung grün.
 - [x] 0.25:15 feste Module, explizite Prozessauswahl/lazy Toolimporte, Default39 kompatibel.
 - [x] Abschluss0.25:1156 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
-  v0.25.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimechecks grün.
+  v0.25.0 vor der Historienbereinigung veröffentlicht; main-/Tag-CI Ubuntu/macOS samt Paket-/Runtimechecks grün.
 - [x] 0.26: Private Recherchekontexte ohne Konfigurationsfallback, Prozessbindung/Write-Sperre.
   Synthetische Kundenbeziehungen/403/401 und gleiche IDs getrennt geprüft; keine echte KIX-Tenantgarantie.
 - [x] Abschluss0.26:1202 Tests/100% Coverage, Review ohne Befund, beide Builds erfolgreich.
-  v0.26.0 alshistorical-commit veröffentlicht; main-/Tag-CI Ubuntu/macOS inklusive Runtimekontext grün.
+  v0.26.0 vor der Historienbereinigung veröffentlicht; main-/Tag-CI Ubuntu/macOS inklusive Runtimekontext grün.
 - [ ] Echte Kundenkonten-/KIX-Sichtbarkeiten und schreibfähige Kontexte separat prüfen.
 - [x] 0.27: Lokales MCPB-Recherchepaket mit GUI-Feldern und prozessgebundenem Speicherleser.
   Kein Checkout/JSON-Edit nötig; keine zusätzliche Passwortdatei, Business-Writes gesperrt.

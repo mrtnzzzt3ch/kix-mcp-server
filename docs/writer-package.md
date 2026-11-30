@@ -1,5 +1,9 @@
 # KIX Änderungen installieren und benutzen (bis 0.29)
 
+Historische Anleitung zum früheren separaten Paket. Alte Binärdownloads wurden vor
+der öffentlichen Freigabe zurückgezogen. Für die aktuelle Installation siehe
+[Paketdialog](package-dialog.md).
+
 **Neue Einrichtung ab 0.30:** [Ein gemeinsames KIX-Paket, Einrichtung im Dialog](package-dialog.md).
 Diese Seite bewahrt den getrennten Writer als Kompatibilitätsweg und den Notizabschluss.
 

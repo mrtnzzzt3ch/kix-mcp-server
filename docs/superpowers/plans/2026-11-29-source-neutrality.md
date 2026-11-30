@@ -63,5 +63,5 @@ lockern — verhindert Umdeutung alter Pläne; Kosten: generische Anwendungen nu
 neutralen optionalen Erweiterungspunkt oder normale MCP-Assetargumente, keinen neuen Universalimport.
 Keine offenen Review-Minors. Keine API-/Live-Operationen oder Schalteränderung.
 
-Releasehistorical-commit/v0.24.0: main-CI46256405809 und Tag-CI46256405990 Ubuntu/macOS grün.
+Release vor der Historienbereinigung/v0.24.0: main-CI46256405809 und Tag-CI46256405990 Ubuntu/macOS grün.
 Locked Sync/Ruff179 Dateien/beide Builds/Paketprüfungen erfolgreich; Ergebnisnachtrag separat.

@@ -59,5 +59,5 @@ bleiben eine weitere Etappe erhalten. Vollständige Entkopplung ausdrücklich ni
 Task3: Review ohne Befund;1091 Tests/100% Coverage,165 Dateien Ruff, Locked Sync/Build grün.
 Keine offenen Review-Minors. Veröffentlichung und tatsächliche CI-Ergebnisse folgen.
 
-Releasehistorical-commit/v0.23.0: main-CI46254263498 und Tag-CI46254263700 Ubuntu/macOS grün.
+Release vor der Historienbereinigung/v0.23.0: main-CI46254263498 und Tag-CI46254263700 Ubuntu/macOS grün.
 Ergebnisnachtrag separat, Tag unverändert.

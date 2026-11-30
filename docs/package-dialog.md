@@ -6,7 +6,7 @@ Der Freigabehelfer bleibt für konkrete Vorschläge und offene Vorgänge zustän
 
 ## Neu installieren
 
-1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
+1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)
    **kix-mcp-server-0.30.0.mcpb** herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen** hineinziehen oder über
    **Erweiterte Einstellungen → Erweiterung installieren** auswählen.
