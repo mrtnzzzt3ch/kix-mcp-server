@@ -785,6 +785,14 @@ FAQ-Reader mit Vote-Rechten sowie vorhandener Typ Base::Asset. Die automatische 
 von Agent User folgt der dokumentierten Auswahl des Agentenportal-Zugangs.
 Die bereits belegte Elternprüfung für Artikelanlage bleibt maßgeblich.
 
+Zusätzliche Quellenableitung für die konkrete Notizvorlage:
+`User::CheckResourcePermission` kombiniert im gepinnten Stand bei numerisch kleinerem
+Kind-Rechtewert per AND. Elternwert READ/UPDATE (6) und Artikelwert CREATE/READ (3)
+ergeben dadurch READ (2). Die Vorlage verwendet am konkreten Ticketpfad deshalb
+CREATE/READ/UPDATE (7), am Artikelpfad weiter CREATE/READ (3). Die Sammlung `/tickets`
+bleibt nur lesbar. Die Bitkombination wurde lokal geprüft und unabhängig gegengelesen;
+dies ist kein Live-Nachweis oder allgemeiner Vertrag späterer KIX-Versionen.
+
 Diese Belege sind keine universelle Minimalrollen- oder Editionsgarantie. Die Tabellen
 sind zu prüfende Einrichtungsvorlagen; es wurden dafür keine realen Konten, Rollen,
 Rechte oder KIX-Geschäftsobjekte verändert und kein neuer Live-Schreibversuch durchgeführt.

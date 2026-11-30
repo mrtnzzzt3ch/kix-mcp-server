@@ -135,11 +135,14 @@ dieses Tickets ermitteln und in den Zielen durch echte positive IDs ersetzen:
 
 | Typ | Ziel | Rechte |
 | --- | --- | --- |
-| Ressource | `/tickets/<TICKET_ID>` | READ, UPDATE |
+| Ressource | `/tickets/<TICKET_ID>` | CREATE, READ, UPDATE |
 | Ressource | `/tickets/<TICKET_ID>/articles` | READ, CREATE |
 | Base::Ticket | `<QUEUE_ID>` | READ, UPDATE |
 
-READ auf `/tickets` kommt aus `MCP Recherche`. Diese Einträge sind ein **zu prüfender
+READ auf `/tickets` kommt aus `MCP Recherche`. CREATE wird hier nur am konkreten
+Ticketpfad gesetzt: Im gepinnten Backend kann es sonst beim Übergang vom Elternpfad mit
+READ/UPDATE zum Artikelpfad mit CREATE/READ verloren gehen. Die Sammlung `/tickets`
+erhält dadurch kein CREATE-Recht für neue Tickets. Diese Einträge sind ein **zu prüfender
 Ausgangspunkt für die eigene Installation**, kein bestätigtes Minimalprofil sämtlicher
 KIX-Versionen. Weitere explizite Objekt-/Eigenschaftsregeln können den Ablauf begrenzen.
 
