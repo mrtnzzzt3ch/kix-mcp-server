@@ -29,8 +29,8 @@ Remote-Bereinigung, neue CI und Release werden getrennt nachgetragen.
 ### Bereinigter Remote-Stand
 
 Patch-/Tagcommit `1ac256c7701652fff10ca32d3e861a379899bc48`,
-[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46376961271) und
-[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46377132162)
+main-CI (historischer privater Vorgänger, Lauf 46376961271) und
+Tag-CI (historischer privater Vorgänger, Lauf 46377132162)
 auf Ubuntu/macOS erfolgreich. Das macOS-CI-Artefakt entspricht dem lokal geprüften Hash.
 122 Dateien aus MCPB/enthaltenem Wheel zusätzlich auf die definierten privaten Kennungen
 geprüft, kein Befund; zusätzlicher Secret-Scan ohne Befund.
@@ -54,9 +54,26 @@ Ruff check/format, 1.356 Tests / 100% Coverage und Core-Build erfolgreich. Zwei 
 Authlib-Abkündigungswarnungen. Reine Dokumentationsänderung, kein neuer Release-Tag.
 
 Leitfadencommit `7d38a826d1cc9af74985deb6d7156bead408b986` mit
-[CI 46379619240](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46379619240)
+CI 46379619240 (historischer privater Vorgänger, Lauf 46379619240)
 und Rechtekorrektur `0ec841816e0aab8f52b271683dfc8e9c36df64f6` mit
-[CI 46379874325](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46379874325)
+CI 46379874325 (historischer privater Vorgänger, Lauf 46379874325)
 auf main gepusht; beide Ubuntu/macOS erfolgreich einschließlich Paket-/STDIO-Prüfungen.
 Die endgültige Vorlage berücksichtigt die konkrete Rechtekombination des gepinnten Backends;
 keine automatische Übertragung auf andere Versionen und kein Live-Erfolgsnachweis.
+
+## Unabhängiger Veröffentlichungsumzug (30.11.2026)
+
+Neues Repository unabhängig vom privaten Vorgänger erstellt (kein Fork). Nur main und
+31 bereinigte Tags aus frischem Netzwerkklon übertragen; 1.246 erreichbare Objekte ohne
+Treffer für die festgelegten privaten Muster. Alle 61 ursprünglichen Commitobjekte lokal
+abwesend, drei API-Stichproben: „No commit found“, HTTP 422. Release-MCPB unverändert
+mit SHA-256 `58d99ff9e63955fa6f68221b83f1c3147a6aefb64cdb8fe23934b19379fbbe27`.
+Keine KIX-Verbindung, Rechteänderung oder Geschäfts-Schreiboperation beim Umzug.
+
+Neue [main-CI 46439523551](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46439523551)
+auf Commit `976d2e18405d02c8c4e4deace645b87d6a56b16c` und
+[Tag-CI 46439523759](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46439523759)
+auf `1ac256c7701652fff10ca32d3e861a379899bc48` erfolgreich auf Ubuntu/macOS.
+Lokaler locked Sync, Ruff check/format, 1.356 Tests (100% Coverage) und Build erfolgreich;
+zwei bekannte Authlib-Abkündigungswarnungen. Repository-ID des neuen Remotes ist unabhängig
+vom privaten Vorgänger. Öffentliche Sichtbarkeit und private Sicherheitsmeldungen per API bestätigt.

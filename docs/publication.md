@@ -1,6 +1,6 @@
 # Veröffentlichungsvorbereitung
 
-Das Repository bleibt privat. Apache-2.0 ist für den eigenen Projektcode gewählt;
+Das neue Repository ist seit dem 30.11.2026 öffentlich. Apache-2.0 ist für den eigenen Projektcode gewählt;
 Abhängigkeiten und KIX behalten ihre eigenen Lizenzen.
 
 ## Beauftragte Bereinigung
@@ -21,7 +21,7 @@ kein verlässlicher öffentlicher Nachweis mehr.
 Ein Secret-Scan ist keine Garantie. Eine saubere erreichbare Historie beweist zudem nicht,
 dass GitHub alte Commitansichten oder nicht mehr referenzierte Objekte entfernt hat.
 Alte Hashes werden gesondert geprüft. Solange relevante Altansichten abrufbar sind, ist
-keine vollständige GitHub-Bereinigung bestätigt und das Repository bleibt privat.
+keine vollständige GitHub-Bereinigung bestätigt und das betroffene alte Repository bleibt privat.
 GitHub beschreibt diese Grenze unter
 [Entfernung sensibler Daten](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
@@ -59,19 +59,24 @@ Prüfläufe und das bereinigte Paket bleiben davon getrennt. Frühere Tag-Namen 
 jetzt auf bereinigte Quellstände; alte Commit-IDs und Binärdownloads sind nicht weiterzuverwenden.
 Andere alte Klone dürfen die entfernte Historie nicht erneut zurückpushen.
 
-## Noch offener Anbieter-Schritt
+## Umzug am 30.11.2026
 
-Drei stichprobenartig über die authentifizierte GitHub-API geprüfte frühere Commit-Objekte
-waren nach dem Ref-Austausch weiterhin abrufbar und enthielten alte persönliche
-Identitätsdaten. Damit ist eine vollständige serverseitige Entfernung ausdrücklich
-**nicht bestätigt**. Die früheren Hashes und eine konkrete Supportvorlage werden nur
-lokal privat aufbewahrt, nicht hier veröffentlicht. Das Repository bleibt privat.
+GitHub Support hat eine Entfernung der historischen persönlichen Angaben abgelehnt:
+Der Anbieter bewertet sie nicht als sensible Datenexposition. Eine Löschung alter
+Serverobjekte ist daher nicht bestätigt. Das bisherige Repository bleibt unter einem
+Archivnamen privat; es wurde nicht gelöscht.
 
-Der Inhaber muss mit GitHub Support klären, ob diese nicht mehr referenzierten Objekte
-und Ansichten entfernt werden können. Support-Bereitschaft und vollständige Entfernung
-werden nicht zugesichert. Falls die Plattform diese Daten nicht entfernt, muss vor Public
-ein anderes Veröffentlichungsverfahren ausdrücklich entschieden werden.
+Mit ausdrücklicher Zustimmung des Inhabers wurde ein neues, unabhängiges Repository
+unter der bisherigen Projektadresse erstellt, kein Fork. Aus einem frischen Netzwerkklon
+wurden ausschließlich der bereinigte main und 31 bereinigte Tags übertragen. Die Prüfung
+aller 1.246 erreichbaren Objekte ergab keine Treffer für die festgelegten privaten Muster.
+Alle 61 ursprünglichen Commitobjekte fehlen in diesem Klon. Drei API-Stichproben im neuen
+Repository antworteten mit „No commit found“ (HTTP 422). Dies ist keine Aussage über
+Kopien in fremden Klonen oder die Entfernung im alten privaten Repository.
 
-Auch 123 Actions-Caches einschließlich zwischenzeitlich entstandener Cachekopien wurden
-nach Abschluss der laufenden Prüfungen entfernt. Die anschließende Abschluss-CI startet
-ohne diesen Altbestand; neu entstehende Caches sind davon getrennt zu beurteilen.
+Release v0.30.2 wurde mit unveränderten geprüften Dateien neu bereitgestellt.
+MCPB-SHA-256: `58d99ff9e63955fa6f68221b83f1c3147a6aefb64cdb8fe23934b19379fbbe27`.
+Die neuen [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46439523551)
+und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46439523759)
+sind auf Ubuntu/macOS erfolgreich. Private Sicherheitsmeldungen sind aktiviert. Frühere Actions-Laufnummern gehören zum privaten Vorgänger und sind
+keine Lauf-Links des neuen Repositorys.

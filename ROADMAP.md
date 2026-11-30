@@ -281,9 +281,9 @@ synthetischen Antworten folgen weder bestätigte Live-Rechte noch universelle Ed
 - [x] Aktuelle Dokumentation, Lizenzmetadaten und Lizenztext in gebauten Paketen geprüft.
 - [x] Lokale Qualitätssuite: 1.356 Tests, 100% Coverage, Builds und MCPB-STDIO-Prüfung.
 - [x] Lizenzcommit historical-commit und Patch-/Tagcommit historical-commit gepusht; main-/Tag-CI Ubuntu/macOS grün.
-- [ ] Historische Offenlegung ausdrücklich akzeptieren oder Bereinigungsumfang festlegen.
+- [x] Bereinigungsumfang festgelegt und erreichbare Historie bereinigt.
 - [x] Lizenzierter Release v0.30.1 mit geprüftem macOS-CI-Artefakt und SHA-256; README umgestellt.
-- [ ] Sichtbarkeit ändern, privaten Sicherheitsmeldeweg aktivieren und extern prüfen.
+- [x] Neues unabhängiges Repository öffentlich; privater Sicherheitsmeldeweg aktiviert.
 
 Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Lizenzierter Patch 0.30.1 lokal und in CI geprüft; Release-/CI-Nachweis dokumentiert.
@@ -294,8 +294,8 @@ Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Autoren, Committer und Tag-Ersteller neutralisiert; frischer Remote-Klon geprüft.
 - [x] Alte Releases, Actions-Läufe und Artefakte entfernt; bereinigter Patch 0.30.2 bereitgestellt.
 - [x] Neue main-/Tag-CI Ubuntu/macOS erfolgreich; 1.356 Tests, 100% Coverage.
-- [ ] GitHub-seitig weiterhin abrufbare alte Commit-Objekte mit dem Anbieter klären.
-- [ ] Erst danach öffentliche Sichtbarkeit gesondert entscheiden.
+- [x] Anbieterklärung abgeschlossen: keine Entfernung zugesagt; altes Repository bleibt privat.
+- [x] Unabhängigen Repository-Umzug und anschließende Veröffentlichung ausdrücklich genehmigt.
 
 ## KIX-seitige Einrichtung dokumentieren
 
@@ -304,3 +304,12 @@ Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Direkt aus README, Wegweiser, Installation und Paketdialog erreichbar.
 - [x] Leitfaden 7d38a82 und Rechtekorrektur 0ec8418 auf main; CI Ubuntu/macOS erfolgreich.
   Keine echte Rollenanlage oder Live-Rechteprüfung; Nachweis in docs/integration-validation.md.
+
+## Veröffentlichungsumzug abgeschlossen (30.11.2026)
+
+- [x] Alter Bestand unter Archivnamen weiterhin privat; keine Löschung behauptet.
+- [x] Neuer unabhängiger Remote: nur bereinigter main und 31 Tags, kein Fork.
+- [x] Alle 61 ursprünglichen Commitobjekte lokal abwesend, drei API-Proben ohne Treffer.
+- [x] Release v0.30.2 mit unverändertem geprüftem MCPB wiederhergestellt.
+- [x] Neue main-CI 46439523551 und Tag-CI 46439523759 auf Ubuntu/macOS erfolgreich.
+- [x] Öffentliche Sichtbarkeit und private Sicherheitsmeldungen per API bestätigt.
