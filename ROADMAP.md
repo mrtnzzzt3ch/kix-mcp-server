@@ -286,3 +286,4 @@ synthetischen Antworten folgen weder bestätigte Live-Rechte noch universelle Ed
 - [ ] Sichtbarkeit ändern, privaten Sicherheitsmeldeweg aktivieren und extern prüfen.
 
 Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
+- [x] Lizenzierter Patch 0.30.1 lokal gebaut und vollständig geprüft; Release-/CI-Nachweis folgt.
