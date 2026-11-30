@@ -296,3 +296,10 @@ Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Neue main-/Tag-CI Ubuntu/macOS erfolgreich; 1.356 Tests, 100% Coverage.
 - [ ] GitHub-seitig weiterhin abrufbare alte Commit-Objekte mit dem Anbieter klären.
 - [ ] Erst danach öffentliche Sichtbarkeit gesondert entscheiden.
+
+## KIX-seitige Einrichtung dokumentieren
+
+- [x] Eigener Einstiegsleitfaden für getrenntes Leser-/optional Writer-Konto und Rollenzuordnung.
+- [x] Ressourcen-/Basisrechte, geerbte Nebenrechte und begrenzter Notizeinstieg quellengeprüft.
+- [x] Direkt aus README, Wegweiser, Installation und Paketdialog erreichbar.
+- [ ] Commit-/CI-Abschluss nachtragen; keine echte Rollenanlage oder Live-Rechteprüfung behaupten.

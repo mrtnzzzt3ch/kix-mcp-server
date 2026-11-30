@@ -4,16 +4,19 @@ Ab **0.30.0** heißt die normale Claude-Erweiterung schlicht **KIX**. Sie enthä
 und optionale Schreibfunktionen. Kein zusätzlicher Dienst, kein Terminal für die Einrichtung.
 Der Freigabehelfer bleibt für konkrete Vorschläge und offene Vorgänge zuständig.
 
+**KIX-seitige Voraussetzung:** [Die beiden Konten und ihre Rollen vorbereiten](kix-account-setup.md).
+Die Paketfelder vergeben keine KIX-Berechtigungen und legen keine Nutzer an.
+
 ## Neu installieren
 
 1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)
-   **kix-mcp-server-0.30.0.mcpb** herunterladen.
+   **kix-mcp-server-0.30.2.mcpb** herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen** hineinziehen oder über
    **Erweiterte Einstellungen → Erweiterung installieren** auswählen.
 3. Verbindung und Lesekonto eintragen. Für reine Recherche alle Schreibschalter ausgeschaltet
    und die restlichen Schreibfelder leer lassen; die Schreibkontext-Vorgabe darf bleiben.
 4. Speichern, Einrichtung abwarten und Claude vollständig neu starten. In einem neuen Chat
-   `server_info` aufrufen: Version 0.30.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
+   `server_info` aufrufen: Version 0.30.2. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
 
 Das Formular kann nur statische Felder anzeigen. Schreibfelder bleiben deshalb auch dann
 sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen.

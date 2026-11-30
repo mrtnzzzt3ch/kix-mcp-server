@@ -769,3 +769,22 @@ Keine neuen KIX-Endpunkte, Methoden oder Request-Felder. Reine lokale Konfigurat
 MCP-Komposition: gebundener Leser und separater optionaler Writer, bereits belegte
 Geschäftsoperationen unverändert. Statische Felder gemäß offiziellem MCPB-Schema 0.4;
 keine behaupteten dynamischen KIX-Auswahllisten oder Verbindungsbuttons im Hostdialog.
+
+## KIX-seitige Konten- und Rollenanleitung
+
+Die [Einrichtungsanleitung](kix-account-setup.md) ergänzt ausschließlich Dokumentation,
+keine neue API-Integration oder automatische Rollen-/Nutzeränderung. Quellenprüfung am
+30.11.2026: offizielle KIX-18-Administrationshilfe zu Nutzern, Rollen/Berechtigungen und
+Berechtigungskonzept; einzelne Quellen sind im Leitfaden verlinkt.
+
+Konkrete Auslieferungsdetails wurden zusätzlich am weiterhin gepinnten Backend-Commit
+`b048c26e3e569bcbecd35b221663ff79c83506ef` anhand
+[kix-initial_insert.xml](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/scripts/database/kix-initial_insert.xml)
+geprüft: Basisrolle mit Watcher-Rechten, Ticket-Reader mit Artikel-Flag-Rechten,
+FAQ-Reader mit Vote-Rechten sowie vorhandener Typ Base::Asset. Die automatische Zuordnung
+von Agent User folgt der dokumentierten Auswahl des Agentenportal-Zugangs.
+Die bereits belegte Elternprüfung für Artikelanlage bleibt maßgeblich.
+
+Diese Belege sind keine universelle Minimalrollen- oder Editionsgarantie. Die Tabellen
+sind zu prüfende Einrichtungsvorlagen; es wurden dafür keine realen Konten, Rollen,
+Rechte oder KIX-Geschäftsobjekte verändert und kein neuer Live-Schreibversuch durchgeführt.

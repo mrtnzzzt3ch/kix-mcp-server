@@ -38,3 +38,17 @@ geprüft, kein Befund; zusätzlicher Secret-Scan ohne Befund.
 [Release 0.30.2](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)
 ist der bereinigte Ersatz für zurückgezogene Downloads. Kein öffentlicher Sichtbarkeitswechsel.
 Der separate Altobjekt-Befund ist in publication.md ausdrücklich als offen dokumentiert.
+
+## KIX-seitige Einrichtungsanleitung
+
+Eigener Leitfaden für Lesekonto, optionales Schreibkonto, automatische Basisrolle und
+getrennte Recherche-/Notizrolle ergänzt. Quellen: offizielle Admin-Hilfe und unveränderlicher
+Backend-Quellstand; unabhängiges Review der Rechtevorlagen. Befund zu bereits geerbtem
+Nutzer-Lesezugriff korrigiert. Keine Konten-/Rollenänderung und keine KIX-Verbindung.
+Die Vorlagen bleiben lokal zu verifizieren, keine universelle Minimalrechtezusage.
+
+Direkte Einstiege aus README, Wegweiser, Installation, Paketdialog und klassischer Writer-
+Anleitung. 122 lokale Dokumentationsziele geprüft, kein fehlendes Ziel; keine der zuvor
+bereinigten privaten Kennungen wieder eingeführt. Lokale Standardsuite: locked Sync,
+Ruff check/format, 1.356 Tests / 100% Coverage und Core-Build erfolgreich. Zwei bekannte
+Authlib-Abkündigungswarnungen. Reine Dokumentationsänderung, kein neuer Release-Tag.

@@ -4,6 +4,7 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
 
 | Ich möchte … | Hier beginnen |
 | --- | --- |
+| Die beiden KIX-Konten und ihre Rollen einrichten | **[KIX-seitige Einrichtung Schritt für Schritt](kix-account-setup.md)** |
 | Vom bisherigen Claude-JSON-Eintrag zum Paket wechseln | [Umstieg mit privater Sicherung](claude-migration.md) |
 | Recherche und Schreiben in einem Paket einrichten | [KIX – gemeinsamer Paketdialog](package-dialog.md) |
 | Den bisherigen Writer ohne Paket weiterverwenden | [Quellcode-/CLI-Einrichtung](write-setup.md) |

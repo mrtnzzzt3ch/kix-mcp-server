@@ -8,6 +8,7 @@ kein offizielles KIX-Produkt.
 
 | Ausgangslage | Direkt zur Anleitung |
 | --- | --- |
+| KIX-Konten und Rollen müssen noch eingerichtet werden | **[KIX vorbereiten: Leser, Writer und Rollen](docs/kix-account-setup.md)** |
 | KIX ist bereits per Claude-JSON eingerichtet | [Alten Eintrag sichern und zum Paket wechseln](docs/claude-migration.md) |
 | Ich richte KIX erstmals ein und möchte lesen | [KIX-Paket installieren](docs/package-dialog.md) |
 | Ich möchte Tickets oder Assets schreiben | [Schreiben im Paketdialog einrichten](docs/package-dialog.md) |
@@ -22,6 +23,9 @@ Vorschläge werden weiterhin unabhängig im lokalen Terminalhelfer freigegeben.
 Für **Claude Desktop auf macOS** gibt es ab **0.28.0** ein lokales Installationspaket.
 KIX-Adresse und Lesekonto trägst du in einem Dialog ein. Kein Git-Checkout und keine
 Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hause bleiben.
+
+**Vor der Installation:** [Lesekonto und optionales Schreibkonto in KIX anlegen und Rollen
+zuordnen](docs/kix-account-setup.md). Ein persönliches Administratorkonto ist dafür kein Ersatz.
 
 1. Das Paket `kix-mcp-server-0.30.2.mcpb` von der
    [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)

@@ -1,11 +1,13 @@
 **Claude-Paket ab 0.30:** [Einrichtung direkt im Erweiterungsdialog](package-dialog.md).
 Diese Seite beschreibt weiterhin den gezielten CLI-/Quellcode-Weg.
 
+**KIX-seitig zuerst:** [Lesekonto, optionales Schreibkonto und Rollen](kix-account-setup.md).
+
 # Klassischer Writer: Quellcode und CLI
 
-Für die Installation **ohne Checkout und JSON-Eintrag**: [KIX Änderungen ab 0.28](writer-package.md).
-Diese Seite beschreibt den weiterhin unterstützten bisherigen Weg. Das Recherchepaket
-bleibt davon getrennt und bietet keine Schreibtools.
+Für die Installation **ohne Checkout und JSON-Eintrag** das
+[gemeinsame KIX-Paket](package-dialog.md) verwenden. Die frühere separate
+[Writer-Erweiterung](writer-package.md) ist ein historischer Kompatibilitätsweg.
 
 ## Wähle deinen Weg
 

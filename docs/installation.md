@@ -3,6 +3,12 @@
 Ab **0.30.0** ist der normale Weg ein gemeinsames Paket **KIX**: Recherche und optionales
 Schreiben, vollständig im vorhandenen Erweiterungsdialog konfiguriert.
 
+## Zuerst KIX vorbereiten
+
+**[Lesekonto, optionales Schreibkonto und Rollenzuordnung einrichten](kix-account-setup.md).**
+Die Anleitung beginnt im KIX-Admin-Modul und enthält eine Zuordnungstabelle sowie
+begrenzte Recherche-/Notizrollen. Erst danach die Zugangsdaten im MCP-Client eintragen.
+
 ## Paket installieren
 
 **[Installation, alle Formularfelder und Umstieg von zwei Paketen](package-dialog.md)**
@@ -63,7 +69,7 @@ Runtime-Lock. Er benötigt normalerweise Netzwerk für Registry-Metadaten; bei v
 gefülltem Cache ist `scripts/build_desktop_bundle.py --offline` möglich. Die Prüfung lädt das offizielle, commit- und
 SHA-256-gepinnte MCPB-Schema, installiert nur das gesperrte Paketprojekt und prüft echte
 STDIO-Discovery sowie `server_info`. Sie ruft KIX nicht auf und installiert nicht in Claude.
-Normaler Build: `dist/kix-mcp-server-0.30.0.mcpb` samt Prüfsumme.
+Normaler Build: `dist/kix-mcp-server-0.30.2.mcpb` samt Prüfsumme.
 Der Check startet zusätzlich einen synthetisch konfigurierten Writer im selben Paket und
 prüft den review-only Helfer über ein echtes Terminal-Pseudogerät. Er kontaktiert KIX nicht.
 Mit `--kind writer` kann der separate Legacy-Writer weiterhin gezielt gebaut/geprüft werden. Das Paket enthält das Core-Wheel,

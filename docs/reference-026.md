@@ -102,6 +102,8 @@ Umgebungsvariablen überschreiben `.env`. Ein unvollständiger oder ungültiger 
 bereinigten Tool-Fehler; Serverstart und lokale Diagnose funktionieren trotzdem.
 Konfiguration wird pro Tool-Aufruf neu geladen; ein Passwortwechsel erfordert keinen Serverneustart.
 
+Für neue Einrichtungen gilt die aktuelle [KIX-Konten- und Rollenanleitung](kix-account-setup.md).
+Der folgende Abschnitt ist ein historischer Einstieg, kein vollständiges Rechercheprofil.
 KIX-seitig einen separaten Nutzer verwenden. Im Testsetup: `Agent User` und die eigene
 Rolle `Example Reader Role` mit Resource `/tickets` READ, Base::Ticket `*` READ und
 Resource `/watchers` DENY. Standardrolle `Ticket Reader` nicht zusätzlich zuweisen; sie
