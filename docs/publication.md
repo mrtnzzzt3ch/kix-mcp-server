@@ -32,8 +32,9 @@ nicht ins Repository. Auch vollständige Scannerberichte werden nicht veröffent
 Apache-2.0 gilt für den eigenen Projektcode und das optionale Beispiel. LICENSE und
 Paketmetadaten werden in den Build aufgenommen. Bestehende Release-Dateien bis 0.30.0
 wurden vor dieser Entscheidung gebaut und enthalten diese Lizenzkennzeichnung nicht.
-Sie werden nicht stillschweigend ersetzt; die erste öffentliche Downloadempfehlung sollte
-auf einen neuen, geprüften und eindeutig lizenzierten Patch-Release zeigen.
+Sie wurden nicht ersetzt. Der neue [Patch-Release 0.30.1](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases)
+enthält die Lizenzkennzeichnung und ist jetzt das README-Downloadziel. Er ist bis zur
+Sichtbarkeitsänderung ebenfalls nur privat zugänglich.
 
 Die aktuelle README wird auf das gemeinsame Paket mit optionalem Schreiben korrigiert.
 Unnötige Angaben zum Testnetz, lokalen Stack-Konflikten und konkreten Betreiberrollen
@@ -67,3 +68,19 @@ GitHub gelöscht. Eine Geheimnisprüfung allein entscheidet diese Datenschutzfra
 
 Quellen: [Apache-Lizenz anwenden](https://www.apache.org/legal/apply-license.html),
 [GitHub-Sichtbarkeit und Folgen](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
+
+## Abgeschlossene technische Vorbereitung
+
+- Lizenz-/Auditcommit: `historical-commit`,
+  [Ubuntu-/macOS-CI erfolgreich](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions).
+- Patch-/Tagcommit: `historical-commit`,
+  [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions) und
+  [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions) erfolgreich,
+  jeweils Ubuntu und macOS.
+- Release enthält genau das geprüfte macOS-CI-MCPB plus SHA-256-Datei. Eingebetteten
+  Lizenztext und Download-Prüfsumme vor dem Upload verglichen:
+  `6d1039469b96df46b5d96aed3fc7dfbed06551aba8e03a12afabc14fffaf10ca`.
+- Wiederholter Git-Historienscan nach den Änderungen: keine erkannten Secrets.
+- Öffentliche Sichtbarkeit, akzeptierte historische Offenlegung und funktionsfähige
+  private Schwachstellenmeldung bleiben noch abzuschließen. Der derzeit private
+  Sicherheitsmelde-Endpunkt lieferte HTTP 404; Aktivierung ist nicht bestätigt.

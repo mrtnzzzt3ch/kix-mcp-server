@@ -280,10 +280,10 @@ synthetischen Antworten folgen weder bestätigte Live-Rechte noch universelle Ed
 - [x] Git-Historie, Release-Dateien, CI-Artefakte/Protokolle geprüft; keine erkannten Secrets.
 - [x] Aktuelle Dokumentation, Lizenzmetadaten und Lizenztext in gebauten Paketen geprüft.
 - [x] Lokale Qualitätssuite: 1.356 Tests, 100% Coverage, Builds und MCPB-STDIO-Prüfung.
-- [ ] Push-/CI-Ergebnis dieses Vorbereitungsschritts nachtragen.
+- [x] Lizenzcommit historical-commit und Patch-/Tagcommit historical-commit gepusht; main-/Tag-CI Ubuntu/macOS grün.
 - [ ] Historische Offenlegung ausdrücklich akzeptieren oder Bereinigungsumfang festlegen.
-- [ ] Neuen lizenzierten Patch-Release erstellen und Downloadempfehlung umstellen.
+- [x] Lizenzierter Release v0.30.1 mit geprüftem macOS-CI-Artefakt und SHA-256; README umgestellt.
 - [ ] Sichtbarkeit ändern, privaten Sicherheitsmeldeweg aktivieren und extern prüfen.
 
 Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
-- [x] Lizenzierter Patch 0.30.1 lokal gebaut und vollständig geprüft; Release-/CI-Nachweis folgt.
+- [x] Lizenzierter Patch 0.30.1 lokal und in CI geprüft; Release-/CI-Nachweis dokumentiert.
