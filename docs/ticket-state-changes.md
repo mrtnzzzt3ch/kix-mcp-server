@@ -2,8 +2,8 @@
 
 0.9 erweitert die vorhandene lokale Vorschau-/Freigabekette um genau eine Operation:
 Ändern von Ticket.StateID. Bestehende Recherche-, Anlage- und Notizwerkzeuge bleiben erhalten.
-Die Implementierungsfreigabe allein erlaubt keinen Live-Statuswechsel. Der später separat
-freigegebene Pilot ist am Ende dokumentiert.
+Die Implementierungsfreigabe allein erlaubt keinen Live-Statuswechsel. Konkrete frühere Betreiberprüfungen
+werden nicht öffentlich mitgeliefert.
 
 ## Vorbereitung und Ausführung
 

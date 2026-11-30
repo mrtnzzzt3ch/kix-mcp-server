@@ -73,8 +73,8 @@ Session-Bereinigung und 1001 statische Assets über mehrere Seiten. MCP-Discover
 aller drei Tools sowie echter STDIO-Start ohne lokale KIX-Konfiguration geprüft.
 
 Öffentliche Quellen und Backend-Stand sind in [API-Analyse](kix-api-analysis.md) festgehalten.
-Die anschließende Live-Leseprüfung aller drei Tools ist unten dokumentiert. Sie bestätigt
-die konkrete Testinstallation, keine allgemeine Editions-/Versionsgarantie.
+Konkrete frühere Betreiberprüfungen werden nicht öffentlich mitgeliefert; daraus folgt
+keine allgemeine Editions-/Versionsgarantie.
 
 
 ## Öffentliche Nachweisgrenze

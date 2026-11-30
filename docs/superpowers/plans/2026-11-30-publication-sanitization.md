@@ -33,8 +33,8 @@ retain API evidence, application behavior and synthetic protocol fixtures.
 ## Tasks
 
 - [x] Save ignored private bundle and remote ref inventories; establish failing identifier scan.
-- [ ] Build reviewed deterministic rewrite, clean current docs and all reachable historical refs.
-- [ ] Run identifier/secret scans, review and required tests/build/STDIO checks.
+- [x] Build reviewed deterministic rewrite, clean current docs and all reachable historical refs.
+- [x] Run identifier/secret scans, review and required tests/build/STDIO checks.
 - [ ] Update remote refs with leases; remove affected old downloadable GitHub copies.
 - [ ] Publish rebuilt patch, check CI and fresh remote clone, document residual cache boundary.
 

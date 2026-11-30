@@ -34,3 +34,15 @@ GitHub beschreibt diese Grenze unter
    grüner Tests oder eines erfolgten Force-Pushs behaupten.
 5. Nach gesonderter Public-Entscheidung private Sicherheitsmeldungen aktivieren und
    README, Lizenz und Downloads ohne Anmeldung prüfen.
+
+## Lokaler Nachweis
+
+62 historische Commits in einem isolierten Mirror anonymisiert; 32 lokale Branches und
+30 Tags berücksichtigt. Alle 1.201 erreichbaren Objekte auf die festgelegten privaten
+Kennungen und Autoren-/Committer-/Tagger-Identitäten geprüft: kein Befund. Zusätzlicher
+Gitleaks-Lauf ohne erkannten Secret-Befund. Das ist eine Prüfung der festgelegten Muster,
+keine automatische Erkennung jeder denkbaren persönlichen Information.
+
+Ein unabhängiges Review bestätigt den Erhalt aller 77 verschiedenen öffentlichen
+Upstream-Quellenlinks der API-Analyse. Konkrete Betreiberchroniken werden nicht publiziert.
+Synthetische Beispiele sind keine für eine Zielinstallation bestätigten Konten oder IDs.

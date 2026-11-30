@@ -69,7 +69,7 @@ Bestehende Ticket-Create-Rechte sind kein Nachweis der Berechtigung, Artikel an 
 Tickets anzuhängen. Fehlende Rechte führen zu einem bereinigten Fehler; keine automatische
 Rechteausweitung oder Umstellung auf ein Administratorkonto. Die bisherigen Freigaben für
 Ticketanlagen sind keine Freigabe für neue Notizen. Keine lokale Aktivierung im Rahmen der
-Implementierung vorgenommen. Der anschließend gesondert freigegebene Live-Test ist unten dokumentiert.
+Implementierung vorgenommen. Konkrete frühere Betreiberprüfungen werden nicht öffentlich mitgeliefert.
 
 ## Fehler und Wiederaufnahme
 
