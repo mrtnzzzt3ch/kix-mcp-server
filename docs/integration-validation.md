@@ -52,3 +52,11 @@ Anleitung. 122 lokale Dokumentationsziele geprüft, kein fehlendes Ziel; keine d
 bereinigten privaten Kennungen wieder eingeführt. Lokale Standardsuite: locked Sync,
 Ruff check/format, 1.356 Tests / 100% Coverage und Core-Build erfolgreich. Zwei bekannte
 Authlib-Abkündigungswarnungen. Reine Dokumentationsänderung, kein neuer Release-Tag.
+
+Leitfadencommit `7d38a826d1cc9af74985deb6d7156bead408b986` mit
+[CI 46379619240](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46379619240)
+und Rechtekorrektur `0ec841816e0aab8f52b271683dfc8e9c36df64f6` mit
+[CI 46379874325](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46379874325)
+auf main gepusht; beide Ubuntu/macOS erfolgreich einschließlich Paket-/STDIO-Prüfungen.
+Die endgültige Vorlage berücksichtigt die konkrete Rechtekombination des gepinnten Backends;
+keine automatische Übertragung auf andere Versionen und kein Live-Erfolgsnachweis.

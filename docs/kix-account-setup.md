@@ -28,7 +28,8 @@ Self-Service-Nutzer ersetzt das Agentenkonto nicht.
 ## 2. Eigene Recherche-Rolle anlegen
 
 1. Im **Admin-Modul → Nutzerverwaltung → Rollen/Berechtigungen** eine neue Rolle anlegen.
-2. Name beispielsweise **MCP Recherche**, Gültigkeit **gültig**.
+2. Name beispielsweise **MCP Recherche**, **Nutzungskontext Agentenportal**, Gültigkeit
+   **gültig**. **Zugang zum Admin-Modul erlauben** ausgeschaltet lassen.
 3. Unter **Berechtigungen** die benötigten Einträge aus der Tabelle ergänzen. Für jeden
    Eintrag **Typ**, **Ziel** und die einzelnen Rechte wählen. `READ` bedeutet nur das
    Lese-Häkchen; `CREATE`, `UPDATE` und `DELETE` bleiben dort leer.
@@ -126,6 +127,7 @@ anmelden; alte Sitzungen sind kein zuverlässiger Test der neuen Zuordnung.
 Zunächst das zweite Konto wie in Schritt 3 anlegen, beispielsweise `example-writer`, mit
 **eigenem** Passwort und den Rollen `Agent User` + `MCP Recherche`. Dann eine zusätzliche
 Rolle **MCP Notizen** erstellen und **nur diesem Konto** zuweisen.
+Auch diese Rolle erhält den Nutzungskontext **Agentenportal** und keinen Admin-Modul-Zugang.
 
 ### Begrenzter Start an einem ausdrücklich ausgewählten Testticket
 

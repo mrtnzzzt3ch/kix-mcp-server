@@ -302,4 +302,5 @@ Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Eigener Einstiegsleitfaden für getrenntes Leser-/optional Writer-Konto und Rollenzuordnung.
 - [x] Ressourcen-/Basisrechte, geerbte Nebenrechte und begrenzter Notizeinstieg quellengeprüft.
 - [x] Direkt aus README, Wegweiser, Installation und Paketdialog erreichbar.
-- [ ] Commit-/CI-Abschluss nachtragen; keine echte Rollenanlage oder Live-Rechteprüfung behaupten.
+- [x] Leitfaden 7d38a82 und Rechtekorrektur 0ec8418 auf main; CI Ubuntu/macOS erfolgreich.
+  Keine echte Rollenanlage oder Live-Rechteprüfung; Nachweis in docs/integration-validation.md.
