@@ -7,6 +7,8 @@ name = "kix-mcp-server"
 version = "0.30.0"
 description = "Independent Model Context Protocol server foundation for KIX 18 Start and Pro"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastmcp>=2.14,<3",

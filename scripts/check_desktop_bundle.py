@@ -58,10 +58,15 @@ async def check(schema_path: Path | None, kind="research"):
             manifest = json.loads(archive.read("manifest.json"))
             jsonschema.Draft7Validator(schema).validate(manifest)
             assert manifest["version"] == version
+            assert manifest["license"] == "Apache-2.0"
             lock = tomllib.loads(archive.read("uv.lock").decode())
             assert not any(p["name"] == "kix-systemanalyse-adapter" for p in lock["package"])
             assert not any(p["name"] in ("pytest", "ruff", "pytest-cov") for p in lock["package"])
             with zipfile.ZipFile(io.BytesIO(archive.read("wheels/" + wheel_name))) as wheel:
+                assert (
+                    wheel.read(f"kix_mcp_server-{version}.dist-info/licenses/LICENSE")
+                    == (ROOT / "LICENSE").read_bytes()
+                )
                 assert not any(
                     name.endswith(".env") or "kix_systemanalyse_adapter" in name
                     for name in wheel.namelist()

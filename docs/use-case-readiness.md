@@ -105,7 +105,8 @@ liefert vier aggregierte Zahlen ohne Artikeltexte oder Zugangsdaten:
 
 ```sh
 # Auf dem KIX-Host; SQL-Datei dort unter dem angegebenen Pfad bereitstellen.
-sudo docker exec -i example-db sh -c '
+# Zuvor KIX_DB_CONTAINER auf den eigenen Datenbank-Container setzen.
+sudo docker exec -i "$KIX_DB_CONTAINER" sh -c '
   PGPASSWORD="$POSTGRES_PASSWORD" exec psql \
     -X -v ON_ERROR_STOP=1 -P pager=off \
     -U "$POSTGRES_USER" -d "$POSTGRES_DB"

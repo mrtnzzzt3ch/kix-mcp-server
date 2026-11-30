@@ -1,7 +1,7 @@
 # kix-mcp-server
 
 **KIX in deinem MCP-Client nutzen:** Tickets recherchieren, Assets nachschlagen und
-Kundenbeziehungen verstehen. Ein unabhängiger Server für KIX 18 Start und Pro,
+Kundenbeziehungen verstehen. Ein unabhängiger Server für KIX 18, entwickelt mit Blick auf Start und Pro;
 kein offizielles KIX-Produkt.
 
 ## Den passenden Einstieg wählen
@@ -51,10 +51,10 @@ Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer 
 | Wissensbasis | FAQ-Kategorien lesen; Artikel separat und mit Aktivierungsprüfung |
 | Kontrolliertes Schreiben | Ticketanlage, interne Notizen, Statuswechsel und Asset-Versionen über getrennte Vorschau-/Freigabeabläufe |
 
-Das **Desktop-Paket ist ein Rechercheprofil mit 25 Tools**. Geschäftsschreiben, FAQ-Artikel
-und Anhangsmetadaten sind dort gesperrt; Asset-Feldprofile und Kontakt-E-Mail-Ausgabe
-werden nicht aus bestehenden Konfigurationen übernommen. Für Schreibabläufe das [separate Writer-Paket](docs/writer-package.md) verwenden; für
-gezielte Leser-Attribute weiterhin private Dateiprofile.
+Das **gemeinsame Desktop-Paket 0.30 bietet 36 Tools**. Recherche ist der Standard;
+Schreiboperationen werden einzeln im Dialog aktiviert und benötigen zusätzlich die lokale
+Freigabe jedes Vorschlags. FAQ-Artikel und Anhangsmetadaten bleiben im Paket gesperrt.
+Details zu den erlaubten Funktionen und Profilen: [Paketdialog](docs/package-dialog.md).
 
 Der normale Server bleibt über STDIO mit anderen MCP-Clients nutzbar. Funktionsmodule
 sind wählbar. Externe Audit-, Monitoring-, Deployment- und ERP-Projekte bleiben eigenständig.
@@ -94,4 +94,10 @@ Claude startet ihn bei einer korrekt eingerichteten Verbindung selbst.
 [Entwickler-Werkzeugkasten und nächste Schritte](docs/developer-toolkit.md) ·
 [Verbindliche Entwicklungsregeln](AGENTS.md)
 
-Die Lizenzentscheidung ist weiterhin offen.
+## Lizenz und Mitarbeit
+
+Der eigene Projektcode einschließlich des optionalen YAML-Beispiels steht unter
+[Apache-2.0](LICENSE). Abhängigkeiten und KIX selbst behalten ihre jeweiligen Lizenzen;
+die Projektlizenz erteilt keine KIX-Nutzungsrechte oder Markenfreigabe.
+[Abhängigkeiten und Herkunft](THIRD_PARTY.md) · [Sicherheitsmeldungen](SECURITY.md) ·
+[Veröffentlichungsprüfung](docs/publication.md).

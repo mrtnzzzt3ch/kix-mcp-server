@@ -67,7 +67,8 @@
 - Tests verwenden synthetische Daten und lokale Mocks; niemals produktive KIX-Instanzen.
 - Künftige Clients: TLS-Verifikation, begrenzte Timeouts, minimale Berechtigungen,
   redigierte Fehler; keine blinden Wiederholungen schreibender Requests.
-- Keine Lizenzdatei und keine Lizenzbehauptung ergänzen, solange die Entscheidung offen ist.
+- Lizenzentscheidung des Nutzers vom 30.11.2026: eigener Projektcode unter Apache-2.0.
+  Drittanbieterrechte getrennt behandeln; Lizenzwechsel benötigen eine neue Entscheidung.
 
 ## Qualität
 
@@ -469,7 +470,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 
 - MCPB0.4/UV mit Core-Wheel und eigenem gesperrtem Runtimeprojekt; zunächst macOS.
   Paket ausschließlich aus Allowlist bauen; keine lokalen Konfigurationen, Journale,
-  Secrets oder optionalen Beispieladapter bündeln. Keine Lizenzbehauptung ergänzen.
+  Secrets oder optionalen Beispieladapter bündeln. Apache-2.0 für eigenen Code ausweisen.
 - Desktop-Einstieg bindet genau einen Speicherleser aus KIX_DESKTOP_-Hostfeldern und
   entfernt diese Variablen aus der eigenen Prozessumgebung. Zugangsdaten erst bei einem
   KIX-Tool-Aufruf validieren; keine Auth/Netzwerk-/Passwortdateischreibungen beim Start.

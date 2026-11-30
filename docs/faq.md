@@ -26,7 +26,8 @@ für lokale Commits/Pushes/CI erlaubt keine solchen KIX-Datenänderungen.
 Auf dem vorhandenen KIX-Server kann der Betreiber zunächst rein lesend prüfen:
 
 ```sh
-sudo docker exec -i example-db sh -c '
+# Zuvor KIX_DB_CONTAINER auf den eigenen Datenbank-Container setzen.
+sudo docker exec -i "$KIX_DB_CONTAINER" sh -c '
   PGPASSWORD="$POSTGRES_PASSWORD" exec psql \
     -X -v ON_ERROR_STOP=1 -P pager=off \
     -U "$POSTGRES_USER" -d "$POSTGRES_DB"

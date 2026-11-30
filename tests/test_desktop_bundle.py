@@ -11,7 +11,7 @@ def test_manifest_configuration_and_launch_contract():
     assert manifest["manifest_version"] == "0.4"
     assert manifest["server"]["type"] == "uv"
     assert manifest["compatibility"]["platforms"] == ["darwin"]
-    assert "license" not in manifest
+    assert manifest["license"] == "Apache-2.0"
     config = manifest["server"]["mcp_config"]
     assert config["command"] == "uv"
     assert "--locked" in config["args"] and "--no-dev" in config["args"]
@@ -47,6 +47,7 @@ def test_writer_manifest_is_separate_and_has_no_approval_rpc():
     manifest = json.loads((ROOT / "desktop/writer-manifest.json").read_text())
     assert manifest["name"] == "kix-mcp-writer"
     assert manifest["display_name"] == "KIX Änderungen"
+    assert manifest["license"] == "Apache-2.0"
     assert set(manifest["user_config"]) == {"context", "password", "profile"}
     assert manifest["user_config"]["password"]["sensitive"]
     assert manifest["user_config"]["profile"]["type"] == "file"

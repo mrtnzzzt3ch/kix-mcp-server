@@ -8,4 +8,4 @@ vom bestehenden Host-CLI aufgerufen. Kernvertrag und Migration: ../../docs/sourc
 Abhängigkeiten: passender Host und PyYAML. Entwickler installieren es über die gemeinsame
 Dev-Gruppe; normale Core-Installationen benötigen es nicht. Separater Build am Repositoryroot:
 `uv build --package kix-systemanalyse-adapter`. Installation/Fehlergrenzen und historische
-Datenformate stehen im Migrationsdokument; keine eigene Lizenzentscheidung getroffen.
+Datenformate stehen im Migrationsdokument; Apache-2.0 gilt auch für dieses Beispiel (siehe LICENSE).

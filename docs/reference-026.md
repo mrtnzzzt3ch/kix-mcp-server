@@ -345,7 +345,8 @@ sie sind bei Dependency-Upgrades erneut zu prüfen.
 
 ## Lizenz
 
-Eine spätere Open-Source-Lizenz ist noch nicht entschieden. Keine Lizenzdatei angelegt.
+Historischer Stand 0.26: damals noch keine Lizenzentscheidung. Seit 30.11.2026 steht
+der eigene Projektcode unter [Apache-2.0](../LICENSE).
 
 
 ## Gemeinsamer Praxistest für 0.5

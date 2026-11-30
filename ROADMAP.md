@@ -267,9 +267,22 @@ Konkreter Umfang und API-Verträge werden jeweils gesondert festgelegt.
 - [ ] Bei Bedarf Artikel-Volltextsuche und Anhänge gesondert entwickeln.
 - [ ] Schreibende Tools nur mit Sicherheitskonzept und expliziter Freigabe.
 - [ ] Weitere MCP-Transporte nur nach eigener Authentifizierungs-/Expositionsanalyse.
-- [ ] Lizenzentscheidung vor einer geplanten Open-Source-Veröffentlichung treffen.
+- [x] Lizenzentscheidung am 30.11.2026: Apache-2.0; öffentliche Sichtbarkeit separat abschließen.
 
 Keine zusätzlichen Geschäfts-Schreiboperationen oder produktiven Schreibversuche zur
 Rechteprüfung. Bestehende freigegebene Schreibpfade bleiben lokal deaktiviert und pro
 Live-Operation freizugeben; Session-Operationen erweitern diese Freigabe nicht. Aus Tests mit
 synthetischen Antworten folgen weder bestätigte Live-Rechte noch universelle Editionskompatibilität.
+
+## Öffentliche Freigabe vorbereiten (30.11.2026)
+
+- [x] Arbeitgeberfreigabe vom Inhaber mitgeteilt; Apache-2.0 ausgewählt und eingebunden.
+- [x] Git-Historie, Release-Dateien, CI-Artefakte/Protokolle geprüft; keine erkannten Secrets.
+- [x] Aktuelle Dokumentation, Lizenzmetadaten und Lizenztext in gebauten Paketen geprüft.
+- [x] Lokale Qualitätssuite: 1.356 Tests, 100% Coverage, Builds und MCPB-STDIO-Prüfung.
+- [ ] Push-/CI-Ergebnis dieses Vorbereitungsschritts nachtragen.
+- [ ] Historische Offenlegung ausdrücklich akzeptieren oder Bereinigungsumfang festlegen.
+- [ ] Neuen lizenzierten Patch-Release erstellen und Downloadempfehlung umstellen.
+- [ ] Sichtbarkeit ändern, privaten Sicherheitsmeldeweg aktivieren und extern prüfen.
+
+Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).

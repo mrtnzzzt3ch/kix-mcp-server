@@ -6,6 +6,8 @@ build-backend = "hatchling.build"
 name = "kix-systemanalyse-adapter"
 version = "0.1.6"
 description = "Optional legacy YAML conversion example, not part of the KIX MCP server"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.13,<3.14"
 dependencies = ["kix-mcp-server>=0.24,<0.31", "pyyaml>=6.0.4,<7"]
 
