@@ -316,3 +316,19 @@ Prüfumfang und Anleitung: [Veröffentlichung](docs/publication.md).
 - [x] Öffentliche Abrufe und Paket-Hash anonym geprüft; Alt-URLs/Archiv anonym HTTP 404.
 - [x] Abschlusscommit `942b01b`, [CI 46440112458](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46440112458)
   auf Ubuntu/macOS erfolgreich; öffentliche Gegenprüfung im Doku-Folgeeintrag festgehalten.
+
+## Claude Directory und organisches Praxisfeedback (01.12.2026)
+
+- [ ] Passenden offiziellen Veröffentlichungs-/Einreichungsweg für das vorhandene lokale
+  `.mcpb`-Paket im Claude Directory prüfen und vorbereiten.
+  Laut [offizieller Veröffentlichungsanleitung](https://claude.com/docs/directory/publish)
+  (Stand 01.12.2026) werden direkte MCPB-/Desktop-Extension-Einreichungen nicht mehr
+  angenommen; für lokale MCP-Server wird ein Plugin-Bundle genannt. Eignung, unterstützte
+  Hosts, Paketierung und aktuelle Review-Anforderungen vor einer Einreichung prüfen.
+  Vorhandenes lokales Paket als Ausgangspunkt erhalten; kein Remote-MCP-Umbau als
+  Voraussetzung. Einreichungsunterlagen und erforderliche Paket-/Installationsnachweise
+  vorbereiten; eine Annahme durch Anthropic ist offen.
+- [ ] Organisch eingehendes Anwender- und Entwicklerfeedback sammeln und daraus bei
+  Bedarf konkrete Verbesserungen ableiten. Kein künstliches Anwender-Marketing und
+  keine erzwungene externe Rekrutierung; weitere Planung an tatsächlichen Erfahrungen
+  ausrichten.
