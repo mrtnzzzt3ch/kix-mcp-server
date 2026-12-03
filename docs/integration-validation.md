@@ -99,4 +99,7 @@ keine native Linux-Erstinstallation oder GUI-Unterstützung mit diesem Dokuschri
 
 Lokale Pflichtprüfungen auf macOS: locked Sync, Ruff check/format, 1.356 Tests mit
 100% Statement-/Branch-Coverage und Core-Build erfolgreich. Zwei bekannte
-Authlib-Abkündigungswarnungen. Kein Live-KIX-Zugriff. Commit-/CI-Ergebnis folgt nach Push.
+Authlib-Abkündigungswarnungen. Kein Live-KIX-Zugriff. Dokucommit `74a443c`, mit paralleler Roadmap-Ergänzung
+ohne Historienumschreibung zusammengeführt und als `ea595ce` auf main veröffentlicht.
+[CI des Integrationsstands](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47135240972);
+Ergebnis bei Erstellung dieses Nachtrags noch ausstehend.
