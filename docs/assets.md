@@ -85,3 +85,6 @@ Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche
 
 [Klassen-/Statuskataloge und getrennte Schemafreigabe](asset-discovery-and-validation.md)
 ermöglichen die Erkundung vor konkreten Assetvorschlägen; Werte-/Schreibfreigaben bleiben getrennt.
+
+Ab0.32: [Identifikatoren getrennt suchen und Kandidaten rückprüfen](asset-identification.md),
+keine automatische Asset-Zuweisung und keine Erweiterung des normalen Suchvertrags.

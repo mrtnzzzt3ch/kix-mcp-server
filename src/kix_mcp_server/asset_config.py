@@ -54,6 +54,17 @@ class AssetDiscoveryPolicy(ContextSettings):
         return values
 
 
+class AssetIdentityPolicy(ContextSettings):
+    model_config = AssetPolicy.model_config
+    identity_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+    _profiles = field_validator("identity_fields")(validate_profiles)
+
+    def paths(self, class_id: int) -> tuple[str, ...]:
+        if str(class_id) not in self.identity_fields:
+            raise KixError("Asset identity lookup is disabled locally for this class.")
+        return self.identity_fields[str(class_id)]
+
+
 class AssetWriteSwitch(ContextSettings):
     model_config = SettingsConfigDict(
         env_prefix="KIX_WRITE_",

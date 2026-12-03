@@ -25,15 +25,19 @@ SCHEMA = dict(
     ClassID=4,
     DefinitionID=19,
     Version=1,
-    Definition=[dict(Key="Vendor", Name="Vendor", Input=dict(Type="Text"), CountMax=1)],
+    Definition=[
+        dict(Key="Vendor", Name="Vendor", Input=dict(Type="Text"), CountMax=1, Searchable=1)
+    ],
 )
 CHILD = r"""
 import httpx
 from kix_mcp_server.api.asset_catalogs import AssetCatalogClient
 from kix_mcp_server.api.asset_details import AssetDetailClient
+from kix_mcp_server.api.asset_identity import AssetIdentityClient
 from kix_mcp_server.server import main
 import kix_mcp_server.tools.asset_catalogs as catalogs
 import kix_mcp_server.tools.asset_details as details
+import kix_mcp_server.tools.asset_identity as identity
 import kix_mcp_server.writes.asset_ops as ops
 import json, os
 
@@ -50,12 +54,25 @@ def handler(r):
     if r.url.path.endswith('/definitions'):
         definition = json.loads(os.environ['SYNTHETIC_SCHEMA'])
         return httpx.Response(200, json={'ConfigItemClassDefinition':[definition]})
+    asset = dict(ConfigItemID=1, ClassID=4, Number='0001', Name='Synthetic',
+                 LastVersionID=7, ChangeTime='2026-12-03 12:00:00')
+    if r.url.path.endswith('/versions/7'):
+        definition = json.loads(os.environ['SYNTHETIC_SCHEMA'])
+        version = dict(ConfigItemID=1,ClassID=4,VersionID=7,Data={'Vendor':'Synthetic'},
+                       Definition=definition)
+        return httpx.Response(200,json={'ConfigItemVersion':version})
+    if r.url.path.endswith('/configitems'):
+        return httpx.Response(200,json={'ConfigItem':[asset]})
+    if r.url.path.endswith('/configitems/1'):
+        return httpx.Response(200,json={'ConfigItem':asset})
     assert r.url.path.endswith('/classes')
     return httpx.Response(200, json={'ConfigItemClass':[{'ID':4,'Name':'Computer','ValidID':1}]})
 
 catalogs.AssetCatalogClient = lambda s: AssetCatalogClient(
     s, transport=httpx.MockTransport(handler))
 details.AssetDetailClient = lambda s: AssetDetailClient(s, transport=httpx.MockTransport(handler))
+identity.AssetIdentityClient = lambda s: AssetIdentityClient(
+    s, transport=httpx.MockTransport(handler))
 ops.AssetDetailClient = lambda s: AssetDetailClient(s, transport=httpx.MockTransport(handler))
 main()
 """
@@ -83,6 +100,13 @@ async def check_stdio(root, env):
         report = (await client.call_tool("kix_validate_asset", {"class_id": 4})).structured_content
         assert report["checked"] and not report["ready_for_prepare"]
         assert len(report["issues"]) == 3
+        found = (
+            await client.call_tool(
+                "kix_identify_asset", {"class_id": 4, "identifiers": {"Vendor": "Synthetic"}}
+            )
+        ).structured_content
+        assert found["status"] == "one_visible_candidate"
+        assert found["candidates"][0]["comparisons"]["Vendor"]["value"] == "Synthetic"
 
 
 def check_cli(root, env):
@@ -141,6 +165,8 @@ with tempfile.TemporaryDirectory(prefix="kix-native-") as temporary:
         KIX_PASSWORD="synthetic",
         KIX_ASSET_DISCOVERY_ENABLED="true",
         KIX_ASSET_SCHEMA_CLASS_IDS="[4]",
+        KIX_ASSET_FIELDS='{"4":["Vendor"]}',
+        KIX_ASSET_IDENTITY_FIELDS='{"4":["Vendor"]}',
         KIX_WRITE_ENABLED="true",
         KIX_WRITE_ASSET_CREATE_ENABLED="true",
         KIX_WRITE_BASE_URL="https://example.invalid/api/v1",

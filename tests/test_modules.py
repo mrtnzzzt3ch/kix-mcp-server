@@ -40,6 +40,7 @@ async def test_read_profile_does_not_add_writes_or_extra_domains():
         "kix_list_asset_classes",
         "kix_list_asset_deployment_states",
         "kix_list_asset_incident_states",
+        "kix_identify_asset",
     ]
 
 
@@ -123,6 +124,7 @@ MODULE_TOOLS = {
         "kix_list_asset_classes",
         "kix_list_asset_deployment_states",
         "kix_list_asset_incident_states",
+        "kix_identify_asset",
     ],
     "contacts": [
         "kix_list_contacts",
@@ -163,7 +165,7 @@ async def test_each_module_has_only_its_documented_tools_and_keeps_contract(modu
 async def test_configuration_does_not_read_dotenv_or_reader_credentials(tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("KIX_MCP_MODULES=PRIVATE\nKIX_PASSWORD=PRIVATE\n")
     monkeypatch.setattr("kix_mcp_server.config.KixSettings", lambda: pytest.fail("No credentials"))
-    assert len(await names()) == 44
+    assert len(await names()) == 45
     monkeypatch.setenv("KIX_MCP_MODULES", "PRIVATE")
     assert await names(modules=()) == ["server_info"]
 
@@ -187,7 +189,7 @@ def test_registry_is_complete_and_settings_are_frozen():
 
     assert set(DEFAULT_MODULES) == set(MODULE_TOOLS) == {g.name for g in TOOL_GROUPS}
     all_tools = [name for group in TOOL_GROUPS for name in group.tools]
-    assert len(all_tools) == len(set(all_tools)) == 43
+    assert len(all_tools) == len(set(all_tools)) == 44
     with pytest.raises(ValidationError):
         ModuleSettings().modules = ()
 

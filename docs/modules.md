@@ -4,7 +4,7 @@ Die Modulauswahl legt beim Start fest, welche MCP-Werkzeuge angeboten und aufruf
 Nur gewählte Toolmodule werden importiert. Namen, Argumente, Antwortmodelle und Annotationen
 bestehender Werkzeuge bleiben erhalten; die Modulauswahl selbst ergänzt keine KIX-Endpunkte.
 
-Ohne Einstellung bleibt der Umfang von44 Werkzeugen ab0.31 (zuvor39) erhalten. Eine explizite
+Ohne Einstellung bleibt der Umfang von45 Werkzeugen ab0.32 (0.31:44; zuvor39) erhalten. Eine explizite
 Liste bietet genau diese Module, zusätzlich immer server_info. Eine leere Liste bietet
 nur die lokale Diagnose. Nicht ausgewählte Werkzeuge fehlen sowohl in Discovery als auch
 im Tool-Lookup; sie sind über MCP nicht versteckt aufrufbar.
@@ -61,7 +61,7 @@ server_info ist keinem optionalen Modul zugeordnet und bleibt immer vorhanden.
 | tickets | 4 | Liste, Einzelabruf, Suche, begrenzte Artikel |
 | ticket_attachments | 1 | Anhangsmetadaten, weiterhin separat gegated |
 | ticket_history | 2 | Historie und Zeitleiste |
-| assets | 8 | Liste/Suche/Details, Schema, erlaubte Attribute und getrennt gegatete Kataloge |
+| assets | 9 | Liste/Suche/Details, Schema, erlaubte Attribute und getrennt gegatete Kataloge |
 | contacts | 4 | Kontaktrecherche und expliziter Ticketkontakt |
 | organisations | 4 | Organisationsrecherche und Kontaktmitgliedschaften |
 | ticket_asset_links | 2 | Bestehende Ticket–Asset-Verknüpfungen in beiden Richtungen |
@@ -118,3 +118,5 @@ eine technische Kontextkennung ausgeben; weder Discovery noch diese Kennung bele
 
 Ab0.31 ergänzen asset_create/asset_update jeweils eine nicht persistierende
 [Vorschlagsprüfung](asset-discovery-and-validation.md). Sichtbarkeit ersetzt keine Opt-ins.
+
+Ab0.32 enthält assets zusätzlich die separat freizugebende [Identifikationshilfe](asset-identification.md).

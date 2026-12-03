@@ -134,3 +134,24 @@ mit macOS-Tag-Artefakt und SHA-256 veröffentlicht, kein Tag umgeschrieben.
 MCPB-SHA-256: `3a85f9d7b0c55ac459b173e972eaa967c4a6aa51f303647306683a7493c738f1`.
 Downloadartefakt vor Veröffentlichung gegen Prüfsummendatei geprüft; identisch zum lokalen
 geprüften Build. Reiner Doku-Nachtrag kann Main-Buildmetadaten ändern; Releasebezug ist der Tag.
+
+
+## Lesende Asset-Identifikation0.32 (03.12.2026)
+
+Paket C: neue begrenzte Identifikationshilfe im Assetmodul, Searchable-Metadaten,
+getrennte Identity-/Leserwertprofile auch im Paketdialog und Dateikontext. Normale Suche,
+Raw-Definition-Fingerprints, historische Pläne/Freigaben/Pending unverändert.
+Default45 Core-Tools, gemeinsames Paket42, Legacy-Writer13. Kein D–G und keine Live-Zugriffe.
+
+Lokal macOS: locked Sync, Ruff check/format,1.454 synthetische Tests mit100% Statement-/
+Branch-Coverage, Core-/Adapterbuild und Distributionsgrenzen erfolgreich. Extrahiertes
+MCPB mit gepinntem offiziellem Schema, locked Runtime, echtem STDIO und Offline-Helfer
+geprüft. Isoliert installiertes Core-Wheel ohne Dev-/Adapterpaket: echte STDIO-Identifikation
+mit synthetischen Kandidaten und separate CLI-Freigabe erfolgreich. Zwei bekannte Authlib-
+Abkündigungswarnungen. Kein nativer Betreiber-/GUI-/Live-KIX-Pilot.
+
+Unabhängiges statisches Review ohne Produktionsfehler; zusätzlich Versionsschema-Drift,
+Rechtefehler beim zweiten Metadatenabruf, einfache/wiederholte Dummy-Gruppen und Widerruf
+beider lokalen Profile getestet. Getrennte Treffer, Mehrdeutigkeit, Ergebnis-/HTTP-Bounds,
+Timeout, ID-/Klassenbindung und fehlende Werte ohne private Zusatzdaten abgesichert.
+Veröffentlichung/Commit-/CI-Ergebnisse werden nach tatsächlichem Abschluss ergänzt.

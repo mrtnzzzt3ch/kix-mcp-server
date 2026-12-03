@@ -554,3 +554,21 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Default ab0.31:44 Core-Tools; 41 im gemeinsamen Paket, 13 im Legacy-Writer. Module unverändert.
 - Keine neuen Feldtypen, Assetbeziehungen, Matching-/Provenienzargumente oder Live-Tests
   aus A+B ableiten. C–G bleiben gesonderte Entwicklungspakete.
+
+## Lesende Asset-Identifikation 0.32
+
+- kix_identify_asset: explizite Klasse und1..3 Kriterien aus freigegebenen einzelnen
+  Searchable-Textfeldern und optionaler exakter Assetnummer. Eigene standardmäßig leere
+  KIX_ASSET_IDENTITY_FIELDS; Attributpfade zusätzlich KIX_ASSET_FIELDS vor Auth prüfen.
+- Nur bestehende Asset-/Versions-/Schema-GETs; getrennte EQ-Suchen CurrentVersion.Data.<Pfad>
+  plus ClassID, keine freien Filter/PreviousVersionSearch oder automatische Folgeseiten.
+- Fünf Treffer/Kriterium, zehn Kandidaten, max37 HTTPs inkl.Auth/Logout, kooperatives30-s-
+  GET-Budget. Sessiontimeouts separat. Backendaufwand/Snapshot/Vollständigkeit nicht ableiten.
+- Frische ID-/Klassen-/Versions-/Schema-/Metadatenbindung, Ziel403/404 unavailable,
+  fehlende Version not_checked, Drift ohne Vergleichswerte.401/andere Fehler abbrechen.
+  Finale Schema-/Profilprüfung; nur ausgewählte lesend freigegebene Vergleichswerte ausgeben.
+- Keine implizite Normalisierung, automatische Identitätswahl, Schreibpläne oder neuen Writes.
+  Searchable-Metadaten ändern keinen Raw-Definition-Fingerprint oder historischen Planvertrag.
+- Desktopfelder ASSET_READER_FIELDS und ASSET_IDENTITY_FIELDS getrennt von Writer-ASSET_FIELDS;
+  Dateikontext neuer Readerkey explizit. Native Linux/macOS-Abnahme weiterführen.
+- Default45 Core-Tools, gemeinsames Paket42, Legacy-Writer unverändert13. D–G nicht ableiten.

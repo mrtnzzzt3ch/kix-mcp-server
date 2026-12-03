@@ -89,5 +89,5 @@ async def test_research_and_writer_names_do_not_overlap(tmp_path, monkeypatch):
     configure(tmp_path, monkeypatch)
     async with Client(bootstrap()) as writer:
         writer_names = {t.name for t in await writer.list_tools()}
-    assert len(reader_names) == 28 and len(writer_names) == 13
+    assert len(reader_names) == 29 and len(writer_names) == 13
     assert reader_names.isdisjoint(writer_names)

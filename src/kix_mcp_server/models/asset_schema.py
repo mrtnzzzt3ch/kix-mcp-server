@@ -30,6 +30,7 @@ class AssetField(StrictModel):
     minimum: int
     maximum: int
     supported: bool
+    searchable: bool | None = None
     max_length: int = Field(default=2000, ge=1, le=2000)
 
 
@@ -91,6 +92,11 @@ def parse_schema(raw: object, class_id: int) -> AssetSchema:
             length = inp.get("MaxLength", 0)
             if type(length) is not int or length < 0:
                 raise KixError("Invalid asset text length constraint.")
+            searchable = node.get("Searchable")
+            if searchable is not None and (
+                type(searchable) not in (int, bool) or searchable not in (0, 1)
+            ):
+                raise KixError("Invalid asset searchability descriptor.")
             sub = node.get("Sub")
             supported = simple_parent and not sub and inp["Type"] in SIMPLE and maximum <= 16
             fields.append(
@@ -102,6 +108,7 @@ def parse_schema(raw: object, class_id: int) -> AssetSchema:
                     minimum=minimum,
                     maximum=maximum,
                     supported=supported,
+                    searchable=None if searchable is None else bool(searchable),
                     max_length=min(length or 2000, 2000),
                 )
             )

@@ -133,3 +133,11 @@ Zusätzliche Leserfelder: **CMDB-Kataloge lesend erkunden** (Standard aus) und
 **Klassenschemata lesend freigeben** (JSON-Liste, Standard `[]`). Beide sind unabhängig
 von Writer-Schaltern und Asset-Wertprofilen. Details: [Discovery/Validierung](asset-discovery-and-validation.md).
 Das gemeinsame Paket bietet nun41 Tools; die zwei Prüfwerkzeuge erzeugen keine Pläne oder Writes.
+
+
+## Asset-Identifikation ab0.32
+
+Das gemeinsame Paket bietet42 Tools. Neue JSON-Leserfelder (Standard jeweils `{}`):
+**Asset-Identifikatoren freigeben** und **Asset-Attributwerte lesend freigeben**.
+Sie sind getrennt von den vorhandenen Asset-Schreibfeldern. Die Ausführung interpretiert
+Writer-Felder nicht als Reader-Freigabe. [Kriterien, Grenzen und Ergebnisse](asset-identification.md).

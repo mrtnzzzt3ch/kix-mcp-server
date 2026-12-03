@@ -31,8 +31,12 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
   Ubuntu/macOS erfolgreich, einschließlich installierter Core-Runtime ohne Dev-Paket,
   echter STDIO-Aufrufe und unabhängiger synthetischer CLI-Freigabe. Betreiber-/GUI-/Live-
   Nachweise bleiben separat offen; [Integrationsnachweis](docs/integration-validation.md).
-- [ ] **C – Asset-Identifikation verbessern (vorgeschlagen):** belegte Suche nach lokal
+- [x] **C – Asset-Identifikation verbessern (0.32 implementiert):** belegte Suche nach lokal
   erlaubten Identifikatoren, eindeutige Kandidaten und sichtbare Mehrdeutigkeit.
+- [x] C lokal:1.454 synthetische Tests/100% Coverage, Ruff, Builds, Distributionsgrenze,
+  isolierte Core-Runtime mit echtem STDIO-Aufruf und MCPB erfolgreich. Unabhängiges Review
+  ohne Produktionsbefund; benannte zusätzliche Grenzfälle abgesichert. Kein Live-KIX.
+- [ ] C Veröffentlichung/Ubuntu-macOS-CI: tatsächliche Ergebnisse folgen.
 - [ ] **D – Weitere Attributtypen (vorgeschlagen):** Auswahlfelder, Referenzen und wiederholte
   Gruppen schrittweise mit Bestandserhaltung und Rückprüfung unterstützen.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und

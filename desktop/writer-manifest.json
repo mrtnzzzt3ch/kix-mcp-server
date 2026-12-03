@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "kix-mcp-writer",
   "display_name": "KIX Änderungen",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "description": "Geprüfte Ticket- und Asset-Änderungen mit unabhängiger lokaler Freigabe vorbereiten und ausführen.",
   "author": {
     "name": "kix-mcp-server contributors"

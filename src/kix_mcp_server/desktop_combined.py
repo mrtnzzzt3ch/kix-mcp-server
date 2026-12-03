@@ -54,18 +54,24 @@ def bootstrap():
     label = values.get("CONTEXT", "desktop")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", label):
         raise ContextConfigurationError("Invalid package context identifier.")
+    reader_keys = {
+        key: key
+        for key in (
+            "BASE_URL",
+            "USERNAME",
+            "PASSWORD",
+            "ASSET_DISCOVERY_ENABLED",
+            "ASSET_SCHEMA_CLASS_IDS",
+            "ASSET_IDENTITY_FIELDS",
+        )
+    }
+    reader_keys["ASSET_READER_FIELDS"] = "ASSET_FIELDS"
     bind_desktop_reader(
         label,
         tuple(
-            ("kix_" + key.lower(), values[key])
-            for key in (
-                "BASE_URL",
-                "USERNAME",
-                "PASSWORD",
-                "ASSET_DISCOVERY_ENABLED",
-                "ASSET_SCHEMA_CLASS_IDS",
-            )
-            if key in values
+            ("kix_" + target.lower(), values[source])
+            for source, target in reader_keys.items()
+            if source in values
         ),
     )
     profile, _errors, source = parse_writer(values)

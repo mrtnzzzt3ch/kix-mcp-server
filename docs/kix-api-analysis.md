@@ -834,3 +834,32 @@ Die gemeinsame V1-Nachverarbeitung für Sortierung/Offset/Limit ist zusätzlich 
 (`_ApplySort`, `_ApplyOffset`, `_ApplyLimit`) belegt; insbesondere ClassSearch baut die
 Sammlung zunächst aus Katalogdaten auf. Die Clientgrenzen begrenzen daher nicht die
 Backendarbeit vor Seitenauswahl.
+
+## Lesende Asset-Identifikation 0.32
+
+Quelle weiterhin offizieller Backend-Commit `b048c26e3e569bcbecd35b221663ff79c83506ef`;
+Quellcode am03.12.2026 geprüft, keine Live-Identifikationsabfragen. Keine neue Route:
+GET `/cmdb/configitems` mit festen validierten Bedingungen, bisherige Einzel-/Versions-/
+Klassendefinitions-GETs für die separate Rückprüfung.
+
+- [XMLData](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/ConfigItem/XMLData.pm):
+  `_XMLAttributeGet` registriert `Searchable`-Felder als `CurrentVersion.Data.<Pfad>`.
+  EQ ist für Text unterstützt. Regulärer Search-JOIN bindet `ci.last_version_id`;
+  PreviousVersionSearch wird nicht aktiviert. Klasse ist zusätzlich feste ClassID-EQ.
+  Unterstützte Attribute entstehen aus gültigen Klassen und können im Backend gecacht sein;
+  ein Schemaflag allein garantiert keine aktuell ausführbare Suche auf jeder Installation.
+- [Backendtests XMLData](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/scripts/test/system/ObjectSearch/Database/ConfigItem/XMLData.t):
+  verschachtelte Pfade, Searchable-Auswertung und EQ auf aktuellem XML-Speicher belegt.
+- [ConfigItemSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemSearch.pm):
+  gleiche Collection/Sort-/Paging-/Einzelobjektlogik wie0.10. Seitengröße ist keine Grenze
+  für die interne SQL-/Katalog-/Versionsarbeit und kein Vollständigkeitsbeweis.
+
+Client beschränkt C auf unterstützte einzelne Textwerte unter nicht wiederholten Dummy-
+Gruppen; separate lokale Klassen-/Feldfreigabe plus bestehende Wertfreigabe. API-EQ liefert
+Kandidaten, lokaler Vergleich ist strikt ohne implizite Normalisierung. Keine freien Filter,
+EMPTY-/NULL-Suche, SQL, früheren Versionen, Includes in der Suchsammlung oder neuen Writes.
+Attribut-Rückprüfung verwendet nur die bereits belegten Data/Definition-Includes von0.11.
+Konservative Seiten-/Kandidaten-/Zeit-/HTTP-Grenzen, ID-/Klassen-/Schema-/Metadatenbindung,
+403/404 gegenüber401 und finale Profilprüfung. Keine globale Identität oder automatische
+Zuordnung; Nummern bleiben Strings. Rohdefinitions-Fingerprint und historische Pläne/
+Digests/Freigaben/Pending unverändert. [Bedienvertrag](asset-identification.md).

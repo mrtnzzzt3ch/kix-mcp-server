@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "kix-mcp-server",
   "display_name": "KIX",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
   "author": {
     "name": "kix-mcp-server contributors"
@@ -48,7 +48,9 @@
         "KIX_PACKAGE_DEPLOYMENT_STATE_IDS": "${user_config.deployment_state_ids}",
         "KIX_PACKAGE_INCIDENT_STATE_IDS": "${user_config.incident_state_ids}",
         "KIX_PACKAGE_ASSET_DISCOVERY_ENABLED": "${user_config.asset_discovery_enabled}",
-        "KIX_PACKAGE_ASSET_SCHEMA_CLASS_IDS": "${user_config.asset_schema_class_ids}"
+        "KIX_PACKAGE_ASSET_SCHEMA_CLASS_IDS": "${user_config.asset_schema_class_ids}",
+        "KIX_PACKAGE_ASSET_IDENTITY_FIELDS": "${user_config.asset_identity_fields}",
+        "KIX_PACKAGE_ASSET_READER_FIELDS": "${user_config.asset_reader_fields}"
       }
     }
   },
@@ -233,6 +235,20 @@
       "title": "Klassenschemata lesend freigeben",
       "description": "JSON-Liste tatsächlich geprüfter Klassen-IDs, z. B. [4]. Nur Feldbeschreibungen, keine Werte oder Schreibrechte. Leer: keine zusätzliche Freigabe.",
       "default": "[]",
+      "required": false
+    },
+    "asset_identity_fields": {
+      "type": "string",
+      "title": "Asset-Identifikatoren freigeben",
+      "description": "JSON-Objekt mit geprüften Klassen-IDs und Feldpfaden für exakte Kandidatensuche. Keine automatische Identität oder Schreibfreigabe.",
+      "default": "{}",
+      "required": false
+    },
+    "asset_reader_fields": {
+      "type": "string",
+      "title": "Asset-Attributwerte lesend freigeben",
+      "description": "JSON-Objekt mit Klassen-IDs und ausdrücklich freigegebenen Feldpfaden. Getrennt von Asset-Schreibfeldern; Identifikatoren benötigen zusätzlich dieses Leserprofil.",
+      "default": "{}",
       "required": false
     }
   },
