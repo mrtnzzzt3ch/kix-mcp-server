@@ -14,7 +14,7 @@ Autonomer Auftrag: Ausführung inline; keine zusätzliche Freigabeschleife für 
 - [x] Native Runtime-Abnahme ohne Dev-Paket in Ubuntu/macOS-CI ergänzen.
 - [x] Discovery/Call/STDIO, vollständige Tests/100% Coverage, Ruff, Build und Distribution prüfen.
 - [x] Dokumentation/AGENTS/Roadmap/API-Nachweis aktualisieren, Änderungen selbst prüfen.
-- [ ] main per Fast-forward, Featuretag, Push/CI, tatsächliche Ergebnisse nachtragen.
+- [x] main per Fast-forward, Featuretag, Push/CI, tatsächliche Ergebnisse nachtragen.
 
 
 ## Entscheidungen und Review
@@ -35,3 +35,11 @@ Autonomer Auftrag: Ausführung inline; keine zusätzliche Freigabeschleife für 
 - Native installierte Core-Runtime ohne Dev-/Adapterpaket mit STDIO und CLI-Freigabe
   auf macOS geprüft. Linux via neuem CI-Schritt noch separat zu bestätigen; lokaler Docker-
   Daemon nicht verfügbar. Kein nativer Betreiber-/GUI-/Live-KIX-Pilot durchgeführt.
+
+
+Veröffentlichung: `4d8ee0e3bc00d04b79f8d58c61948759ec49aa55`, Fast-forward auf main.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47149339180) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47150204702) Ubuntu/macOS
+inklusive installiertem Core-/STDIO-/CLI-Schritt erfolgreich. [v0.31.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.31.0)
+mit geprüftem macOS-Tag-Artefakt und Prüfsumme veröffentlicht. Keine Tag-Umschreibung.
+Die frühere offene Linux-CI-Prüfung ist damit erfüllt; Betreiber-/GUI-/Live-Pilot bleibt offen.

@@ -25,7 +25,12 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
 - [x] A+B lokal: 1.405 synthetische Tests/100% Coverage, Ruff, beide Builds,
   isolierte Core-Runtime ohne Dev-Paket und echtes MCPB-/STDIO geprüft. Ein Reviewbefund
   zur Maskierung von Konfigurationsfehlern behoben und nachgeprüft; kein Live-KIX.
-- [ ] A+B Veröffentlichung/Ubuntu-macOS-CI: tatsächliche Ergebnisse folgen im Integrationsnachweis.
+- [x] A+B veröffentlicht als [v0.31.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.31.0),
+  Commit `4d8ee0e`; [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47149339180)
+  und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47150204702)
+  Ubuntu/macOS erfolgreich, einschließlich installierter Core-Runtime ohne Dev-Paket,
+  echter STDIO-Aufrufe und unabhängiger synthetischer CLI-Freigabe. Betreiber-/GUI-/Live-
+  Nachweise bleiben separat offen; [Integrationsnachweis](docs/integration-validation.md).
 - [ ] **C – Asset-Identifikation verbessern (vorgeschlagen):** belegte Suche nach lokal
   erlaubten Identifikatoren, eindeutige Kandidaten und sichtbare Mehrdeutigkeit.
 - [ ] **D – Weitere Attributtypen (vorgeschlagen):** Auswahlfelder, Referenzen und wiederholte

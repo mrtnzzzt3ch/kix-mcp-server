@@ -97,3 +97,13 @@ vorhandenen CLI über vollständigen Pfad nötig; codex war nicht im Terminal-PA
 Keine Schreibtools, Shell-Ersatzabrufe oder weiteren Konfigurationsänderungen im Tooltest.
 [Anleitung](codex-read-pilot.md). Kein Nachweis eigenständiger Installation ohne Checkout,
 von Codex-Schreibbetrieb, Windows, allen Tools/Editionen oder Kundentrennung.
+
+
+## CMDB-Struktur und native Runtime0.31
+
+main-Commit `4d8ee0e`: Ubuntu und macOS einschließlich isolierter Core-Installation ohne
+Dev-/Adapterpaket, echter STDIO-Discovery/Aufrufe und unabhängiger synthetischer Asset-
+CLI-Freigabe erfolgreich. Neue Kataloge und Schemapolicy sind lokale Opt-ins, keine
+zusätzlichen KIX-Rechte. Vorschlagsprüfung ersetzt keine lokale Einzelfreigabe.
+[CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47149339180),
+[native Anleitung](native-installation.md). Kein Live-Katalog-/Writer- oder GUI-Nachweis.

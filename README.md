@@ -52,7 +52,7 @@ Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer 
 | Bereich | Möglichkeiten |
 | --- | --- |
 | Tickets | Suchen, Details, Artikel, Historie und Zeitleiste lesen |
-| Assets / CMDB | Suchen, Details und ausdrücklich freigegebene Attribute lesen |
+| Assets / CMDB | [Klassen, Zustände und Schemata erkunden; Vorschläge prüfen](docs/asset-discovery-and-validation.md), Assets suchen und freigegebene Attribute lesen |
 | Kundenkontext | Kontakte, Organisationen und ihre vorhandenen Zuordnungen nachschlagen |
 | Beziehungen | Bestehende Ticket–Asset-Verknüpfungen begrenzt auflösen |
 | Wissensbasis | FAQ-Kategorien lesen; Artikel separat und mit Aktivierungsprüfung |

@@ -124,4 +124,13 @@ show/approve synthetisch erfolgreich. MCPB: offizielles gepinntes Schema, extrah
 locked Runtime, echte STDIO-Discovery und review-only Helfer erfolgreich.
 Zwei bekannte Authlib-Abkündigungswarnungen. Keine Live-KIX-, GUI- oder native Linux-
 Betreiberabnahme; lokaler Linux-Docker-Daemon fehlt. Ubuntu-CI separat nachzutragen.
-Release-/Commit-/CI-Ergebnisse werden nach Veröffentlichung ergänzt; kein Erfolg vorweggenommen.
+Feature-/Tagcommit `4d8ee0e3bc00d04b79f8d58c61948759ec49aa55`, per Fast-forward auf main.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47149339180) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47150204702) erfolgreich
+auf Ubuntu und macOS, einschließlich neuem installiertem Core-/STDIO-/CLI-Schritt.
+Damit ist der automatisierte Linux-Nachweis bestätigt; native Betreiber-/GUI-/Live-KIX-
+Abnahme bleibt offen. [Release v0.31.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.31.0)
+mit macOS-Tag-Artefakt und SHA-256 veröffentlicht, kein Tag umgeschrieben.
+MCPB-SHA-256: `3a85f9d7b0c55ac459b173e972eaa967c4a6aa51f303647306683a7493c738f1`.
+Downloadartefakt vor Veröffentlichung gegen Prüfsummendatei geprüft; identisch zum lokalen
+geprüften Build. Reiner Doku-Nachtrag kann Main-Buildmetadaten ändern; Releasebezug ist der Tag.

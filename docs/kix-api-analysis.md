@@ -828,3 +828,9 @@ Schemafreigabe getrennt von Wertfreigabe. Vorschlagsprüfung verwendet ausschlie
 bereits belegten 0.11-Schema-/Asset-/Versions-GETs mit dem getrennten Writer. Ein bestandener
 Check ist keine Freigabe oder unabhängige Bestätigung der eingegebenen Fakten.
 Dokumentations-/Backendbeleg und synthetischer Test sind kein Live-/Editionsnachweis.
+
+Die gemeinsame V1-Nachverarbeitung für Sortierung/Offset/Limit ist zusätzlich im
+[V1::Common](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Common.pm)
+(`_ApplySort`, `_ApplyOffset`, `_ApplyLimit`) belegt; insbesondere ClassSearch baut die
+Sammlung zunächst aus Katalogdaten auf. Die Clientgrenzen begrenzen daher nicht die
+Backendarbeit vor Seitenauswahl.

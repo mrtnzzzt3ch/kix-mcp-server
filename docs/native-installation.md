@@ -28,8 +28,8 @@ Installation und private Konfiguration getrennt halten. Beispielpfade nach Bedar
 
 ```sh
 umask 077
-mkdir -p "$HOME/.config/kix-mcp-server" "$HOME/.local/state/kix-mcp-server"
-chmod 700 "$HOME/.config/kix-mcp-server" "$HOME/.local/state/kix-mcp-server"
+mkdir -p "$HOME/.config/kix-mcp-server"
+chmod 700 "$HOME/.config/kix-mcp-server"
 ```
 
 Im privaten Konfigurationsordner `.env` mit HTTPS-Adresse bis `/api/v1`,
@@ -103,3 +103,9 @@ Automatisierte Ubuntu-/macOS-Prüfungen sind getrennt von nativer Erstinstallati
 realem MCP-Client, GUI und KIX zu betrachten. Der lokale Entwicklungsrechner ist macOS;
 kein erreichbarer Linux-Docker-Daemon für einen zusätzlichen lokalen Erstinstallationslauf.
 Tatsächliche CI-Ergebnisse siehe [Integrationsnachweis](integration-validation.md).
+
+
+Für0.31 ist die automatisierte installierte Core-Runtime ohne Dev-Paket auf Ubuntu und
+macOS erfolgreich: echte STDIO-Discovery, synthetische Katalog-/Schema-/Prüfaufrufe und
+unabhängiges CLI-show/approve. [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47149339180).
+Dies ist weiterhin keine native Betreiber-/GUI-/Live-KIX-Abnahme.
