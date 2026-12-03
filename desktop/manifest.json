@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "kix-mcp-server",
   "display_name": "KIX",
-  "version": "0.30.2",
+  "version": "0.31.0",
   "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
   "author": {
     "name": "kix-mcp-server contributors"
@@ -46,7 +46,9 @@
         "KIX_PACKAGE_TARGET_STATE_IDS": "${user_config.target_state_ids}",
         "KIX_PACKAGE_ASSET_FIELDS": "${user_config.asset_fields}",
         "KIX_PACKAGE_DEPLOYMENT_STATE_IDS": "${user_config.deployment_state_ids}",
-        "KIX_PACKAGE_INCIDENT_STATE_IDS": "${user_config.incident_state_ids}"
+        "KIX_PACKAGE_INCIDENT_STATE_IDS": "${user_config.incident_state_ids}",
+        "KIX_PACKAGE_ASSET_DISCOVERY_ENABLED": "${user_config.asset_discovery_enabled}",
+        "KIX_PACKAGE_ASSET_SCHEMA_CLASS_IDS": "${user_config.asset_schema_class_ids}"
       }
     }
   },
@@ -218,6 +220,20 @@
       "description": "Nur für Assetfunktionen: geprüfte IDs durch Komma trennen.",
       "required": false,
       "default": ""
+    },
+    "asset_discovery_enabled": {
+      "type": "boolean",
+      "title": "CMDB-Kataloge lesend erkunden",
+      "description": "Klassen und Deployment-/Incident-Statuskataloge mit dem Lesekonto abrufen. Keine Attributwerte oder Schreibfreigabe.",
+      "default": false,
+      "required": false
+    },
+    "asset_schema_class_ids": {
+      "type": "string",
+      "title": "Klassenschemata lesend freigeben",
+      "description": "JSON-Liste tatsächlich geprüfter Klassen-IDs, z. B. [4]. Nur Feldbeschreibungen, keine Werte oder Schreibrechte. Leer: keine zusätzliche Freigabe.",
+      "default": "[]",
+      "required": false
     }
   },
   "compatibility": {

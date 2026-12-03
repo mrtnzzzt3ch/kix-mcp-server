@@ -214,3 +214,13 @@ Auslieferungsdetails und Elternprüfung beziehen sich auf den in der
 [API-Analyse](kix-api-analysis.md) dokumentierten Backend-Commit, nicht auf eine ungeprüfte
 heutige Konfiguration jeder Start-/Pro-Installation. Dieser Leitfaden wurde gegen Quellen
 und Implementierung geprüft; es wurden dafür keine echten Konten/Rollen angelegt oder geändert.
+
+## Optionale CMDB-Strukturerkundung ab0.31
+
+Die neuen Katalogwerkzeuge benötigen getrennt geprüfte READ-Ressourcenrechte für
+`/system/cmdb/classes` und `/system/generalcatalog`. Der GeneralCatalog-Aufruf ist im
+Client auf die zwei festen Statusklassen begrenzt; das ist keine serverseitige
+Rechtebegrenzung des KIX-Kontos. Kein pauschales GeneralCatalog-Schreibrecht oder Adminprofil
+vergeben. Schema-GETs verwenden weiterhin den belegten Definitionspfad; Attributwerte und
+Writer haben eigene Profile. Katalogsicht beweist keine Asset-/Writer-Berechtigung.
+Diese Anleitung nimmt keine Rollenänderungen vor. [Discovery und Prüfung](asset-discovery-and-validation.md).

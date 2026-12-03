@@ -80,3 +80,8 @@ keine allgemeine Editions-/Versionsgarantie.
 ## Öffentliche Nachweisgrenze
 
 Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+
+## Ergänzung0.31
+
+[Klassen-/Statuskataloge und getrennte Schemafreigabe](asset-discovery-and-validation.md)
+ermöglichen die Erkundung vor konkreten Assetvorschlägen; Werte-/Schreibfreigaben bleiben getrennt.

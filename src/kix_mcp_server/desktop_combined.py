@@ -58,7 +58,13 @@ def bootstrap():
         label,
         tuple(
             ("kix_" + key.lower(), values[key])
-            for key in ("BASE_URL", "USERNAME", "PASSWORD")
+            for key in (
+                "BASE_URL",
+                "USERNAME",
+                "PASSWORD",
+                "ASSET_DISCOVERY_ENABLED",
+                "ASSET_SCHEMA_CLASS_IDS",
+            )
             if key in values
         ),
     )

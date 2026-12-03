@@ -46,6 +46,7 @@ jobs:
           UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/kix-runtime" uv sync --locked --no-dev
           uv pip install --python "$RUNNER_TEMP/kix-runtime/bin/python" --no-deps dist/kix_mcp_server-*.whl
           "$RUNNER_TEMP/kix-runtime/bin/python" scripts/check_runtime_boundary.py
+          "$RUNNER_TEMP/kix-runtime/bin/python" scripts/check_native_runtime.py
       - name: Build and verify Desktop bundle
         run: |
           uv run --frozen python scripts/build_desktop_bundle.py

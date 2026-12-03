@@ -41,6 +41,19 @@ class AssetPolicy(ContextSettings):
         return self.fields[str(class_id)]
 
 
+class AssetDiscoveryPolicy(ContextSettings):
+    model_config = AssetPolicy.model_config
+    discovery_enabled: bool = False
+    schema_class_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
+
+    @field_validator("schema_class_ids")
+    @classmethod
+    def bounded_classes(cls, values):
+        if len(values) > 100 or len(set(values)) != len(values):
+            raise ValueError("Invalid asset schema class allowlist")
+        return values
+
+
 class AssetWriteSwitch(ContextSettings):
     model_config = SettingsConfigDict(
         env_prefix="KIX_WRITE_",

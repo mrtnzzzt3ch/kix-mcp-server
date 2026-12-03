@@ -9,19 +9,23 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
 
 - [x] Auswirkungen auf die Entwicklungsreihenfolge geprüft: A–G bleiben fachlich erhalten;
   der native Linux-Einstieg wird vor A+B dokumentiert und praktisch abgesichert.
-- [ ] Linux-Einstieg: durchgängige Anleitung für Python 3.13/uv, Installation ohne
+- [x] Linux-Einstieg: [native Anleitung](docs/native-installation.md) für Python 3.13/uv, Installation ohne
   Entwicklungsabhängigkeiten, private Konfiguration, absolute Startpfade/Arbeitsverzeichnis,
   generischen STDIO-Client, Modulauswahl, Diagnose, Updates und unabhängige Freigabe-CLI.
   Einstieg aus README und Installationsanleitung verlinken.
 - [ ] Native Erstinstallation und STDIO-Discovery/Tool-Aufrufe auf Linux nachweisen;
   lokale Diagnose ohne KIX und synthetische CLI-Freigaben einschließen.
   Ubuntu-CI, native Erstinstallation, GUI-Integration und Live-KIX separat ausweisen.
-- [ ] **A – CMDB-Struktur entdecken (beauftragt):** Klassen und Deployment-/Incident-
+- [x] **A – CMDB-Struktur entdecken (0.31 implementiert):** Klassen und Deployment-/Incident-
   Statuskataloge lesen; Schema-Erkundung getrennt von der Freigabe konkreter Attributwerte
   steuern. Neue API-Nutzung zuerst belegen.
-- [ ] **B – Vorschläge vollständig prüfen (beauftragt):** gemeinsame strukturierte Befunde
+- [x] **B – Vorschläge vollständig prüfen (0.31 implementiert):** gemeinsame strukturierte Befunde
   zu Pflichtwerten, ungültigen Werten, nicht unterstützten Feldern, Policy-Blockaden und
   unveränderten Angaben; bestehende Validierung und Freigabekette wiederverwenden.
+- [x] A+B lokal: 1.405 synthetische Tests/100% Coverage, Ruff, beide Builds,
+  isolierte Core-Runtime ohne Dev-Paket und echtes MCPB-/STDIO geprüft. Ein Reviewbefund
+  zur Maskierung von Konfigurationsfehlern behoben und nachgeprüft; kein Live-KIX.
+- [ ] A+B Veröffentlichung/Ubuntu-macOS-CI: tatsächliche Ergebnisse folgen im Integrationsnachweis.
 - [ ] **C – Asset-Identifikation verbessern (vorgeschlagen):** belegte Suche nach lokal
   erlaubten Identifikatoren, eindeutige Kandidaten und sichtbare Mehrdeutigkeit.
 - [ ] **D – Weitere Attributtypen (vorgeschlagen):** Auswahlfelder, Referenzen und wiederholte

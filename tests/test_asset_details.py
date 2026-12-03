@@ -349,3 +349,29 @@ async def test_invalid_or_different_parent_route_id_is_rejected(details, value):
         assert (
             await c.call_tool("kix_get_asset_attributes", {"asset_id": 1}, raise_on_error=False)
         ).is_error
+
+
+async def test_schema_discovery_independent_of_value_policy(details, monkeypatch):
+    monkeypatch.delenv("KIX_ASSET_FIELDS")
+    monkeypatch.setenv("KIX_ASSET_SCHEMA_CLASS_IDS", "[4]")
+    async with Client(create_server()) as client:
+        schema = (
+            await client.call_tool("kix_get_asset_schema", dict(class_id=4))
+        ).structured_content
+        values = await client.call_tool(
+            "kix_get_asset_attributes", dict(asset_id=1), raise_on_error=False
+        )
+    assert schema["class_id"] == 4 and values.is_error
+    assert "hidden" not in json.dumps(schema)
+
+
+@pytest.mark.parametrize(
+    "raw", ["[true]", "[4,4]", "[0]", "[" + ",".join(str(i) for i in range(1, 102)) + "]"]
+)
+async def test_invalid_schema_policy_never_authenticates(details, monkeypatch, raw):
+    monkeypatch.setenv("KIX_ASSET_SCHEMA_CLASS_IDS", raw)
+    async with Client(create_server()) as client:
+        result = await client.call_tool(
+            "kix_get_asset_schema", dict(class_id=4), raise_on_error=False
+        )
+    assert result.is_error and not details["requests"]

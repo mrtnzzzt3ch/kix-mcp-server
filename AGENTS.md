@@ -534,3 +534,23 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Helfer mit --dialog-profile nur Review/Abschluss, keine Setup-Aktion.
 - Kein Startnetzwerk, kein zusätzlicher Port/Dienst, keine neuen KIX-Geschäftsoperationen.
   Reale Claude-Formular-/Updateprüfung separat vom synthetischen Pakettest ausweisen.
+
+
+## CMDB-Discovery und Vorschlagsprüfung 0.31
+
+- Zugänglichkeit unter macOS und Linux ist verbindliches Produktziel; native STDIO-/CLI-
+  Wege dokumentieren und prüfen, GUI-/Live-/CI-Nachweise getrennt führen.
+- Feste zusätzliche GETs /system/cmdb/classes und /system/generalcatalog mit ausschließlich
+  festen Class-EQ für ITSM::ConfigItem::DeploymentState und ITSM::Core::IncidentState.
+  Nur ID/Name/ValidID; Status-Class intern binden. Keine Includes/Preferences/Rohfilter.
+- KIX_ASSET_DISCOVERY_ENABLED=false vor Credentials/Auth; Schema-IDs separat über
+  KIX_ASSET_SCHEMA_CLASS_IDS freigeben, bestehende KIX_ASSET_FIELDS kompatibel.
+  Schemafreigabe ist keine Attributwert-/Writer-Freigabe. Readerkeys in Kontexten explizit.
+- kix_validate_asset/kix_validate_asset_update prüfen ohne Persistenz/Geschäfts-Writes mit
+  getrenntem Writer und bestehendem Opt-in. Wertfreie strukturierte Befunde; Fehler bei
+  Auth/Transport/Antwortdaten nicht als Teil-Erfolg tarnen. Keine MCP-Genehmigung.
+- Gemeinsame reine Prüflogik für Prepare; alte Pläne/Digests/Pending/TTL/Execute erhalten.
+  ready_for_prepare ist historisch, keine Reservierung lokaler Sperren oder Live-Freigabe.
+- Default ab0.31:44 Core-Tools; 41 im gemeinsamen Paket, 13 im Legacy-Writer. Module unverändert.
+- Keine neuen Feldtypen, Assetbeziehungen, Matching-/Provenienzargumente oder Live-Tests
+  aus A+B ableiten. C–G bleiben gesonderte Entwicklungspakete.

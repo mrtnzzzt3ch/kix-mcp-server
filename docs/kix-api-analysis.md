@@ -796,3 +796,35 @@ dies ist kein Live-Nachweis oder allgemeiner Vertrag späterer KIX-Versionen.
 Diese Belege sind keine universelle Minimalrollen- oder Editionsgarantie. Die Tabellen
 sind zu prüfende Einrichtungsvorlagen; es wurden dafür keine realen Konten, Rollen,
 Rechte oder KIX-Geschäftsobjekte verändert und kein neuer Live-Schreibversuch durchgeführt.
+
+## CMDB-Strukturkataloge und Vorschlagsprüfung 0.31
+
+Am 03.12.2026 öffentliches Backend am bereits verwendeten Commit
+`b048c26e3e569bcbecd35b221663ff79c83506ef` gelesen; keine Live-Abfragen.
+Neue feste GETs, keine neuen Geschäftsschreibpfade:
+
+- [CMDB-RAML](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/resources/system/cmdb.raml):
+  GET `/system/cmdb/classes`, Envelope `ConfigItemClass`.
+  [ClassSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ClassSearch.pm)
+  und [ClassGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ClassGet.pm):
+  Klassen aus GeneralCatalog, Projektion ID/Name/ValidID; keine Includes/Stats/Definition.
+  Sichtbare Klasse bedeutet keine Asset-CREATE-/READ-/UPDATE-Zusage. Kundenpfad kann
+  bestehende Assets auswerten; Seitengröße begrenzt nicht pauschal Backendaufwand.
+- [GeneralCatalog-RAML](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/resources/system/generalcatalog.raml)
+  und [ItemSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/GeneralCatalog/GeneralCatalogItemSearch.pm):
+  GET `/system/generalcatalog`, Envelope `GeneralCatalogItem`,
+  ItemID/Name/ValidID/Class. Class-EQ aus
+  [General](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/GeneralCatalog/General.pm),
+  numerische ItemID-Sortierung aus
+  [ItemID](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/GeneralCatalog/ItemID.pm).
+  Nur feste Klassen `ITSM::ConfigItem::DeploymentState` und `ITSM::Core::IncidentState`,
+  belegt im [ITSMConfigItem-Kern](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem.pm).
+  Keine Preferences-/Kommentar-/Autorenausgabe und keine Funktionalitätsableitung aus Namen.
+
+Beide Sammlungen verwenden limit/offset/objektqualifizierte fields/numerisches sort aus dem
+bestehenden API-Vertrag; lokale Seiten-/ID-/Katalogbindung zusätzlich. Pagination und Rechte
+sind keine Snapshot-/Vollständigkeitsgarantie. Discovery vor Auth standardmäßig lokal gesperrt.
+Schemafreigabe getrennt von Wertfreigabe. Vorschlagsprüfung verwendet ausschließlich die
+bereits belegten 0.11-Schema-/Asset-/Versions-GETs mit dem getrennten Writer. Ein bestandener
+Check ist keine Freigabe oder unabhängige Bestätigung der eingegebenen Fakten.
+Dokumentations-/Backendbeleg und synthetischer Test sind kein Live-/Editionsnachweis.

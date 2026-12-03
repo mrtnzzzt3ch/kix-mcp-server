@@ -126,3 +126,10 @@ Der tatsächliche Claude-Update-/Formularweg ist bis zur Notizvorbereitung über
 Profil bestätigt: deaktivierter Standard und anschließende Aktivierung nur interner Notizen.
 Die Ausführung unter 0.30 sowie der Live-Weg mit manuell eingegebenen Policyfeldern bleiben
 offen. Paket-/Schema-/Prozesstests ersetzen diese Nachweise nicht.
+
+## CMDB-Struktur ab0.31
+
+Zusätzliche Leserfelder: **CMDB-Kataloge lesend erkunden** (Standard aus) und
+**Klassenschemata lesend freigeben** (JSON-Liste, Standard `[]`). Beide sind unabhängig
+von Writer-Schaltern und Asset-Wertprofilen. Details: [Discovery/Validierung](asset-discovery-and-validation.md).
+Das gemeinsame Paket bietet nun41 Tools; die zwei Prüfwerkzeuge erzeugen keine Pläne oder Writes.

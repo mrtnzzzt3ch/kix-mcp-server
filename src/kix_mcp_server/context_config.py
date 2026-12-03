@@ -15,6 +15,8 @@ READER_KEYS = frozenset(
         "KIX_PASSWORD",
         "KIX_TIMEOUT",
         "KIX_ASSET_FIELDS",
+        "KIX_ASSET_DISCOVERY_ENABLED",
+        "KIX_ASSET_SCHEMA_CLASS_IDS",
         "KIX_CONTACT_EMAIL_ENABLED",
     }
 )

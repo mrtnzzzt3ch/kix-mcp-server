@@ -1,0 +1,105 @@
+# Native Einrichtung unter Linux und macOS
+
+Der Core läuft lokal über STDIO mit einem MCP-Client. Dieser Weg benötigt keinen
+Claude-Desktop-Paketdialog und keinen macOS-Launcher. Ein Linux-GUI-/MCPB-Nachweis wird
+nicht behauptet. Für KIX zuerst [getrennte Konten und Rechte](kix-account-setup.md) einrichten.
+
+## 1. Laufzeit und Projekt installieren
+
+Git und uv gemäß der [offiziellen uv-Installation](https://docs.astral.sh/uv/getting-started/installation/)
+bereitstellen. Die folgenden POSIX-Shell-Befehle gelten für Linux und macOS:
+
+```sh
+git clone https://github.com/mrtnzzzt3ch/kix-mcp-server.git
+cd kix-mcp-server
+uv python install 3.13
+uv sync --locked --no-dev
+```
+
+Für reproduzierbare Betreiberinstallationen einen geprüften Release-Tag auschecken,
+bevor `uv sync` ausgeführt wird. `--no-dev` installiert keine Entwicklungswerkzeuge
+und keinen optionalen Systemanalyse-Beispieladapter. uv verwaltet die lokale `.venv`;
+kein systemweites pip oder root erforderlich. Erstinstallation benötigt Registry-/
+Python-Downloads. [uv-Projektbetrieb](https://docs.astral.sh/uv/guides/projects/).
+
+## 2. Private Konfiguration und fester Startort
+
+Installation und private Konfiguration getrennt halten. Beispielpfade nach Bedarf ändern:
+
+```sh
+umask 077
+mkdir -p "$HOME/.config/kix-mcp-server" "$HOME/.local/state/kix-mcp-server"
+chmod 700 "$HOME/.config/kix-mcp-server" "$HOME/.local/state/kix-mcp-server"
+```
+
+Im privaten Konfigurationsordner `.env` mit HTTPS-Adresse bis `/api/v1`,
+`KIX_USERNAME` und `KIX_PASSWORD` lokal erstellen; vorhandene Dateien nicht überschreiben.
+`chmod 600 .env` im richtigen Ordner ausführen. Keine Secrets in Chat, Shellargumenten
+oder Git. TLS-Verifikation bleibt aktiv; bei privaten Zertifikaten die Vertrauenskette
+korrekt einrichten, keine Verifikation abschalten.
+
+Einen privaten Launcher `start-kix.sh` mit **eigenen absoluten Pfaden** erstellen:
+
+```sh
+#!/bin/sh
+cd /home/USER/.config/kix-mcp-server || exit 1
+exec /home/USER/apps/kix-mcp-server/.venv/bin/kix-mcp-server
+```
+
+Unter macOS entsprechend `/Users/USER/...` verwenden. `chmod 700 start-kix.sh`.
+Das feste Arbeitsverzeichnis bestimmt Legacy-dotenv und lokale Write-Ablagen. Es darf
+bei Updates nicht still wechseln. STDOUT gehört ausschließlich dem MCP-Protokoll.
+
+## 3. MCP-Client anbinden und Diagnose
+
+Im lokalen MCP-Client einen STDIO-Server mit dem absoluten Launcherpfad als `command`
+eintragen; keine Passwörter in `args`. Beispiel für Clients mit `mcpServers`-Schema:
+
+```json
+{"mcpServers":{"kix":{"command":"/home/USER/.config/kix-mcp-server/start-kix.sh"}}}
+```
+
+Das konkrete Clientformat prüfen. Für Modulauswahl setzt der Client oder Launcher
+`KIX_MCP_MODULES` als Prozessvariable, z.B. `["connection","assets"]`;
+[diese Auswahl](modules.md) gehört nicht in `.env` und verleiht keine Rechte.
+
+Nach Start Discovery und `server_info` ausführen: kein KIX-Zugriff. Ein direkt im Terminal
+gestarteter Server wartet ohne MCP-Client; das ist kein Verbindungsfehler.
+`kix_check_connection` erst bewusst aufrufen: erzeugt/beendet eine Lesesession und prüft
+feste Endpunkte. Erfolg beweist keine Writer-/Einzelobjektrechte.
+[Fehlerhilfe](connection-diagnostics.md): absolute Pfade, Ausführbarkeit, Arbeitsverzeichnis,
+DNS, Zertifikate und redigierte Fehlermeldung prüfen, keine Rohlogs mit Secrets teilen.
+
+## 4. Optionaler Writer und unabhängige Freigabe
+
+[CLI-Writer](write-setup.md) mit separater privater `.env.write` im festen Arbeitsordner
+konfigurieren. Nur konkret benötigte Operationen und geprüfte Klassen/Felder/Status erlauben.
+Schreibfähige Prozesse nicht mit dem rein lesenden `KIX_MCP_CONTEXT_DIR` kombinieren.
+
+Assetvorschläge außerhalb des MCP-Clients im Terminal mit dem installierten CLI prüfen:
+
+```sh
+cd /home/USER/.config/kix-mcp-server
+/home/USER/apps/kix-mcp-server/.venv/bin/kix-asset-write show --plan-id PLAN_ID
+/home/USER/apps/kix-mcp-server/.venv/bin/kix-asset-write approve --plan-id PLAN_ID --sha256 SHA256
+```
+
+Die CLI-Syntax und tatsächliche vollständige Vorschau prüfen; Freigabe bleibt eine
+unabhängige menschliche Einzelentscheidung. Erst danach das passende MCP-Ausführungstool.
+Für Tickets analog `kix-write`. Kein automatisches Freigeben und kein macOS-`.command`
+erforderlich. Private Pläne/Freigaben/Pending behalten; unklare Ergebnisse nicht wiederholen.
+
+## 5. Updates und Rückweg
+
+Server stoppen, privaten Konfigurations-/Planbestand unverändert sichern, den nächsten
+geprüften Release-Tag im sauberen Checkout auswählen und `uv sync --locked --no-dev`
+ausführen. Danach denselben Launcher und dieselben privaten Pfade nutzen. Bei offenem
+Pending zuerst Ausgang klären; kein älteres Programm mit inkompatiblen Plänen betreiben.
+Rollback der Software ist kein Rücksetzen von KIX-Änderungen.
+
+## Nachweisgrenze
+
+Automatisierte Ubuntu-/macOS-Prüfungen sind getrennt von nativer Erstinstallation mit
+realem MCP-Client, GUI und KIX zu betrachten. Der lokale Entwicklungsrechner ist macOS;
+kein erreichbarer Linux-Docker-Daemon für einen zusätzlichen lokalen Erstinstallationslauf.
+Tatsächliche CI-Ergebnisse siehe [Integrationsnachweis](integration-validation.md).

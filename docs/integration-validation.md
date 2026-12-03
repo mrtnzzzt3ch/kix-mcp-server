@@ -103,3 +103,25 @@ Authlib-Abkündigungswarnungen. Kein Live-KIX-Zugriff. Dokucommit `74a443c`, mit
 ohne Historienumschreibung zusammengeführt und als `ea595ce` auf main veröffentlicht.
 [CI des Integrationsstands](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47135240972)
 auf Ubuntu und macOS erfolgreich. Kein Versions-Tag für diese reine Dokuänderung.
+
+
+## CMDB A+B und native Einrichtung 0.31 (03.12.2026)
+
+Drei feste Katalogwerkzeuge und getrennte Schemafreigabe ergänzen Asset-Recherche.
+Zwei nicht persistierende Prüfwerkzeuge sammeln wertfreie Befunde; Prepare verwendet
+dieselbe reine Prüflogik. Alte Plan-/Digest-/Approval-/Pending-Verträge bleiben erhalten.
+Default44 Tools, gemeinsames Paket41, Legacy-Writer13. Native Linux-/macOS-Anleitung und
+isolierte installierte Core-Runtime-Prüfung in CI ergänzt. Keine Umsetzung von C–G.
+
+Nach unabhängigem Review breiten KixError-Catch korrigiert: nur Disabled wird Policybericht,
+fehlende Workbench-Credentials und geänderte Identität bleiben Toolfehler. Drei Regressionen
+zuerst fehlschlagend reproduziert, anschließend erfolgreich; Reviewkorrektur bestätigt.
+
+Lokal macOS: locked Sync, Ruff check/format,1.405 Tests mit100% Statement-/Branch-Coverage,
+Core-/Adapterbuild und Distributionsgrenzen erfolgreich. Isoliert installiertes Core-Wheel
+ohne Dev-/Adapterpaket: echte STDIO-Discovery, Katalog-/Schema-/Prüfaufrufe und unabhängiges
+show/approve synthetisch erfolgreich. MCPB: offizielles gepinntes Schema, extrahierte
+locked Runtime, echte STDIO-Discovery und review-only Helfer erfolgreich.
+Zwei bekannte Authlib-Abkündigungswarnungen. Keine Live-KIX-, GUI- oder native Linux-
+Betreiberabnahme; lokaler Linux-Docker-Daemon fehlt. Ubuntu-CI separat nachzutragen.
+Release-/Commit-/CI-Ergebnisse werden nach Veröffentlichung ergänzt; kein Erfolg vorweggenommen.

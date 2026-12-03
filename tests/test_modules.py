@@ -37,6 +37,9 @@ async def test_read_profile_does_not_add_writes_or_extra_domains():
         "kix_get_asset",
         "kix_get_asset_schema",
         "kix_get_asset_attributes",
+        "kix_list_asset_classes",
+        "kix_list_asset_deployment_states",
+        "kix_list_asset_incident_states",
     ]
 
 
@@ -117,6 +120,9 @@ MODULE_TOOLS = {
         "kix_get_asset",
         "kix_get_asset_schema",
         "kix_get_asset_attributes",
+        "kix_list_asset_classes",
+        "kix_list_asset_deployment_states",
+        "kix_list_asset_incident_states",
     ],
     "contacts": [
         "kix_list_contacts",
@@ -136,8 +142,8 @@ MODULE_TOOLS = {
     "ticket_create": ["kix_prepare_ticket", "kix_create_ticket"],
     "ticket_notes": ["kix_prepare_ticket_note", "kix_add_ticket_note"],
     "ticket_states": ["kix_prepare_ticket_state", "kix_set_ticket_state"],
-    "asset_create": ["kix_prepare_asset", "kix_create_asset"],
-    "asset_update": ["kix_prepare_asset_update", "kix_update_asset"],
+    "asset_create": ["kix_validate_asset", "kix_prepare_asset", "kix_create_asset"],
+    "asset_update": ["kix_validate_asset_update", "kix_prepare_asset_update", "kix_update_asset"],
 }
 
 
@@ -157,7 +163,7 @@ async def test_each_module_has_only_its_documented_tools_and_keeps_contract(modu
 async def test_configuration_does_not_read_dotenv_or_reader_credentials(tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("KIX_MCP_MODULES=PRIVATE\nKIX_PASSWORD=PRIVATE\n")
     monkeypatch.setattr("kix_mcp_server.config.KixSettings", lambda: pytest.fail("No credentials"))
-    assert len(await names()) == 39
+    assert len(await names()) == 44
     monkeypatch.setenv("KIX_MCP_MODULES", "PRIVATE")
     assert await names(modules=()) == ["server_info"]
 
@@ -181,7 +187,7 @@ def test_registry_is_complete_and_settings_are_frozen():
 
     assert set(DEFAULT_MODULES) == set(MODULE_TOOLS) == {g.name for g in TOOL_GROUPS}
     all_tools = [name for group in TOOL_GROUPS for name in group.tools]
-    assert len(all_tools) == len(set(all_tools)) == 38
+    assert len(all_tools) == len(set(all_tools)) == 43
     with pytest.raises(ValidationError):
         ModuleSettings().modules = ()
 

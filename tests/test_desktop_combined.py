@@ -36,7 +36,7 @@ async def test_one_server_discovery_separate_sources_and_private_managed_policy(
     assert WriteSettings().password.get_secret_value() == "synthetic-writer"
     async with Client(server) as client:
         names = {t.name for t in await client.list_tools()}
-        assert len(names) == 36 and not any("approve" in n for n in names)
+        assert len(names) == 41 and not any("approve" in n for n in names)
         info = (await client.call_tool("kix_writer_info", {})).structured_content
         assert info["configuration_source"] == "package_dialog"
         assert info["enabled_operations"] == ["add_note"]
@@ -363,3 +363,15 @@ async def test_existing_bound_approved_plan_survives_package_update(notes, tmp_p
         assert receipt["article_id"] == 9
     assert (root / "workspace.json").read_bytes() == workspace_bytes
     assert json.loads(source.read_text()) == data
+
+
+async def test_discovery_policy_from_dialog_is_separate_from_writer(monkeypatch, tmp_path):
+    from kix_mcp_server.asset_config import AssetDiscoveryPolicy, AssetPolicy
+    from kix_mcp_server.desktop_combined import bootstrap
+
+    host(monkeypatch, tmp_path, ASSET_DISCOVERY_ENABLED="true", ASSET_SCHEMA_CLASS_IDS="[4]")
+    bootstrap()
+    assert AssetDiscoveryPolicy().discovery_enabled
+    assert AssetDiscoveryPolicy().schema_class_ids == (4,)
+    assert not AssetPolicy().fields
+    assert "KIX_PACKAGE_ASSET_DISCOVERY_ENABLED" not in __import__("os").environ

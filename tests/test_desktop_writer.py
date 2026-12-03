@@ -32,7 +32,7 @@ async def test_writer_only_discovery_and_local_info_without_profile(tmp_path, mo
     monkeypatch.setenv("KIX_MCP_MODULES", "PRIVATE invalid")
     async with Client(bootstrap()) as client:
         names = {t.name for t in await client.list_tools()}
-        assert len(names) == 11 and "server_info" not in names and "kix_writer_info" in names
+        assert len(names) == 13 and "server_info" not in names and "kix_writer_info" in names
         assert not any(n.startswith("kix_list") or "approve" in n for n in names)
         info = (await client.call_tool("kix_writer_info", {})).structured_content
         assert info["profile"] == "missing" and info["context_id"] == "lab"
@@ -89,5 +89,5 @@ async def test_research_and_writer_names_do_not_overlap(tmp_path, monkeypatch):
     configure(tmp_path, monkeypatch)
     async with Client(bootstrap()) as writer:
         writer_names = {t.name for t in await writer.list_tools()}
-    assert len(reader_names) == 25 and len(writer_names) == 11
+    assert len(reader_names) == 28 and len(writer_names) == 13
     assert reader_names.isdisjoint(writer_names)

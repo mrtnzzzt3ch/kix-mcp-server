@@ -46,6 +46,15 @@ TOOL_GROUPS = (
     ToolGroup("assets", "assets", ("kix_list_assets", "kix_search_assets", "kix_get_asset")),
     ToolGroup("assets", "asset_details", ("kix_get_asset_schema", "kix_get_asset_attributes")),
     ToolGroup(
+        "assets",
+        "asset_catalogs",
+        (
+            "kix_list_asset_classes",
+            "kix_list_asset_deployment_states",
+            "kix_list_asset_incident_states",
+        ),
+    ),
+    ToolGroup(
         "contacts",
         "contacts",
         ("kix_list_contacts", "kix_search_contacts", "kix_get_contact", "kix_get_ticket_contact"),
@@ -75,6 +84,8 @@ TOOL_GROUPS = (
     ToolGroup("ticket_create", "creation", ("kix_create_ticket",)),
     ToolGroup("ticket_notes", "notes", ("kix_prepare_ticket_note", "kix_add_ticket_note")),
     ToolGroup("ticket_states", "states", ("kix_prepare_ticket_state", "kix_set_ticket_state")),
+    ToolGroup("asset_create", "asset_validation", ("kix_validate_asset",)),
+    ToolGroup("asset_update", "asset_validation", ("kix_validate_asset_update",)),
     ToolGroup("asset_create", "asset_writes", ("kix_prepare_asset", "kix_create_asset")),
     ToolGroup("asset_update", "asset_writes", ("kix_prepare_asset_update", "kix_update_asset")),
 )

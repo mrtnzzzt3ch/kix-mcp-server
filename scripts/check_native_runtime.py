@@ -1,0 +1,166 @@
+"""Installed core only: synthetic STDIO and independent asset CLI on POSIX hosts."""
+
+import asyncio
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from importlib.util import find_spec
+from pathlib import Path
+
+from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
+
+from kix_mcp_server.models.asset_schema import fingerprint, parse_schema
+from kix_mcp_server.models.asset_writes import AssetProposal
+from kix_mcp_server.writes import asset_ops, asset_store
+
+# CI invokes this with an independently installed core runtime, no dev packages.
+assert find_spec("pytest") is None
+assert find_spec("kix_systemanalyse_adapter") is None
+
+SCHEMA = dict(
+    ClassID=4,
+    DefinitionID=19,
+    Version=1,
+    Definition=[dict(Key="Vendor", Name="Vendor", Input=dict(Type="Text"), CountMax=1)],
+)
+CHILD = r"""
+import httpx
+from kix_mcp_server.api.asset_catalogs import AssetCatalogClient
+from kix_mcp_server.api.asset_details import AssetDetailClient
+from kix_mcp_server.server import main
+import kix_mcp_server.tools.asset_catalogs as catalogs
+import kix_mcp_server.tools.asset_details as details
+import kix_mcp_server.writes.asset_ops as ops
+import json, os
+
+async def forbidden(*args, **kwargs):
+    raise AssertionError("Real network is forbidden in native runtime verification")
+httpx.AsyncHTTPTransport.handle_async_request = forbidden
+
+def handler(r):
+    if r.url.path.endswith('/auth'):
+        return httpx.Response(201, json={'Token':'synthetic'})
+    if r.method == 'DELETE':
+        return httpx.Response(204)
+    assert r.method == 'GET'
+    if r.url.path.endswith('/definitions'):
+        definition = json.loads(os.environ['SYNTHETIC_SCHEMA'])
+        return httpx.Response(200, json={'ConfigItemClassDefinition':[definition]})
+    assert r.url.path.endswith('/classes')
+    return httpx.Response(200, json={'ConfigItemClass':[{'ID':4,'Name':'Computer','ValidID':1}]})
+
+catalogs.AssetCatalogClient = lambda s: AssetCatalogClient(
+    s, transport=httpx.MockTransport(handler))
+details.AssetDetailClient = lambda s: AssetDetailClient(s, transport=httpx.MockTransport(handler))
+ops.AssetDetailClient = lambda s: AssetDetailClient(s, transport=httpx.MockTransport(handler))
+main()
+"""
+
+
+async def check_stdio(root, env):
+    transport = StdioTransport(
+        command=sys.executable,
+        args=["-c", CHILD],
+        cwd=str(root),
+        env=env,
+        keep_alive=False,
+    )
+    async with Client(transport, timeout=30) as client:
+        names = {t.name for t in await client.list_tools()}
+        assert "kix_list_asset_classes" in names and "kix_validate_asset" in names
+        assert not any("approve" in n for n in names)
+        assert not (await client.call_tool("server_info", {})).is_error
+        page = (await client.call_tool("kix_list_asset_classes", {})).structured_content
+        assert page["entries"][0]["id"] == 4
+        schema = (
+            await client.call_tool("kix_get_asset_schema", {"class_id": 4})
+        ).structured_content
+        assert schema["fields"][0]["path"] == "Vendor"
+        report = (await client.call_tool("kix_validate_asset", {"class_id": 4})).structured_content
+        assert report["checked"] and not report["ready_for_prepare"]
+        assert len(report["issues"]) == 3
+
+
+def check_cli(root, env):
+    schema = parse_schema(SCHEMA, 4)
+    payload = asset_ops.proposed_version(
+        schema,
+        ("Vendor",),
+        old={},
+        attributes={"Vendor": "Synthetic"},
+        name="Synthetic",
+        deployment_state_id=16,
+        incident_state_id=1,
+    )
+    proposal = AssetProposal(
+        operation="create_asset",
+        plan_id="a" * 32,
+        target_url="https://example.invalid/api/v1",
+        writer_login="writer",
+        expires_at=int(time.time()) + 900,
+        class_id=4,
+        definition_id=19,
+        schema_hash=schema.fingerprint,
+        allowed_fields=("Vendor",),
+        payload=payload,
+        changes={"Vendor": {"before": None, "after": "Synthetic"}},
+    )
+    original = Path.cwd()
+    try:
+        os.chdir(root)
+        preview = asset_store.persist(proposal)
+    finally:
+        os.chdir(original)
+    prefix = [sys.executable, "-m", "kix_mcp_server.writes.asset_cli"]
+    for args in (
+        ["show", "--plan-id", proposal.plan_id],
+        ["approve", "--plan-id", proposal.plan_id, "--sha256", preview["sha256"]],
+    ):
+        result = subprocess.run(
+            prefix + args, cwd=root, env=env, capture_output=True, text=True, timeout=20
+        )
+        assert result.returncode == 0, result.stderr
+        assert json.loads(result.stdout)["plan_id"] == proposal.plan_id
+    saved = root / ".kix-mcp-writes/assets" / f"{proposal.plan_id}.json"
+    assert saved.stat().st_mode & 0o777 == 0o600
+    assert fingerprint(proposal.model_dump(mode="json")) == preview["sha256"]
+
+
+with tempfile.TemporaryDirectory(prefix="kix-native-") as temporary:
+    root = Path(temporary).resolve()
+    root.chmod(0o700)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("KIX_")}
+    env.update(KIX_MCP_MODULES='["assets","asset_create"]', SYNTHETIC_SCHEMA=json.dumps(SCHEMA))
+    config = dict(
+        KIX_BASE_URL="https://example.invalid/api/v1",
+        KIX_USERNAME="reader",
+        KIX_PASSWORD="synthetic",
+        KIX_ASSET_DISCOVERY_ENABLED="true",
+        KIX_ASSET_SCHEMA_CLASS_IDS="[4]",
+        KIX_WRITE_ENABLED="true",
+        KIX_WRITE_ASSET_CREATE_ENABLED="true",
+        KIX_WRITE_BASE_URL="https://example.invalid/api/v1",
+        KIX_WRITE_USERNAME="writer",
+        KIX_WRITE_PASSWORD="synthetic",
+        KIX_WRITE_ASSET_FIELDS='{"4":["Vendor"]}',
+        KIX_WRITE_ASSET_DEPLOYMENT_STATE_IDS="[16]",
+        KIX_WRITE_ASSET_INCIDENT_STATE_IDS="[1]",
+    )
+    # Synthetic operator configuration outside checkout, consumed using fixed cwd.
+    for filename, values in (
+        (".env", {k: v for k, v in config.items() if not k.startswith("KIX_WRITE_")}),
+        (".env.write", {k: v for k, v in config.items() if k.startswith("KIX_WRITE_")}),
+    ):
+        path = root / filename
+        path.touch(mode=0o600)
+        path.write_text("\n".join(f"{k}={v}" for k, v in values.items()) + "\n")
+    asyncio.run(check_stdio(root, env))
+    check_cli(root, env)
+print(
+    "Native installed core: STDIO discovery/calls and independent CLI approval passed; "
+    "synthetic, no KIX."
+)

@@ -9,16 +9,13 @@ from kix_mcp_server.local_files import read_private, save_journal
 from kix_mcp_server.models.asset_guards import AssetPreparationGuard
 from kix_mcp_server.models.asset_schema import (
     build_data,
-    canonical,
     fingerprint,
     flat_data,
     validate_paths,
-    validate_value,
 )
 from kix_mcp_server.models.asset_writes import (
     AssetProposal,
     AssetReceipt,
-    AssetVersionPayload,
     StoredAssetPlan,
 )
 from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
@@ -30,20 +27,19 @@ from kix_mcp_server.writes import asset_store as store
 def proposed_version(
     schema, paths, *, old, attributes, name, deployment_state_id, incident_state_id
 ):
-    allowed = validate_paths(schema, paths)
-    if len(attributes) > 20 or any(key not in allowed for key in attributes):
-        raise KixError("Asset attribute is not in the local write allowlist.")
-    values = dict(old)
-    for key, value in attributes.items():
-        values[key] = validate_value(allowed[key], value)
-    payload = AssetVersionPayload(
-        Name=name,
-        DeplStateID=deployment_state_id,
-        InciStateID=incident_state_id,
-        Data=build_data(values, schema),
+    from kix_mcp_server.models.asset_validation import assess_version
+
+    issues, payload = assess_version(
+        schema,
+        paths,
+        old=old,
+        attributes=attributes,
+        name=name,
+        deployment_state_id=deployment_state_id,
+        incident_state_id=incident_state_id,
     )
-    if len(canonical(payload.Data).encode()) > 16000:
-        raise KixError("Asset write data exceeds the supported size.")
+    if issues:
+        raise KixError(issues[0].message)
     return payload
 
 
@@ -337,3 +333,143 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                 )
             pending.unlink()
     return receipt
+
+
+async def validate_asset_draft(
+    operation,
+    *,
+    class_id=None,
+    asset_id=None,
+    attributes=None,
+    name=None,
+    deployment_state_id=None,
+    incident_state_id=None,
+):
+    """Nonpersisting check with the same writer identity and schema rules as Prepare."""
+    from kix_mcp_server.asset_config import AssetWriteSwitch
+    from kix_mcp_server.models.asset_validation import (
+        AssetValidationReport,
+        assess_version,
+        issue,
+        unchanged_fields,
+    )
+
+    report = AssetValidationReport(operation=operation)
+    switch = AssetWriteSwitch()
+    enabled = (
+        switch.asset_create_enabled if operation == "create_asset" else switch.asset_update_enabled
+    )
+    if not switch.enabled or not enabled:
+        report.issues.append(
+            issue(
+                "policy_blocked",
+                "@operation",
+                "Asset writing is disabled or unavailable locally for this operation.",
+            )
+        )
+        return report
+    config = store.settings(operation)
+    if operation == "create_asset" and class_id is None:
+        report.issues.append(
+            issue("missing_required", "@class_id", "An explicit asset class ID is required.")
+        )
+        return report
+    old = {}
+    before = None
+    # Create class policy is checked before connecting; update class is bound by target GET.
+    if operation == "create_asset" and str(class_id) not in config.asset_fields:
+        report.issues.append(
+            issue("policy_blocked", "@class_id", "Asset write class is not in the local allowlist.")
+        )
+        return report
+    async with AssetDetailClient(config) as client:
+        if operation == "update_asset":
+            asset = await client.get_asset(asset_id)
+            class_id = asset.class_id
+            if str(class_id) not in config.asset_fields:
+                report.issues.append(
+                    issue(
+                        "policy_blocked",
+                        "@class_id",
+                        "Asset write class is not in the local allowlist.",
+                    )
+                )
+                return report
+            version, old_schema = await client.get_version(
+                asset_id, asset.last_version_id, class_id
+            )
+            schema = await client.get_schema(class_id)
+            if old_schema != schema:
+                report.issues.append(
+                    issue(
+                        "schema_drift",
+                        "@schema",
+                        "Asset definition differs from the current class; no implicit migration.",
+                    )
+                )
+                return report
+            if not asset.changed_at:
+                report.issues.append(
+                    issue(
+                        "missing_snapshot",
+                        "@asset_id",
+                        "Asset last-change timestamp is unavailable.",
+                    )
+                )
+                return report
+            try:
+                old = flat_data(version["Data"], schema)
+            except KixError:
+                report.issues.append(
+                    issue(
+                        "unsupported_existing_data",
+                        "@attributes",
+                        "Existing asset data cannot be preserved safely.",
+                    )
+                )
+                return report
+            before = {
+                "@name": asset.name,
+                "@deployment_state_id": asset.deployment_state_id,
+                "@incident_state_id": asset.incident_state_id,
+            }
+            name = asset.name if name is None else name
+            deployment_state_id = (
+                asset.deployment_state_id if deployment_state_id is None else deployment_state_id
+            )
+            incident_state_id = (
+                asset.incident_state_id if incident_state_id is None else incident_state_id
+            )
+        else:
+            schema = await client.get_schema(class_id)
+    report.checked = True
+    issues, payload = assess_version(
+        schema,
+        config.paths(class_id),
+        old=old,
+        attributes=attributes or {},
+        name=name,
+        deployment_state_id=deployment_state_id,
+        incident_state_id=incident_state_id,
+    )
+    report.issues.extend(issues)
+    for path, value, allowed in (
+        ("@deployment_state_id", deployment_state_id, config.asset_deployment_state_ids),
+        ("@incident_state_id", incident_state_id, config.asset_incident_state_ids),
+    ):
+        if value is not None and value not in allowed:
+            report.issues.append(
+                issue("policy_blocked", path, "Asset status is not locally approved.")
+            )
+    if not report.issues and before is not None:
+        report.unchanged = unchanged_fields(schema, old, attributes or {}, payload, before)
+        if len(report.unchanged) == len(attributes or {}) + 3:
+            report.issues.append(
+                issue(
+                    "no_change",
+                    "@asset_id",
+                    "Asset already has the proposed values; no write planned.",
+                )
+            )
+    report.ready_for_prepare = not report.issues
+    return report

@@ -20,6 +20,9 @@ Vorschläge werden weiterhin unabhängig im lokalen Terminalhelfer freigegeben.
 
 ## Schnell zum ersten Ergebnis
 
+Für **Linux und macOS mit einem lokalen STDIO-Client**:
+[Native Einrichtung Schritt für Schritt](docs/native-installation.md).
+
 Für **Claude Desktop auf macOS** gibt es ab **0.28.0** ein lokales Installationspaket.
 KIX-Adresse und Lesekonto trägst du in einem Dialog ein. Kein Git-Checkout und keine
 Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hause bleiben.
@@ -27,8 +30,8 @@ Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hau
 **Vor der Installation:** [Lesekonto und optionales Schreibkonto in KIX anlegen und Rollen
 zuordnen](docs/kix-account-setup.md). Ein persönliches Administratorkonto ist dafür kein Ersatz.
 
-1. Das Paket `kix-mcp-server-0.30.2.mcpb` von der
-   [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)
+1. Das Paket `kix-mcp-server-0.31.0.mcpb` von der
+   [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.31.0)
    herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen → Erweiterte
    Einstellungen → Erweiterung installieren** die `.mcpb`-Datei wählen.
@@ -55,7 +58,7 @@ Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer 
 | Wissensbasis | FAQ-Kategorien lesen; Artikel separat und mit Aktivierungsprüfung |
 | Kontrolliertes Schreiben | Ticketanlage, interne Notizen, Statuswechsel und Asset-Versionen über getrennte Vorschau-/Freigabeabläufe |
 
-Das **gemeinsame Desktop-Paket 0.30 bietet 36 Tools**. Recherche ist der Standard;
+Das **gemeinsame Desktop-Paket 0.31 bietet 41 Tools**. Recherche ist der Standard;
 Schreiboperationen werden einzeln im Dialog aktiviert und benötigen zusätzlich die lokale
 Freigabe jedes Vorschlags. FAQ-Artikel und Anhangsmetadaten bleiben im Paket gesperrt.
 Details zu den erlaubten Funktionen und Profilen: [Paketdialog](docs/package-dialog.md).

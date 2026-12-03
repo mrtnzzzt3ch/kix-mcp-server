@@ -2,9 +2,9 @@
 
 Die Modulauswahl legt beim Start fest, welche MCP-Werkzeuge angeboten und aufrufbar sind.
 Nur gewählte Toolmodule werden importiert. Namen, Argumente, Antwortmodelle und Annotationen
-bestehender Werkzeuge bleiben erhalten; keine neuen KIX-Endpunkte oder Operationen.
+bestehender Werkzeuge bleiben erhalten; die Modulauswahl selbst ergänzt keine KIX-Endpunkte.
 
-Ohne Einstellung bleibt der bisherige Umfang von39 Werkzeugen erhalten. Eine explizite
+Ohne Einstellung bleibt der Umfang von44 Werkzeugen ab0.31 (zuvor39) erhalten. Eine explizite
 Liste bietet genau diese Module, zusätzlich immer server_info. Eine leere Liste bietet
 nur die lokale Diagnose. Nicht ausgewählte Werkzeuge fehlen sowohl in Discovery als auch
 im Tool-Lookup; sie sind über MCP nicht versteckt aufrufbar.
@@ -61,7 +61,7 @@ server_info ist keinem optionalen Modul zugeordnet und bleibt immer vorhanden.
 | tickets | 4 | Liste, Einzelabruf, Suche, begrenzte Artikel |
 | ticket_attachments | 1 | Anhangsmetadaten, weiterhin separat gegated |
 | ticket_history | 2 | Historie und Zeitleiste |
-| assets | 5 | Liste/Suche/Details, Schema und erlaubte einfache Attribute |
+| assets | 8 | Liste/Suche/Details, Schema, erlaubte Attribute und getrennt gegatete Kataloge |
 | contacts | 4 | Kontaktrecherche und expliziter Ticketkontakt |
 | organisations | 4 | Organisationsrecherche und Kontaktmitgliedschaften |
 | ticket_asset_links | 2 | Bestehende Ticket–Asset-Verknüpfungen in beiden Richtungen |
@@ -70,8 +70,8 @@ server_info ist keinem optionalen Modul zugeordnet und bleibt immer vorhanden.
 | ticket_create | 2 | Ticketvorschau und genehmigte Anlage |
 | ticket_notes | 2 | Interne Notizvorschau und genehmigte Ergänzung |
 | ticket_states | 2 | Statusvorschau und genehmigter Wechsel |
-| asset_create | 2 | Assetvorschau und genehmigte Anlage |
-| asset_update | 2 | Änderungsvorschau und genehmigte Aktualisierung |
+| asset_create | 3 | Assetvorschau und genehmigte Anlage |
+| asset_update | 3 | Änderungsvorschau und genehmigte Aktualisierung |
 
 ## Sicherheits- und Funktionsgrenzen
 
@@ -115,3 +115,6 @@ freigegeben und unverändert formatgetestet;0.1.0 war auf Host0.24 begrenzt.
 Auch ausdrücklich angebotene Schreib-/FAQ-/Anhangswerkzeuge bleiben in diesem neuen Modus
 vor Auth gesperrt. Ohne Kontext gelten die bisherigen Opt-ins. server_info kann zusätzlich
 eine technische Kontextkennung ausgeben; weder Discovery noch diese Kennung belegen KIX-Kundenrechte.
+
+Ab0.31 ergänzen asset_create/asset_update jeweils eine nicht persistierende
+[Vorschlagsprüfung](asset-discovery-and-validation.md). Sichtbarkeit ersetzt keine Opt-ins.
