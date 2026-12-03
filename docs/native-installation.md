@@ -109,3 +109,9 @@ Für0.31 ist die automatisierte installierte Core-Runtime ohne Dev-Paket auf Ubu
 macOS erfolgreich: echte STDIO-Discovery, synthetische Katalog-/Schema-/Prüfaufrufe und
 unabhängiges CLI-show/approve. [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47149339180).
 Dies ist weiterhin keine native Betreiber-/GUI-/Live-KIX-Abnahme.
+
+
+Für0.32 umfasst die installierte Core-Runtime-Prüfung zusätzlich einen echten STDIO-
+Aufruf von `kix_identify_asset` mit synthetischen Schema-/Such-/Versionsdaten. Ubuntu und
+macOS erfolgreich: [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47166513295).
+Das ist kein Live-KIX- oder GUI-Nachweis; lokale Identity-/Wertprofile bleiben explizit.

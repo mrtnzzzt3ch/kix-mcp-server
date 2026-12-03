@@ -107,3 +107,12 @@ CLI-Freigabe erfolgreich. Neue Kataloge und Schemapolicy sind lokale Opt-ins, ke
 zusätzlichen KIX-Rechte. Vorschlagsprüfung ersetzt keine lokale Einzelfreigabe.
 [CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47149339180),
 [native Anleitung](native-installation.md). Kein Live-Katalog-/Writer- oder GUI-Nachweis.
+
+
+## Lesende Asset-Identifikation0.32
+
+Commit `60d9008`: Ubuntu und macOS einschließlich installiertem Core ohne Dev-/Adapter-
+Paket, echter STDIO-Identifikation und bestehender synthetischer CLI-Freigabe erfolgreich.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47166513295).
+Searchable-Flag ist eine Backenddeklaration; keine universelle Editions-/Suchverfügbarkeit,
+Identitäts-/Vollständigkeitszusage oder Live-Abnahme. [Vertrag](asset-identification.md).

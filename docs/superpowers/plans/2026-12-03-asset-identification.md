@@ -13,7 +13,7 @@ Ausführung inline gemäß Nutzerfreigabe; Routineplanung autonom.
 - [x] Desktop/Dateikontext/Modul-Discovery und native installierte Runtime ergänzen.
 - [x] API-Belege, Bedienung, AGENTS und Roadmap pflegen.
 - [x] Unabhängiges Review, vollständige Pflichtprüfungen/100% Coverage, Distribution/MCPB.
-- [ ] Fast-forward main, Featuretag, CI und Release; tatsächliche Ergebnisse nachtragen.
+- [x] Fast-forward main, Featuretag, CI und Release; tatsächliche Ergebnisse nachtragen.
 
 
 ## Entscheidungen und Nachweise
@@ -32,3 +32,11 @@ Ausführung inline gemäß Nutzerfreigabe; Routineplanung autonom.
   Ruff, Format, beide Builds und Distributionsgrenze erfolgreich. MCPB und isoliertes
   Core-Wheel mit echtem STDIO-Identifikationsaufruf ohne Dev-Paket auf macOS bestätigt.
 - Native Linux-/GUI-/Live-Betreiberabnahme bleibt getrennt; Ubuntu-CI folgt vor Release.
+
+
+Veröffentlichung: `60d90083ae84d2097281b9f0b67217d680a624fb`, Fast-forward main.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47166513295) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47167055954) auf
+Ubuntu/macOS erfolgreich. [v0.32.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.32.0)
+mit verifiziertem macOS-Tag-Artefakt und Prüfsumme veröffentlicht. Keine Tag-Umschreibung.
+Die oben angekündigte Ubuntu-CI ist damit erfolgreich; Betreiber-/GUI-/Live-Pilot bleibt offen.

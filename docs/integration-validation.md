@@ -154,4 +154,12 @@ Unabhängiges statisches Review ohne Produktionsfehler; zusätzlich Versionssche
 Rechtefehler beim zweiten Metadatenabruf, einfache/wiederholte Dummy-Gruppen und Widerruf
 beider lokalen Profile getestet. Getrennte Treffer, Mehrdeutigkeit, Ergebnis-/HTTP-Bounds,
 Timeout, ID-/Klassenbindung und fehlende Werte ohne private Zusatzdaten abgesichert.
-Veröffentlichung/Commit-/CI-Ergebnisse werden nach tatsächlichem Abschluss ergänzt.
+Feature-/Tagcommit `60d90083ae84d2097281b9f0b67217d680a624fb`, Fast-forward auf main.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47166513295) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47167055954) erfolgreich
+auf Ubuntu und macOS einschließlich installiertem Core-/STDIO-Identifikationsaufruf.
+[Release v0.32.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.32.0)
+mit geprüftem macOS-Tag-Artefakt und Prüfsumme veröffentlicht; kein Tag umgeschrieben.
+MCPB-SHA-256: `973ffe48d02ef792a9e42f469c9d1787cef63309d039f1c502f857013726453c`.
+Artefakt gegen Prüfsummendatei geprüft und identisch zum lokalen geprüften Build.
+Die automatisierte Linux-Prüfung ist bestätigt, keine native Betreiber-/GUI-/Live-Abnahme.

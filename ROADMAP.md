@@ -32,11 +32,15 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
   echter STDIO-Aufrufe und unabhängiger synthetischer CLI-Freigabe. Betreiber-/GUI-/Live-
   Nachweise bleiben separat offen; [Integrationsnachweis](docs/integration-validation.md).
 - [x] **C – Asset-Identifikation verbessern (0.32 implementiert):** belegte Suche nach lokal
-  erlaubten Identifikatoren, eindeutige Kandidaten und sichtbare Mehrdeutigkeit.
+  erlaubten Identifikatoren, sichtbare Kandidaten und ausdrückliche Mehrdeutigkeit.
 - [x] C lokal:1.454 synthetische Tests/100% Coverage, Ruff, Builds, Distributionsgrenze,
   isolierte Core-Runtime mit echtem STDIO-Aufruf und MCPB erfolgreich. Unabhängiges Review
   ohne Produktionsbefund; benannte zusätzliche Grenzfälle abgesichert. Kein Live-KIX.
-- [ ] C Veröffentlichung/Ubuntu-macOS-CI: tatsächliche Ergebnisse folgen.
+- [x] C veröffentlicht als [v0.32.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.32.0),
+  Commit `60d9008`; [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47166513295)
+  und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47167055954)
+  Ubuntu/macOS erfolgreich, einschließlich installierter Core-Runtime und echter
+  synthetischer STDIO-Identifikation. Betreiber-/GUI-/Live-KIX-Nachweise separat offen.
 - [ ] **D – Weitere Attributtypen (vorgeschlagen):** Auswahlfelder, Referenzen und wiederholte
   Gruppen schrittweise mit Bestandserhaltung und Rückprüfung unterstützen.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
