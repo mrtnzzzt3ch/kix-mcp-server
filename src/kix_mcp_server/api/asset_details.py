@@ -1,5 +1,6 @@
 """Schema/version GETs; raw values stay internal and are never exposed directly by tools."""
 
+from kix_mcp_server.api.asset_choices import ChoiceCatalogMixin
 from kix_mcp_server.api.assets import AssetClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
@@ -11,7 +12,7 @@ DEFINITION_FIELDS = ",".join(
 )
 
 
-class AssetDetailClient(AssetClient):
+class AssetDetailClient(AssetClient, ChoiceCatalogMixin):
     async def get_schema(self, class_id: int):
         if type(class_id) is not int or class_id < 1:
             raise KixError("Expected a positive asset class ID.")

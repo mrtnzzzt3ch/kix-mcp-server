@@ -224,3 +224,10 @@ Rechtebegrenzung des KIX-Kontos. Kein pauschales GeneralCatalog-Schreibrecht ode
 vergeben. Schema-GETs verwenden weiterhin den belegten Definitionspfad; Attributwerte und
 Writer haben eigene Profile. Katalogsicht beweist keine Asset-/Writer-Berechtigung.
 Diese Anleitung nimmt keine Rollenänderungen vor. [Discovery und Prüfung](asset-discovery-and-validation.md).
+
+## Einzelne Auswahlwerte ab0.33
+
+Zusätzliche geprüfte READ-Rechte für `/system/generalcatalog/{itemId}` neben der
+Sammlung sind nötig. Keine Writer-/Adminrechte auf GeneralCatalog vergeben. Lokale
+Klassen-/Feld-/Katalogbindungen sind keine serverseitige Rollenbegrenzung des KIX-Kontos.
+[Auswahlvertrag](asset-catalog-selections.md); keine Rollenänderung mit dieser Doku.

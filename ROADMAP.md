@@ -41,8 +41,15 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
   und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47167055954)
   Ubuntu/macOS erfolgreich, einschließlich installierter Core-Runtime und echter
   synthetischer STDIO-Identifikation. Betreiber-/GUI-/Live-KIX-Nachweise separat offen.
-- [ ] **D – Weitere Attributtypen (vorgeschlagen):** Auswahlfelder, Referenzen und wiederholte
-  Gruppen schrittweise mit Bestandserhaltung und Rückprüfung unterstützen.
+- [x] **D1 – einzelne GeneralCatalog-Auswahlfelder (0.33 implementiert):** getrennte
+  Reader-/Writer-Profile, typisierte IDs, gebundene Vorschau, Bestandserhalt und frische
+  Katalogprüfung vor POST/Rückprüfung. Keine automatische Leerung oder Reparatur.
+- [x] D1 lokal:1.522 Tests/100% Coverage, Ruff, beide Builds, Distributionsgrenze,
+  MCPB und installierte Core-Runtime ohne Dev-Paket erfolgreich. Statisches Review
+  und Korrekturprüfung ohne offenen Befund; keine Live-KIX-/GUI-Abnahme.
+- [ ] D1 Veröffentlichung/Ubuntu-macOS-CI: tatsächliche Ergebnisse folgen.
+- [ ] **D – weitere Attributtypen (teilweise umgesetzt):** Auswahlfelder, Referenzen und wiederholte
+  Gruppen weiter schrittweise mit Bestandserhaltung und Rückprüfung unterstützen; D1 ist abgeschlossen.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
   zulässige Objektpaare erschließen; Zielrechte separat prüfen.
 - [ ] **F – Asset-Beziehungen schreiben (vorgeschlagen, nach E):** eigener deaktivierter

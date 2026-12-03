@@ -8,6 +8,7 @@ from datetime import datetime
 from pydantic import Field
 
 from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.models.asset_choices import catalog_name, choice_id
 from kix_mcp_server.models.base import StrictModel
 
 SIMPLE = {"Text", "TextArea", "Date", "DateTime"}
@@ -31,6 +32,7 @@ class AssetField(StrictModel):
     maximum: int
     supported: bool
     searchable: bool | None = None
+    catalog_class: str | None = None
     max_length: int = Field(default=2000, ge=1, le=2000)
 
 
@@ -98,7 +100,23 @@ def parse_schema(raw: object, class_id: int) -> AssetSchema:
             ):
                 raise KixError("Invalid asset searchability descriptor.")
             sub = node.get("Sub")
-            supported = simple_parent and not sub and inp["Type"] in SIMPLE and maximum <= 16
+            catalog = inp.get("Class") if inp["Type"] == "GeneralCatalog" else None
+            if catalog is not None:
+                try:
+                    catalog_name(catalog)
+                except (ValueError, TypeError):
+                    raise KixError("Invalid asset catalog class descriptor.") from None
+            supported = (
+                simple_parent
+                and not sub
+                and (
+                    inp["Type"] in SIMPLE
+                    and maximum <= 16
+                    or inp["Type"] == "GeneralCatalog"
+                    and maximum == 1
+                    and catalog is not None
+                )
+            )
             fields.append(
                 AssetField(
                     path=path,
@@ -108,6 +126,7 @@ def parse_schema(raw: object, class_id: int) -> AssetSchema:
                     minimum=minimum,
                     maximum=maximum,
                     supported=supported,
+                    catalog_class=catalog,
                     searchable=None if searchable is None else bool(searchable),
                     max_length=min(length or 2000, 2000),
                 )
@@ -136,6 +155,11 @@ def validate_paths(schema: AssetSchema, paths: tuple[str, ...]) -> dict[str, Ass
 
 
 def validate_value(field: AssetField, value: object) -> str | list[str]:
+    if field.input_type == "GeneralCatalog":
+        if value == "" and not field.required:
+            return value
+        choice_id(value)
+        return value
     multi = field.maximum > 1
     values = value if multi else [value]
     if (
@@ -242,3 +266,15 @@ def build_data(values: dict, schema: AssetSchema) -> dict:
             obj = obj.setdefault(key, {})
         obj[parts[-1]] = value
     return data
+
+
+def equivalent_data(expected, observed, schema):
+    if expected.keys() != observed.keys():
+        return False
+    fields = {f.path: f for f in schema.fields}
+    return all(
+        choice_id(value) == choice_id(observed[path])
+        if fields[path].input_type == "GeneralCatalog"
+        else value == observed[path]
+        for path, value in expected.items()
+    )

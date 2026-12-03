@@ -9,6 +9,7 @@ from pydantic_settings import SettingsConfigDict
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.config import KixSettings
 from kix_mcp_server.context_config import ContextSettings
+from kix_mcp_server.models.asset_choices import ChoiceFieldPolicy, catalog_name
 from kix_mcp_server.models.asset_schema import PATH
 
 
@@ -65,6 +66,31 @@ class AssetIdentityPolicy(ContextSettings):
         return self.identity_fields[str(class_id)]
 
 
+def validate_choice_profiles(value):
+    validate_profiles({key: tuple(fields) for key, fields in value.items()})
+    return value
+
+
+class AssetChoicePolicy(ContextSettings):
+    model_config = AssetPolicy.model_config
+    choice_fields: dict[str, dict[str, str]] = Field(default_factory=dict)
+
+    @field_validator("choice_fields")
+    @classmethod
+    def bindings(cls, value):
+        validate_choice_profiles(value)
+        for fields in value.values():
+            for name in fields.values():
+                catalog_name(name)
+        return value
+
+    def catalog(self, class_id, path):
+        try:
+            return self.choice_fields[str(class_id)][path]
+        except KeyError:
+            raise KixError("Asset choice field is not approved locally.") from None
+
+
 class AssetWriteSwitch(ContextSettings):
     model_config = SettingsConfigDict(
         env_prefix="KIX_WRITE_",
@@ -81,6 +107,8 @@ class AssetWriteSwitch(ContextSettings):
 class AssetWriteSettings(KixSettings):
     model_config = AssetWriteSwitch.model_config
     asset_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+    asset_choice_fields: dict[str, dict[str, ChoiceFieldPolicy]] = Field(default_factory=dict)
+    _choices = field_validator("asset_choice_fields")(validate_choice_profiles)
     asset_deployment_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
     asset_incident_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
     _profiles = field_validator("asset_fields")(validate_profiles)

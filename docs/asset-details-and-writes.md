@@ -173,3 +173,9 @@ diese wird streng an die angefragte ID gebunden, bool/andere/mehrdeutige IDs wer
 Die Schreibwerkzeuge sind noch nicht live bestätigt. Rechte müssen am separaten Schreibkonto
 geprüft werden, ohne Admin-Fallback oder automatische Rollenerweiterung. Jede Live-Anlage und
 -Änderung benötigt einen konkret benannten Zielumfang und eigene Freigabe.
+
+## Ergänzung0.33
+
+[Einzelne GeneralCatalog-Auswahlfelder](asset-catalog-selections.md) ergänzen die zuvor
+rein text-/datumsbezogenen Verträge mit separaten Freigaben und optionalem choice_guard.
+Historische Textpläne und ihre Digests bleiben erhalten.

@@ -30,8 +30,8 @@ Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hau
 **Vor der Installation:** [Lesekonto und optionales Schreibkonto in KIX anlegen und Rollen
 zuordnen](docs/kix-account-setup.md). Ein persönliches Administratorkonto ist dafür kein Ersatz.
 
-1. Das Paket `kix-mcp-server-0.32.0.mcpb` von der
-   [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.32.0)
+1. Das Paket `kix-mcp-server-0.33.0.mcpb` von der
+   [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.33.0)
    herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen → Erweiterte
    Einstellungen → Erweiterung installieren** die `.mcpb`-Datei wählen.
@@ -52,13 +52,13 @@ Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer 
 | Bereich | Möglichkeiten |
 | --- | --- |
 | Tickets | Suchen, Details, Artikel, Historie und Zeitleiste lesen |
-| Assets / CMDB | [Klassen, Zustände und Schemata erkunden; Vorschläge prüfen](docs/asset-discovery-and-validation.md), [Identifikatoren vergleichen](docs/asset-identification.md), Assets suchen und freigegebene Attribute lesen |
+| Assets / CMDB | [Klassen, Zustände und Schemata erkunden; Vorschläge prüfen](docs/asset-discovery-and-validation.md), [Identifikatoren vergleichen](docs/asset-identification.md), Assets suchen und [Text-/Katalogattribute](docs/asset-catalog-selections.md) kontrolliert verarbeiten |
 | Kundenkontext | Kontakte, Organisationen und ihre vorhandenen Zuordnungen nachschlagen |
 | Beziehungen | Bestehende Ticket–Asset-Verknüpfungen begrenzt auflösen |
 | Wissensbasis | FAQ-Kategorien lesen; Artikel separat und mit Aktivierungsprüfung |
 | Kontrolliertes Schreiben | Ticketanlage, interne Notizen, Statuswechsel und Asset-Versionen über getrennte Vorschau-/Freigabeabläufe |
 
-Das **gemeinsame Desktop-Paket 0.32 bietet 42 Tools**. Recherche ist der Standard;
+Das **gemeinsame Desktop-Paket 0.33 bietet 43 Tools**. Recherche ist der Standard;
 Schreiboperationen werden einzeln im Dialog aktiviert und benötigen zusätzlich die lokale
 Freigabe jedes Vorschlags. FAQ-Artikel und Anhangsmetadaten bleiben im Paket gesperrt.
 Details zu den erlaubten Funktionen und Profilen: [Paketdialog](docs/package-dialog.md).

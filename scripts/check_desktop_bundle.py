@@ -113,7 +113,7 @@ async def check(schema_path: Path | None, kind="research"):
         transport = StdioTransport(command=uv, args=args, env=environment, keep_alive=False)
         async with Client(transport, timeout=30) as client:
             names = {tool.name for tool in await client.list_tools()}
-            assert len(names) == (13 if kind == "writer" else 42)
+            assert len(names) == (13 if kind == "writer" else 43)
             if kind == "writer":
                 assert "server_info" not in names and not any("approve" in n for n in names)
                 info = (await client.call_tool("kix_writer_info", {})).structured_content

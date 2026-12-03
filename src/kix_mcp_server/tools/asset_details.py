@@ -6,10 +6,11 @@ from pydantic import Field, ValidationError
 
 from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.asset_config import AssetDiscoveryPolicy, AssetPolicy
+from kix_mcp_server.asset_config import AssetChoicePolicy, AssetDiscoveryPolicy, AssetPolicy
 from kix_mcp_server.models.asset_schema import AssetSchema, selected_attributes, validate_paths
 from kix_mcp_server.tools.common import load_kix_settings
 from kix_mcp_server.tools.creation import _safe_error
+from kix_mcp_server.writes.asset_choices import choice_display
 
 
 async def kix_get_asset_schema(class_id: Annotated[int, Field(strict=True, gt=0)]) -> AssetSchema:
@@ -41,17 +42,37 @@ async def kix_get_asset_attributes(asset_id: Annotated[int, Field(strict=True, g
         policy = AssetPolicy()
         if not policy.fields:
             raise KixError("Asset class details are disabled locally.")
+        choice_policy = AssetChoicePolicy()
+        choices = {}
         async with AssetDetailClient(load_kix_settings()) as client:
             asset = await client.get_asset(asset_id)
             paths = policy.paths(asset.class_id)
             version, schema = await client.get_version(
                 asset_id, asset.last_version_id, asset.class_id
             )
-        return {
+            attributes = selected_attributes(version["Data"], schema, paths)
+            for field in schema.fields:
+                if field.path in paths and field.input_type == "GeneralCatalog":
+                    catalog = choice_policy.catalog(asset.class_id, field.path)
+                    if catalog != field.catalog_class:
+                        raise KixError(
+                            "Stored choice field does not match the local catalog binding."
+                        )
+                    choices[field.path] = (
+                        await choice_display(client, attributes[field.path], catalog)
+                    ).model_dump()
+            if choices and await client.get_asset(asset_id) != asset:
+                raise KixError("Asset changed during choice value lookup.")
+        if choices and (choice_policy != AssetChoicePolicy() or policy != AssetPolicy()):
+            raise KixError("Local choice or value policy changed during lookup.")
+        result = {
             "asset_id": asset_id,
             "version_id": asset.last_version_id,
             "definition_id": schema.definition_id,
-            "attributes": selected_attributes(version["Data"], schema, paths),
+            "attributes": attributes,
         }
+        if choices:
+            result["choices"] = choices
+        return result
     except (KixError, ValidationError, ValueError, OSError) as error:
         raise _safe_error(error) from None

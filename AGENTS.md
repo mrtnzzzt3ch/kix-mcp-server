@@ -572,3 +572,22 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Desktopfelder ASSET_READER_FIELDS und ASSET_IDENTITY_FIELDS getrennt von Writer-ASSET_FIELDS;
   Dateikontext neuer Readerkey explizit. Native Linux/macOS-Abnahme weiterführen.
 - Default45 Core-Tools, gemeinsames Paket42, Legacy-Writer unverändert13. D–G nicht ableiten.
+
+## Einzelne Katalog-Auswahlfelder D1 / 0.33
+
+- Nur einzelne GeneralCatalog-Blätter unter einfachen Dummy-Gruppen, Input.Class binden.
+  Katalogleser KIX_ASSET_CHOICE_FIELDS (Klasse/Feld/Katalog) standardmäßig leer; konkrete
+  Attributwerte zusätzlich bestehende Leser-Wertprofile. Neuer fester Einzel-GET
+  /system/generalcatalog/{itemId}, Projektion ItemID/Class/Name/ValidID. Sammlung Class-EQ
+  und ValidID-EQ1; keine freien Kataloge/Includes/Preferences oder automatischen Folgeseiten.
+- Writer KIX_WRITE_ASSET_CHOICE_FIELDS zusätzlich mit expliziten item_ids; Attribute über
+  {catalog_item_id: positive int}. Keine Namensauflösung, Mehrfachauswahl, Referenzen,
+  DynamicField-Selects, Leeren oder automatische Reparatur. Retain-Werte ebenfalls prüfen.
+- Optionaler choice_guard bindet Katalogdaten/Profile in neuen Plänen; None und leere neue
+  Workbenchfelder auslassen, alte Digests/Freigaben/Pending unverändert. Vorschau nur
+  ausgewählte Vorher-/Nachherdaten; unselektierte Werte privat erhalten.
+- Vor POST Katalog/Schemen/Profil/TTL/Freigabe erneut prüfen; nach POST Data und Katalog
+  rückprüfen. Fehler bleiben Pending ohne Retry/Ersatzplan. Kein atomarer Schutz behaupten.
+- Max20 nichtleere Choicefelder, pro Bindungsphase40 Item-GETs plus Schema, kooperatives30s-
+  Budget. Historische Quittung bleibt ohne Netzwerk. Native Linux/macOS-Abnahme ergänzen.
+- Default46 Core-Tools, gemeinsames Paket43, Legacy-Writer13. Entwicklung keine Live-Freigabe.

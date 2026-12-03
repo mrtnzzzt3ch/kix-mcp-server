@@ -9,6 +9,7 @@ from kix_mcp_server.local_files import read_private, save_journal
 from kix_mcp_server.models.asset_guards import AssetPreparationGuard
 from kix_mcp_server.models.asset_schema import (
     build_data,
+    equivalent_data,
     fingerprint,
     flat_data,
     validate_paths,
@@ -22,6 +23,7 @@ from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
 from kix_mcp_server.models.provenance import ChangeProvenance
 from kix_mcp_server.models.write_plans import PlanApproval
 from kix_mcp_server.writes import asset_store as store
+from kix_mcp_server.writes.asset_choices import bind_choices, check_policy, same_guard
 
 
 def proposed_version(
@@ -56,16 +58,21 @@ async def prepare_asset(
     with store.target_guard(str(config.base_url), "create_asset", class_id):
         async with AssetDetailClient(config) as client:
             schema = await client.get_schema(class_id)
-        payload = proposed_version(
-            schema,
-            paths,
-            old={},
-            attributes=attributes,
-            name=name,
-            deployment_state_id=deployment_state_id,
-            incident_state_id=incident_state_id,
-        )
-        changes = {key: {"before": None, "after": value} for key, value in attributes.items()}
+            payload = proposed_version(
+                schema,
+                paths,
+                old={},
+                attributes=attributes,
+                name=name,
+                deployment_state_id=deployment_state_id,
+                incident_state_id=incident_state_id,
+            )
+            choice_guard = await bind_choices(client, config, schema, payload, {}, attributes)
+        normalized = flat_data(payload.Data, schema)
+        changes = {
+            key: {"before": None, "after": normalized.get(key, value)}
+            for key, value in attributes.items()
+        }
         changes.update(
             {
                 "@name": {"before": None, "after": payload.Name},
@@ -88,7 +95,9 @@ async def prepare_asset(
             allowed_fields=paths,
             payload=payload,
             changes=changes,
+            choice_guard=choice_guard,
         )
+        check_policy(p.choice_guard, store.settings(p.operation))
         store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
         return store.persist(p)
 
@@ -155,27 +164,30 @@ async def prepare_update(
                     raise KixError("CMDB asset metadata changed during writer preparation.")
                 if store.settings("update_asset") != config:
                     raise KixError("CMDB writer configuration changed during preparation.")
-        if old_schema != schema:
-            raise KixError(
-                "Asset definition differs from the current class; no implicit migration."
+            if old_schema != schema:
+                raise KixError(
+                    "Asset definition differs from the current class; no implicit migration."
+                )
+            old = flat_data(version["Data"], schema)
+            payload = proposed_version(
+                schema,
+                paths,
+                old=old,
+                attributes=attributes or {},
+                name=asset.name if name is None else name,
+                deployment_state_id=asset.deployment_state_id
+                if deployment_state_id is None
+                else deployment_state_id,
+                incident_state_id=asset.incident_state_id
+                if incident_state_id is None
+                else incident_state_id,
             )
-        old = flat_data(version["Data"], schema)
-        payload = proposed_version(
-            schema,
-            paths,
-            old=old,
-            attributes=attributes or {},
-            name=asset.name if name is None else name,
-            deployment_state_id=asset.deployment_state_id
-            if deployment_state_id is None
-            else deployment_state_id,
-            incident_state_id=asset.incident_state_id
-            if incident_state_id is None
-            else incident_state_id,
-        )
+            choice_guard = await bind_choices(
+                client, config, schema, payload, old, attributes or {}
+            )
         normalized = flat_data(payload.Data, schema)
         changes = {
-            k: {"before": old.get(k), "after": v}
+            k: {"before": old.get(k), "after": normalized.get(k, v)}
             for k, v in (attributes or {}).items()
             if old.get(k) != normalized.get(k)
         }
@@ -202,6 +214,7 @@ async def prepare_update(
             schema_hash=schema.fingerprint,
             allowed_fields=paths,
             asset_id=asset_id,
+            choice_guard=choice_guard,
             before_state=asset.model_dump(mode="json"),
             before_data_hash=fingerprint(old),
             payload=payload,
@@ -209,6 +222,7 @@ async def prepare_update(
             intake=intake,
             provenance=provenance,
         )
+        check_policy(p.choice_guard, store.settings(p.operation))
         store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
         return store.persist(p)
 
@@ -249,6 +263,7 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                 validate_paths(schema, p.allowed_fields)
                 expected = flat_data(p.payload.Data, schema)
                 build_data(expected, schema)
+                before_values = {}
                 if operation == "update_asset":
                     current = await client.get_asset(p.asset_id)
                     version, current_schema = await client.get_version(
@@ -260,6 +275,7 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                         or fingerprint(flat_data(version["Data"], schema)) != p.before_data_hash
                     ):
                         raise KixError("Asset or preserved attributes changed since preview.")
+                    before_values = flat_data(version["Data"], schema)
                     metadata = p.intake if p.intake is not None else p.provenance
                     if metadata is not None:
                         current_values = flat_data(version["Data"], schema)
@@ -275,6 +291,10 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                             raise KixError(
                                 "Asset intake changes exceed or differ from selected attributes."
                             )
+                same_guard(
+                    p.choice_guard,
+                    await bind_choices(client, config, schema, p.payload, before_values, p.changes),
+                )
                 # Re-load all opt-ins, policies and credentials after network preflight.
                 fresh = store.settings(operation)
                 store.check(stored, sha256, fresh)
@@ -306,7 +326,7 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                     or after.deployment_state_id != p.payload.DeplStateID
                     or after.incident_state_id != p.payload.InciStateID
                     or verified_schema != schema
-                    or flat_data(data["Data"], schema) != expected
+                    or not equivalent_data(expected, flat_data(data["Data"], schema), schema)
                     or (returned_version is not None and returned_version != after.last_version_id)
                     or (
                         p.before_state is not None
@@ -314,6 +334,10 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                     )
                 ):
                     raise KixError("Asset write could not be fully verified; outcome uncertain.")
+                same_guard(
+                    p.choice_guard,
+                    await bind_choices(client, config, schema, p.payload, before_values, p.changes),
+                )
                 receipt = AssetReceipt(
                     operation=operation,
                     plan_id=plan_id,
@@ -442,34 +466,42 @@ async def validate_asset_draft(
             )
         else:
             schema = await client.get_schema(class_id)
-    report.checked = True
-    issues, payload = assess_version(
-        schema,
-        config.paths(class_id),
-        old=old,
-        attributes=attributes or {},
-        name=name,
-        deployment_state_id=deployment_state_id,
-        incident_state_id=incident_state_id,
-    )
-    report.issues.extend(issues)
-    for path, value, allowed in (
-        ("@deployment_state_id", deployment_state_id, config.asset_deployment_state_ids),
-        ("@incident_state_id", incident_state_id, config.asset_incident_state_ids),
-    ):
-        if value is not None and value not in allowed:
-            report.issues.append(
-                issue("policy_blocked", path, "Asset status is not locally approved.")
-            )
-    if not report.issues and before is not None:
-        report.unchanged = unchanged_fields(schema, old, attributes or {}, payload, before)
-        if len(report.unchanged) == len(attributes or {}) + 3:
-            report.issues.append(
-                issue(
-                    "no_change",
-                    "@asset_id",
-                    "Asset already has the proposed values; no write planned.",
+        report.checked = True
+        issues, payload = assess_version(
+            schema,
+            config.paths(class_id),
+            old=old,
+            attributes=attributes or {},
+            name=name,
+            deployment_state_id=deployment_state_id,
+            incident_state_id=incident_state_id,
+        )
+        report.issues.extend(issues)
+        for path, value, allowed in (
+            ("@deployment_state_id", deployment_state_id, config.asset_deployment_state_ids),
+            ("@incident_state_id", incident_state_id, config.asset_incident_state_ids),
+        ):
+            if value is not None and value not in allowed:
+                report.issues.append(
+                    issue("policy_blocked", path, "Asset status is not locally approved.")
                 )
-            )
+        if not report.issues and before is not None:
+            report.unchanged = unchanged_fields(schema, old, attributes or {}, payload, before)
+            if len(report.unchanged) == len(attributes or {}) + 3:
+                report.issues.append(
+                    issue(
+                        "no_change",
+                        "@asset_id",
+                        "Asset already has the proposed values; no write planned.",
+                    )
+                )
+        if not report.issues:
+            from kix_mcp_server.models.asset_choices import ChoiceError
+
+            try:
+                guard = await bind_choices(client, config, schema, payload, old, attributes or {})
+                check_policy(guard, store.settings(operation))
+            except ChoiceError as error:
+                report.issues.append(issue("choice_blocked", "@attributes", str(error)))
     report.ready_for_prepare = not report.issues
     return report

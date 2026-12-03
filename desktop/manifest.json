@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "kix-mcp-server",
   "display_name": "KIX",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
   "author": {
     "name": "kix-mcp-server contributors"
@@ -50,7 +50,9 @@
         "KIX_PACKAGE_ASSET_DISCOVERY_ENABLED": "${user_config.asset_discovery_enabled}",
         "KIX_PACKAGE_ASSET_SCHEMA_CLASS_IDS": "${user_config.asset_schema_class_ids}",
         "KIX_PACKAGE_ASSET_IDENTITY_FIELDS": "${user_config.asset_identity_fields}",
-        "KIX_PACKAGE_ASSET_READER_FIELDS": "${user_config.asset_reader_fields}"
+        "KIX_PACKAGE_ASSET_READER_FIELDS": "${user_config.asset_reader_fields}",
+        "KIX_PACKAGE_ASSET_READER_CHOICES": "${user_config.asset_reader_choices}",
+        "KIX_PACKAGE_ASSET_CHOICE_FIELDS": "${user_config.asset_choice_fields}"
       }
     }
   },
@@ -249,6 +251,20 @@
       "title": "Asset-Attributwerte lesend freigeben",
       "description": "JSON-Objekt mit Klassen-IDs und ausdrücklich freigegebenen Feldpfaden. Getrennt von Asset-Schreibfeldern; Identifikatoren benötigen zusätzlich dieses Leserprofil.",
       "default": "{}",
+      "required": false
+    },
+    "asset_reader_choices": {
+      "type": "string",
+      "title": "Auswahlkataloge lesend freigeben",
+      "description": "JSON: Klassen-ID → Feldpfad → Katalogklasse. Nur geprüfte Schemafelder; keine Writer-Freigabe.",
+      "default": "{}",
+      "required": false
+    },
+    "asset_choice_fields": {
+      "type": "string",
+      "title": "Auswahlwerte schreibend freigeben",
+      "description": "JSON: Klassen-ID → Feldpfad → {catalog_class, item_ids}. Zusätzlich zu Asset-Schreibfeldern und lokaler Einzelfreigabe.",
+      "default": "",
       "required": false
     }
   },

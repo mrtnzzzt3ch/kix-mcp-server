@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field, HttpUrl, JsonValue, field_validator, model_validator
 
+from kix_mcp_server.models.asset_choices import ChoiceGuard
 from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
 from kix_mcp_server.models.local_binding import LocalPlanBinding
@@ -42,6 +43,7 @@ class AssetProposal(StrictModel):
     before_data_hash: str | None = None
     payload: AssetVersionPayload
     changes: dict[str, dict[str, JsonValue]]
+    choice_guard: ChoiceGuard | None = Field(default=None, exclude_if=lambda value: value is None)
     intake: AssetIntakeProvenance | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

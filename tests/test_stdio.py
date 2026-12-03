@@ -36,6 +36,7 @@ async def test_stdio_initialize_discover_and_call(entrypoint):
             "kix_list_asset_classes",
             "kix_list_asset_deployment_states",
             "kix_list_asset_incident_states",
+            "kix_list_asset_field_choices",
             "kix_identify_asset",
             "kix_list_contacts",
             "kix_search_contacts",

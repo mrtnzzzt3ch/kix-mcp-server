@@ -141,3 +141,9 @@ Das gemeinsame Paket bietet42 Tools. Neue JSON-Leserfelder (Standard jeweils `{}
 **Asset-Identifikatoren freigeben** und **Asset-Attributwerte lesend freigeben**.
 Sie sind getrennt von den vorhandenen Asset-Schreibfeldern. Die Ausführung interpretiert
 Writer-Felder nicht als Reader-Freigabe. [Kriterien, Grenzen und Ergebnisse](asset-identification.md).
+
+## Einzelne Auswahlwerte ab0.33
+
+Das gemeinsame Paket bietet43 Tools. **Auswahlkataloge lesend freigeben** und
+**Auswahlwerte schreibend freigeben** sind getrennte JSON-Profile. Readerstandard `{}`,
+Writerstandard leer; ohne sie bleiben Katalogwerte gesperrt. [Schema und Beispiele](asset-catalog-selections.md).

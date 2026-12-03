@@ -66,6 +66,7 @@ def bootstrap():
         )
     }
     reader_keys["ASSET_READER_FIELDS"] = "ASSET_FIELDS"
+    reader_keys["ASSET_READER_CHOICES"] = "ASSET_CHOICE_FIELDS"
     bind_desktop_reader(
         label,
         tuple(

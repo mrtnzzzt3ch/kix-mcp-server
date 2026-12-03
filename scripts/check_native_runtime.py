@@ -26,7 +26,8 @@ SCHEMA = dict(
     DefinitionID=19,
     Version=1,
     Definition=[
-        dict(Key="Vendor", Name="Vendor", Input=dict(Type="Text"), CountMax=1, Searchable=1)
+        dict(Key="Vendor", Name="Vendor", Input=dict(Type="Text"), CountMax=1, Searchable=1),
+        dict(Key="Category", Input=dict(Type="GeneralCatalog", Class="Synthetic::Category")),
     ],
 )
 CHILD = r"""
@@ -37,6 +38,7 @@ from kix_mcp_server.api.asset_identity import AssetIdentityClient
 from kix_mcp_server.server import main
 import kix_mcp_server.tools.asset_catalogs as catalogs
 import kix_mcp_server.tools.asset_details as details
+import kix_mcp_server.tools.asset_choices as choices
 import kix_mcp_server.tools.asset_identity as identity
 import kix_mcp_server.writes.asset_ops as ops
 import json, os
@@ -58,18 +60,25 @@ def handler(r):
                  LastVersionID=7, ChangeTime='2026-12-03 12:00:00')
     if r.url.path.endswith('/versions/7'):
         definition = json.loads(os.environ['SYNTHETIC_SCHEMA'])
-        version = dict(ConfigItemID=1,ClassID=4,VersionID=7,Data={'Vendor':'Synthetic'},
+        version = dict(ConfigItemID=1,ClassID=4,VersionID=7,
+                       Data={'Vendor':'Synthetic','Category':'11'},
                        Definition=definition)
         return httpx.Response(200,json={'ConfigItemVersion':version})
     if r.url.path.endswith('/configitems'):
         return httpx.Response(200,json={'ConfigItem':[asset]})
     if r.url.path.endswith('/configitems/1'):
         return httpx.Response(200,json={'ConfigItem':asset})
+    item = dict(ItemID=11, Class='Synthetic::Category', Name='Category A', ValidID=1)
+    if r.url.path.endswith('/generalcatalog/11'):
+        return httpx.Response(200,json={'GeneralCatalogItem':item})
+    if r.url.path.endswith('/generalcatalog'):
+        return httpx.Response(200,json={'GeneralCatalogItem':[item]})
     assert r.url.path.endswith('/classes')
     return httpx.Response(200, json={'ConfigItemClass':[{'ID':4,'Name':'Computer','ValidID':1}]})
 
 catalogs.AssetCatalogClient = lambda s: AssetCatalogClient(
     s, transport=httpx.MockTransport(handler))
+choices.AssetDetailClient = lambda s: AssetDetailClient(s, transport=httpx.MockTransport(handler))
 details.AssetDetailClient = lambda s: AssetDetailClient(s, transport=httpx.MockTransport(handler))
 identity.AssetIdentityClient = lambda s: AssetIdentityClient(
     s, transport=httpx.MockTransport(handler))
@@ -107,13 +116,33 @@ async def check_stdio(root, env):
         ).structured_content
         assert found["status"] == "one_visible_candidate"
         assert found["candidates"][0]["comparisons"]["Vendor"]["value"] == "Synthetic"
+        page = (
+            await client.call_tool(
+                "kix_list_asset_field_choices", {"class_id": 4, "field_path": "Category"}
+            )
+        ).structured_content
+        assert page["entries"][0]["item_id"] == 11
+        proposal = (
+            await client.call_tool(
+                "kix_prepare_asset",
+                {
+                    "class_id": 4,
+                    "name": "Synthetic choice",
+                    "deployment_state_id": 16,
+                    "incident_state_id": 1,
+                    "attributes": {"Category": {"catalog_item_id": 11}},
+                },
+            )
+        ).structured_content
+        assert proposal["choice_changes"]["Category"]["after"]["name"] == "Category A"
+        return proposal
 
 
 def check_cli(root, env):
     schema = parse_schema(SCHEMA, 4)
     payload = asset_ops.proposed_version(
         schema,
-        ("Vendor",),
+        ("Vendor", "Category"),
         old={},
         attributes={"Vendor": "Synthetic"},
         name="Synthetic",
@@ -129,7 +158,7 @@ def check_cli(root, env):
         class_id=4,
         definition_id=19,
         schema_hash=schema.fingerprint,
-        allowed_fields=("Vendor",),
+        allowed_fields=("Vendor", "Category"),
         payload=payload,
         changes={"Vendor": {"before": None, "after": "Synthetic"}},
     )
@@ -165,14 +194,16 @@ with tempfile.TemporaryDirectory(prefix="kix-native-") as temporary:
         KIX_PASSWORD="synthetic",
         KIX_ASSET_DISCOVERY_ENABLED="true",
         KIX_ASSET_SCHEMA_CLASS_IDS="[4]",
-        KIX_ASSET_FIELDS='{"4":["Vendor"]}',
+        KIX_ASSET_FIELDS='{"4":["Vendor","Category"]}',
+        KIX_ASSET_CHOICE_FIELDS='{"4":{"Category":"Synthetic::Category"}}',
         KIX_ASSET_IDENTITY_FIELDS='{"4":["Vendor"]}',
         KIX_WRITE_ENABLED="true",
         KIX_WRITE_ASSET_CREATE_ENABLED="true",
         KIX_WRITE_BASE_URL="https://example.invalid/api/v1",
         KIX_WRITE_USERNAME="writer",
         KIX_WRITE_PASSWORD="synthetic",
-        KIX_WRITE_ASSET_FIELDS='{"4":["Vendor"]}',
+        KIX_WRITE_ASSET_FIELDS='{"4":["Vendor","Category"]}',
+        KIX_WRITE_ASSET_CHOICE_FIELDS='{"4":{"Category":{"catalog_class":"Synthetic::Category","item_ids":[11]}}}',
         KIX_WRITE_ASSET_DEPLOYMENT_STATE_IDS="[16]",
         KIX_WRITE_ASSET_INCIDENT_STATE_IDS="[1]",
     )
@@ -184,7 +215,21 @@ with tempfile.TemporaryDirectory(prefix="kix-native-") as temporary:
         path = root / filename
         path.touch(mode=0o600)
         path.write_text("\n".join(f"{k}={v}" for k, v in values.items()) + "\n")
-    asyncio.run(check_stdio(root, env))
+    proposal = asyncio.run(check_stdio(root, env))
+    for args in (
+        ["show", "--plan-id", proposal["plan_id"]],
+        ["approve", "--plan-id", proposal["plan_id"], "--sha256", proposal["sha256"]],
+    ):
+        result = subprocess.run(
+            [sys.executable, "-m", "kix_mcp_server.writes.asset_cli"] + args,
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        assert result.returncode == 0, result.stderr
+        assert "Category A" in result.stdout
     check_cli(root, env)
 print(
     "Native installed core: STDIO discovery/calls and independent CLI approval passed; "

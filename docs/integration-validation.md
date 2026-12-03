@@ -163,3 +163,25 @@ mit geprüftem macOS-Tag-Artefakt und Prüfsumme veröffentlicht; kein Tag umges
 MCPB-SHA-256: `973ffe48d02ef792a9e42f469c9d1787cef63309d039f1c502f857013726453c`.
 Artefakt gegen Prüfsummendatei geprüft und identisch zum lokalen geprüften Build.
 Die automatisierte Linux-Prüfung ist bestätigt, keine native Betreiber-/GUI-/Live-Abnahme.
+
+
+## Einzelne GeneralCatalog-Auswahlfelder0.33 (D1,03.12.2026)
+
+Schema/Reader/Validate/Prepare/Approve/Execute ergänzen einzelne GeneralCatalog-Blätter
+mit expliziten Klassen-/Feld-/Katalog-/ID-Freigaben. Neue Pläne binden Katalogdaten in
+optionalem choice_guard; alte Textpläne/Workbenchprofile lassen neue leere Felder aus.
+Keine Historien-/Digestmigration und keine neuen Geschäfts-Schreibpfade. Default46 Tools,
+gemeinsames Paket43, Legacy-Writer13. Kein D2/D3, keine produktiven Zugriffe.
+
+Lokal macOS: locked Sync, Ruff check/format,1.522 synthetische Tests mit100% Statement-/
+Branch-Coverage, Core-/Adapterbuild, Distributionsgrenzen und extrahiertes MCPB mit
+gepinntem Schema/locked Runtime/echtem STDIO erfolgreich. Installiertes Core-Wheel ohne
+Dev-/Adapterpaket prüft Auswahlabfrage, Vorbereitung, unabhängiges CLI-show/approve und
+bisherigen Textplan. Ein fehlender Mock im neuen Runtime-Test wurde durch Netzwerksperre
+aufgedeckt und korrigiert; anschließend erfolgreich. Zwei bekannte Authlib-Warnungen.
+
+Unabhängiges Review und Nachprüfung ohne offenen Befund. Cache-Klassenbindung sowie
+Backendgültigkeit leer/"0"-Namen/-Katalogklassen explizit abgesichert. Tests prüfen ungültige
+Retain-Werte, explizite Ersetzung, Policy-/Schema-/Katalogdrift vor/nach POST, Pending-/Replay,
+Budget, IDs, Rechte, Datenschutz und historische Verträge. Kein Betreiber-/GUI-/Live-KIX-
+Nachweis. Veröffentlichung/Commit-/CI-Ergebnisse werden nach tatsächlichem Abschluss ergänzt.

@@ -36,7 +36,7 @@ async def test_one_server_discovery_separate_sources_and_private_managed_policy(
     assert WriteSettings().password.get_secret_value() == "synthetic-writer"
     async with Client(server) as client:
         names = {t.name for t in await client.list_tools()}
-        assert len(names) == 42 and not any("approve" in n for n in names)
+        assert len(names) == 43 and not any("approve" in n for n in names)
         info = (await client.call_tool("kix_writer_info", {})).structured_content
         assert info["configuration_source"] == "package_dialog"
         assert info["enabled_operations"] == ["add_note"]
@@ -390,3 +390,22 @@ async def test_identity_profiles_and_reader_values_are_separate_from_writer(monk
     bootstrap()
     assert AssetIdentityPolicy().paths(4) == ("Serial",)
     assert AssetPolicy().paths(4) == ("Serial",)
+
+
+async def test_catalog_reader_and_writer_policies_are_distinct(monkeypatch, tmp_path):
+    from kix_mcp_server.asset_config import AssetChoicePolicy, AssetWriteSettings
+    from kix_mcp_server.desktop_combined import bootstrap
+
+    host(
+        monkeypatch,
+        tmp_path,
+        CREATE_ASSET="true",
+        ASSET_FIELDS="4:Vendor",
+        DEPLOYMENT_STATE_IDS="16",
+        INCIDENT_STATE_IDS="1",
+        ASSET_READER_CHOICES='{"4":{"Vendor":"Synthetic::Vendor"}}',
+        ASSET_CHOICE_FIELDS='{"4":{"Vendor":{"catalog_class":"Synthetic::Vendor","item_ids":[22]}}}',
+    )
+    bootstrap()
+    assert AssetChoicePolicy().catalog(4, "Vendor") == "Synthetic::Vendor"
+    assert AssetWriteSettings().asset_choice_fields["4"]["Vendor"].item_ids == [22]

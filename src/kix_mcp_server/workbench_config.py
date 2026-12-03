@@ -178,6 +178,7 @@ def policy_settings(operation):
         notes_enabled="add_note" in p.operations,
         state_change_enabled="set_state" in p.operations,
         asset_fields=p.asset.fields,
+        asset_choice_fields=p.asset.choice_fields,
         asset_deployment_state_ids=p.asset.deployment_state_ids,
         asset_incident_state_ids=p.asset.incident_state_ids,
     )
@@ -221,6 +222,7 @@ def settings_values(settings_cls):
     else:
         values |= dict(
             asset_fields=p.asset.fields,
+            asset_choice_fields=p.asset.choice_fields,
             asset_deployment_state_ids=p.asset.deployment_state_ids,
             asset_incident_state_ids=p.asset.incident_state_ids,
         )

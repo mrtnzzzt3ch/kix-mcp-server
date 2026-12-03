@@ -863,3 +863,30 @@ Konservative Seiten-/Kandidaten-/Zeit-/HTTP-Grenzen, ID-/Klassen-/Schema-/Metada
 403/404 gegenüber401 und finale Profilprüfung. Keine globale Identität oder automatische
 Zuordnung; Nummern bleiben Strings. Rohdefinitions-Fingerprint und historische Pläne/
 Digests/Freigaben/Pending unverändert. [Bedienvertrag](asset-identification.md).
+
+## Einzelne GeneralCatalog-Auswahlfelder0.33
+
+Offizieller Backend-Commit `b048c26e3e569bcbecd35b221663ff79c83506ef`, am03.12.2026 gelesen.
+Keine Live-Auswahlabfragen/-Writes. Nur neuer Einzel-GET `/system/generalcatalog/{itemId}`
+zusätzlich zur bereits belegten Sammlung; keine neue Geschäfts-Schreibroute.
+
+- [GeneralCatalog-Typ](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem/XML/Type/GeneralCatalog.pm):
+  Input.Class bindet Katalog; gespeicherte IDs werden in Namen aufgelöst. ValidateValue
+  verwendet ItemList der Klasse und prüft den zurückgegebenen Namen auf Perl-Wahrheit.
+  Daher auch leere/"0"-Namen keine gültige neue Auswahl, keine Namens-ID-Umkehrung im Client.
+- [System-GeneralCatalog](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/GeneralCatalog.pm):
+  ItemList verwendet standardmäßig Valid1 und konkret valid_id=1; ungültige erhaltene
+  Werte können komplette Versionsoperationen blockieren. Keine stille Reparatur.
+- [CMDB/Common](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/Common.pm):
+  _CheckValue/ConvertDataToInternal/External: einzelne Werte als Content, ohne Typumdeutung
+  des GeneralCatalog-Typs. Client erhält beobachtete kanonische ID-Darstellung und prüft
+  logische Gleichheit nur bei Katalogfeldern; Text-/historische Payloadverträge unverändert.
+- [GeneralCatalog-RAML](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/resources/system/generalcatalog.raml):
+  Sammlung und Einzel-GET belegt. Nur ItemID/Class/Name/ValidID; keine Includes/Preferences.
+- [Valid-Suchmodul](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ObjectSearch/Database/GeneralCatalog/Valid.pm):
+  ValidID EQ NUMERIC. Bestehende Class-EQ und ItemID:numeric wie0.31.
+
+Reader bindet lokale Klasse/Feld/Katalog vor Katalogabruf, Writer zusätzlich erlaubte IDs.
+Planguard und frische Katalogprüfung vor Pending/POST und vor bestätigtem Readback. Keine
+Änderung historischer Digests oder Claim atomarer Katalogbindung. Dokumentations-/Mock-
+Nachweise sind kein Editions-/Installations-/Live-Nachweis. [Bedienung](asset-catalog-selections.md).

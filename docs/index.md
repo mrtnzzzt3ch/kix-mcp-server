@@ -9,6 +9,7 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
 | Recherche und Schreiben in einem Paket einrichten | [KIX – gemeinsamer Paketdialog](package-dialog.md) |
 | Den bisherigen Writer ohne Paket weiterverwenden | [Quellcode-/CLI-Einrichtung](write-setup.md) |
 | Unter Linux oder macOS nativ einrichten | [STDIO-/CLI-Einstieg](native-installation.md) |
+| Katalog-Auswahlfelder lesen und kontrolliert ändern | [Einzelne Auswahlwerte](asset-catalog-selections.md) |
 | Vorhandene Assets anhand von Identifikatoren vergleichen | [Asset-Identifikation](asset-identification.md) |
 | CMDB-Struktur erkunden und Vorschläge prüfen | [Discovery und Validierung](asset-discovery-and-validation.md) |
 | Claude mit KIX verbinden | [Installation](installation.md) |

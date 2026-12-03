@@ -4,8 +4,9 @@ from typing import Annotated, Literal
 
 from pydantic import Field, HttpUrl, field_validator, model_validator
 
-from kix_mcp_server.asset_config import validate_profiles
+from kix_mcp_server.asset_config import validate_choice_profiles, validate_profiles
 from kix_mcp_server.config import KixSettings
+from kix_mcp_server.models.asset_choices import ChoiceFieldPolicy
 from kix_mcp_server.models.base import StrictModel
 
 Operation = Literal["create_ticket", "add_note", "set_state", "create_asset", "update_asset"]
@@ -24,6 +25,10 @@ class TicketPolicy(StrictModel):
 
 
 class AssetPolicy(StrictModel):
+    choice_fields: dict[str, dict[str, ChoiceFieldPolicy]] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
+    _choices = field_validator("choice_fields")(validate_choice_profiles)
     fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     deployment_state_ids: IDs = ()
     incident_state_ids: IDs = ()

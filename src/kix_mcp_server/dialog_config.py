@@ -20,6 +20,7 @@ TICKET_FIELDS = dict(
 POLICY_KEYS = (
     *TICKET_FIELDS.values(),
     "ASSET_FIELDS",
+    "ASSET_CHOICE_FIELDS",
     "DEPLOYMENT_STATE_IDS",
     "INCIDENT_STATE_IDS",
 )
@@ -116,6 +117,7 @@ def parse_writer(values):
                     else:
                         candidate["asset"] = dict(
                             fields=asset_fields(values.get("ASSET_FIELDS")),
+                            choice_fields=json.loads(values.get("ASSET_CHOICE_FIELDS") or "{}"),
                             deployment_state_ids=ids(values.get("DEPLOYMENT_STATE_IDS")),
                             incident_state_ids=ids(values.get("INCIDENT_STATE_IDS")),
                         )

@@ -87,7 +87,9 @@ def check(stored: StoredAssetPlan, sha256: str, config: AssetWriteSettings) -> N
     p = stored.proposal
     from kix_mcp_server import workbench_config
     from kix_mcp_server.write_storage import validate_plan_binding
+    from kix_mcp_server.writes.asset_choices import check_policy
 
+    check_policy(p.choice_guard, config)
     validate_plan_binding(p.local_binding, p.operation)
     if workbench_config._active is None:
         settings(p.operation)  # legacy opt-in recheck
@@ -125,6 +127,11 @@ def preview(stored: StoredAssetPlan) -> dict:
         state=stored.status,
         approval_required=True,
     )
+    from kix_mcp_server.writes.asset_choices import preview_changes
+
+    choices = preview_changes(p)
+    if choices:
+        result["choice_changes"] = choices
     if p.local_binding is not None:
         result["local_binding"] = p.local_binding.model_dump()
     if p.intake is not None:

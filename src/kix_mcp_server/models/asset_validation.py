@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import ConfigDict, Field
 
 from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.models.asset_choices import CatalogSelection, choice_id
 from kix_mcp_server.models.asset_schema import (
     build_data,
     canonical,
@@ -91,9 +92,23 @@ def assess_version(schema, paths, *, old, attributes, name, deployment_state_id,
             )
             continue
         try:
+            if allowed[path].input_type == "GeneralCatalog":
+                selection = (
+                    value
+                    if isinstance(value, CatalogSelection)
+                    else CatalogSelection.model_validate(value)
+                )
+                value = selection.catalog_item_id
+                if path in old and old[path] != "" and choice_id(old[path]) == value:
+                    value = old[path]
             values[path] = validate_value(allowed[path], value)
-        except KixError as error:
-            issues.append(issue("invalid_value", path, str(error)))
+        except (KixError, ValueError) as error:
+            message = (
+                str(error)
+                if isinstance(error, KixError)
+                else "A typed catalog_item_id selection is required."
+            )
+            issues.append(issue("invalid_value", path, message))
     fields = {f.path: f for f in schema.fields}
     for f in schema.fields:
         parts = f.path.split(".")
