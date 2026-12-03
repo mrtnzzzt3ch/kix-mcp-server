@@ -21,7 +21,7 @@ Mehrfachauswahl, wiederholten Gruppen, automatischen Leerwerte oder Live-Änderu
 - Offline approve prüft zusätzliche lokale Policybindung. Execute prüft Katalog/Schemen
   vor Pending/POST erneut, danach Data und Katalogbindung; Drift/Fehler nach POST unklar.
   TTL/Approval/Pending/Zielsperren/Quittungswiederholung unverändert.
-- Max20 nichtleere Auswahlfelder pro Payload, max40 eindeutige Item-GETs inkl. Vorher,
+- Max20 nichtleere Auswahlfelder pro Payload, max40 Item-GETs inkl. Vorher,
   plus abschließendes Schema-GET je Bindungsphase. Kooperatives30-s-GET-Budget.
 - Reader-Ausgabe ergänzt gebundene IDs/Namen/available/invalid/unavailable/missing;
   Ziel403/404 nur bei Bestandslabelauflösung unavailable;401/sonstige Fehler abbrechen.

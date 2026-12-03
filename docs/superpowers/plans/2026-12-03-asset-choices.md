@@ -13,7 +13,7 @@ Autonome Inline-Ausführung gemäß Nutzerfreigabe. Routineplanung ohne Freigabe
 - [x] Execute/Approve/Validation/Readback und alte Digestverträge absichern.
 - [x] Desktop und native installierte Runtime, Quellen und Bedienung ergänzen.
 - [x] Unabhängiges Review und vollständige Pflichtprüfungen/100% Coverage.
-- [ ] Fast-forward main, Featuretag/Release, CI und tatsächliche Nachweise.
+- [x] Fast-forward main, Featuretag/Release, CI und tatsächliche Nachweise.
 
 
 ## Entscheidungen und Prüfungen
@@ -34,3 +34,11 @@ Autonome Inline-Ausführung gemäß Nutzerfreigabe. Routineplanung ohne Freigabe
   mit echtem STDIO/CLI erfolgreich. Fehlender Runtime-Mock durch Netzwerksperre erkannt,
   behoben und wiederholt geprüft. Kein produktiver Netzwerkzugriff oder GUI-Pilot.
 - Ubuntu-/macOS-CI und Veröffentlichung folgen; Betreiber-/Live-Prüfungen separat offen.
+
+
+Veröffentlichung: `dc8ae546246ba17175968e38c45036c24e6451c8`, Fast-forward main.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183120973) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183930165) Ubuntu/macOS
+erfolgreich. [v0.33.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.33.0)
+mit geprüftem macOS-Tag-Artefakt und Prüfsumme veröffentlicht. Keine Tag-Umschreibung.
+Die oben angekündigte CI ist damit erfolgreich; Betreiber-/GUI-/Live-Prüfungen bleiben offen.

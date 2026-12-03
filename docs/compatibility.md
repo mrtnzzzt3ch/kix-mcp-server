@@ -116,3 +116,13 @@ Paket, echter STDIO-Identifikation und bestehender synthetischer CLI-Freigabe er
 [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47166513295).
 Searchable-Flag ist eine Backenddeklaration; keine universelle Editions-/Suchverfügbarkeit,
 Identitäts-/Vollständigkeitszusage oder Live-Abnahme. [Vertrag](asset-identification.md).
+
+
+## Einzelne GeneralCatalog-Werte0.33
+
+Commit `dc8ae54`: Ubuntu und macOS einschließlich installiertem Core ohne Dev-/Adapter-
+Paket, echter STDIO-Auswahlabfrage/-Vorbereitung und separater synthetischer CLI-Freigabe
+sowie Textplan erfolgreich. [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183120973).
+Nur einzelne GeneralCatalog-Blätter unter einfachen Dummy-Gruppen, explizite Reader-/
+Writer-Katalogbindungen. Keine allgemeine Dropdown-/Referenz-/Editions- oder GUI-Garantie.
+[Vertrag und Grenzen](asset-catalog-selections.md); keine produktive Geschäftsoperation.

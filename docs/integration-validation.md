@@ -184,4 +184,13 @@ Unabhängiges Review und Nachprüfung ohne offenen Befund. Cache-Klassenbindung 
 Backendgültigkeit leer/"0"-Namen/-Katalogklassen explizit abgesichert. Tests prüfen ungültige
 Retain-Werte, explizite Ersetzung, Policy-/Schema-/Katalogdrift vor/nach POST, Pending-/Replay,
 Budget, IDs, Rechte, Datenschutz und historische Verträge. Kein Betreiber-/GUI-/Live-KIX-
-Nachweis. Veröffentlichung/Commit-/CI-Ergebnisse werden nach tatsächlichem Abschluss ergänzt.
+Nachweis.
+Feature-/Tagcommit `dc8ae546246ba17175968e38c45036c24e6451c8`, Fast-forward main.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183120973) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183930165) Ubuntu/macOS
+erfolgreich, einschließlich installiertem Core mit STDIO-Auswahlablauf und CLI-Freigabe.
+[Release v0.33.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.33.0) mit
+verifiziertem macOS-Tag-Artefakt und Prüfsumme veröffentlicht; kein Tag umgeschrieben.
+MCPB-SHA-256: `31534102d3f1142218723c1baf48de565b8c96873e4bc7b9e79f89bb5e09da7d`.
+Artefakt gegen Prüfsummendatei geprüft und identisch zum lokalen geprüften Build.
+Automatisierter Linux-Nachweis bestätigt; Betreiber-/GUI-/Live-Abnahme weiterhin offen.

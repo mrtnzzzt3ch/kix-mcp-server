@@ -47,7 +47,11 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
 - [x] D1 lokal:1.522 Tests/100% Coverage, Ruff, beide Builds, Distributionsgrenze,
   MCPB und installierte Core-Runtime ohne Dev-Paket erfolgreich. Statisches Review
   und Korrekturprüfung ohne offenen Befund; keine Live-KIX-/GUI-Abnahme.
-- [ ] D1 Veröffentlichung/Ubuntu-macOS-CI: tatsächliche Ergebnisse folgen.
+- [x] D1 veröffentlicht als [v0.33.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.33.0),
+  Commit `dc8ae54`; [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183120973)
+  und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183930165)
+  Ubuntu/macOS erfolgreich, einschließlich installiertem Core, STDIO-Auswahlablauf und
+  separater synthetischer CLI-Freigabe. Betreiber-/GUI-/Live-Prüfungen separat offen.
 - [ ] **D – weitere Attributtypen (teilweise umgesetzt):** Auswahlfelder, Referenzen und wiederholte
   Gruppen weiter schrittweise mit Bestandserhaltung und Rückprüfung unterstützen; D1 ist abgeschlossen.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und

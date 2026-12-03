@@ -115,3 +115,10 @@ Für0.32 umfasst die installierte Core-Runtime-Prüfung zusätzlich einen echten
 Aufruf von `kix_identify_asset` mit synthetischen Schema-/Such-/Versionsdaten. Ubuntu und
 macOS erfolgreich: [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47166513295).
 Das ist kein Live-KIX- oder GUI-Nachweis; lokale Identity-/Wertprofile bleiben explizit.
+
+
+Für0.33 enthält die installierte Core-Runtime ohne Dev-Paket zusätzlich Auswahlabfrage,
+Vorbereitung eines typisierten Katalogwerts und unabhängiges CLI-show/approve; bisherige
+Textpläne werden daneben geprüft. Ubuntu und macOS erfolgreich:
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183120973).
+Kein produktiver KIX-/GUI-/Betreiberpilot und keine automatische Profilaktivierung.
