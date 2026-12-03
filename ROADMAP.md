@@ -1,5 +1,48 @@
 # Roadmap
 
+## Nächste Entwicklungsphase: macOS, Linux und CMDB (03.12.2026)
+
+Verbindliches Zugänglichkeitsziel: Das Projekt soll unter **macOS und Linux**
+installierbar und bedienbar sein. Fachfunktionen dürfen keinen macOS-Paketdialog oder
+Launcher voraussetzen. Unterschiedliche Komfortzugänge sind möglich; ihre tatsächlichen
+Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Supportnachweis.
+
+- [x] Auswirkungen auf die Entwicklungsreihenfolge geprüft: A–G bleiben fachlich erhalten;
+  der native Linux-Einstieg wird vor A+B dokumentiert und praktisch abgesichert.
+- [ ] Linux-Einstieg: durchgängige Anleitung für Python 3.13/uv, Installation ohne
+  Entwicklungsabhängigkeiten, private Konfiguration, absolute Startpfade/Arbeitsverzeichnis,
+  generischen STDIO-Client, Modulauswahl, Diagnose, Updates und unabhängige Freigabe-CLI.
+  Einstieg aus README und Installationsanleitung verlinken.
+- [ ] Native Erstinstallation und STDIO-Discovery/Tool-Aufrufe auf Linux nachweisen;
+  lokale Diagnose ohne KIX und synthetische CLI-Freigaben einschließen.
+  Ubuntu-CI, native Erstinstallation, GUI-Integration und Live-KIX separat ausweisen.
+- [ ] **A – CMDB-Struktur entdecken (beauftragt):** Klassen und Deployment-/Incident-
+  Statuskataloge lesen; Schema-Erkundung getrennt von der Freigabe konkreter Attributwerte
+  steuern. Neue API-Nutzung zuerst belegen.
+- [ ] **B – Vorschläge vollständig prüfen (beauftragt):** gemeinsame strukturierte Befunde
+  zu Pflichtwerten, ungültigen Werten, nicht unterstützten Feldern, Policy-Blockaden und
+  unveränderten Angaben; bestehende Validierung und Freigabekette wiederverwenden.
+- [ ] **C – Asset-Identifikation verbessern (vorgeschlagen):** belegte Suche nach lokal
+  erlaubten Identifikatoren, eindeutige Kandidaten und sichtbare Mehrdeutigkeit.
+- [ ] **D – Weitere Attributtypen (vorgeschlagen):** Auswahlfelder, Referenzen und wiederholte
+  Gruppen schrittweise mit Bestandserhaltung und Rückprüfung unterstützen.
+- [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
+  zulässige Objektpaare erschließen; Zielrechte separat prüfen.
+- [ ] **F – Asset-Beziehungen schreiben (vorgeschlagen, nach E):** eigener deaktivierter
+  Vorschau-/Freigabeablauf mit Bindung von Quelle, Ziel, Typ und Richtung.
+- [ ] **G – Änderungsherkunft über MCP (vorgeschlagen):** vorhandenes neutrales Modell in
+  normale Vorschläge integrieren; Speicherung in KIX gesondert entscheiden.
+- [ ] Abnahme für A–G auf macOS und Linux: Installation ohne Dev-Paket, echte
+  STDIO-Discovery/Tool-Aufrufe und bei Schreibfunktionen unabhängige CLI-Freigabe.
+  Tests synthetisch; Entwicklungsauftrag erlaubt keine Live-Geschäftsschreiboperationen.
+- [ ] Linux-Workbench als separates Komfortpaket bewerten: plattformgerechte Pfade und
+  Launcher. Bestehende private Ablagen, Plan-Digests, Freigaben und Pending-Bindungen nicht
+  still verschieben oder verändern. Keine Voraussetzung für A+B und noch kein Portierungsauftrag.
+
+Reihenfolge: Linux-Einstieg → A+B → C/D nach Testbedarf; E vor F; G unabhängig.
+Quellenadapter bleiben außerhalb des Produktkerns. Der Testfall bestimmt fehlende
+KIX-Fähigkeiten, nicht die Quellenarchitektur des Servers.
+
 ## Aktuelle Produktreihenfolge nach 0.22
 
 Maßgeblich: [Produktgrenze](docs/project-boundaries.md). Ältere anwendungsbezogene Abschnitte

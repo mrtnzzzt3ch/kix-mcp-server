@@ -52,8 +52,11 @@ Fehlern nicht zusätzlich zu ändern. Die Aliasnamen sind keine fachliche Seed-A
    ohne Geschäftsschreibpfade; keine Übertragung alter Pending in andere Kontexte.
    Organisation, Kontaktmitgliedschaft und Assetzuordnung nicht gleichsetzen. Explizite
    Datenbeziehungen und negative Zugriffstests; keine generische Mandantentrennung behaupten.
-5. **Installation:** lokale Desktop-Bundles, Konfiguration und private Daten getrennt vom
-   Installationsverzeichnis. Plattform-/Update-/Secret-/STDIO-Prüfung nötig.
+5. **Installation:** Zugänglichkeit unter macOS und Linux als verbindliches Ziel. Native
+   STDIO-/CLI-Einrichtung auf beiden Plattformen dokumentieren und prüfen; Konfiguration
+   und private Daten getrennt vom Installationsverzeichnis halten. Linux-Einstieg vor
+   CMDB-Paketen A+B, Linux-Workbench separat. Details und Nachweisgrenzen in der
+   [aktuellen Roadmap](../ROADMAP.md). Plattform-/Update-/Secret-/STDIO-Prüfung nötig.
 6. **Optional Remote:** Streamable HTTP mit eigenem Authentifizierungs-, Benutzer-/Profil-
    und Betreiberfreigabekonzept. Keine öffentliche Exposition oder globale Writeraktivierung
    durch Entwicklungsfreigabe. Der lokale Approval-CLI ist kein fertiger Remote-Freigabedienst.

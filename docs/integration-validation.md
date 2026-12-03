@@ -89,3 +89,14 @@ Veröffentlichungsdokumentation auf Commit `942b01ba5752ae22d24f5f196ffe5f0666a5
 [CI 46440112458](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/46440112458)
 auf Ubuntu/macOS erfolgreich. Dieser Folgeeintrag hält die anschließend bestätigten
 anonymen Abrufe fest; Release-Tag und Paketdateien bleiben unverändert.
+
+## Roadmap: macOS und Linux (03.12.2026)
+
+Zugänglichkeit unter macOS und Linux als Produktziel in ROADMAP.md und Produktgrenze
+festgehalten. Linux-Einstieg vor CMDB A+B; plattformübergreifende Abnahme für A–G.
+C–G bleiben Vorschläge, Linux-Workbench bleibt separat. Keine Runtime-/API-Änderung,
+keine native Linux-Erstinstallation oder GUI-Unterstützung mit diesem Dokuschritt behauptet.
+
+Lokale Pflichtprüfungen auf macOS: locked Sync, Ruff check/format, 1.356 Tests mit
+100% Statement-/Branch-Coverage und Core-Build erfolgreich. Zwei bekannte
+Authlib-Abkündigungswarnungen. Kein Live-KIX-Zugriff. Commit-/CI-Ergebnis folgt nach Push.
