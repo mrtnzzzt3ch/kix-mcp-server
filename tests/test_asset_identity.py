@@ -155,6 +155,7 @@ async def test_number_only_preserves_leading_zero_and_uses_no_data(identity):
     [
         {},
         dict(class_id=True, asset_number="0001"),
+        dict(class_id=4, asset_number=1234),
         dict(class_id=4),
         dict(class_id=4, identifiers={"Serial": ""}),
         dict(class_id=4, identifiers={"Serial": " SN01"}),

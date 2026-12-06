@@ -409,3 +409,48 @@ async def test_catalog_reader_and_writer_policies_are_distinct(monkeypatch, tmp_
     bootstrap()
     assert AssetChoicePolicy().catalog(4, "Vendor") == "Synthetic::Vendor"
     assert AssetWriteSettings().asset_choice_fields["4"]["Vendor"].item_ids == [22]
+
+
+@pytest.mark.parametrize("blank", ["", "  \t"])
+async def test_cleared_optional_reader_json_fields_use_disabled_defaults(
+    monkeypatch, tmp_path, blank
+):
+    from kix_mcp_server.asset_config import (
+        AssetChoicePolicy,
+        AssetDiscoveryPolicy,
+        AssetIdentityPolicy,
+        AssetPolicy,
+    )
+    from kix_mcp_server.desktop_combined import bootstrap
+
+    host(
+        monkeypatch,
+        tmp_path,
+        ASSET_SCHEMA_CLASS_IDS=blank,
+        ASSET_IDENTITY_FIELDS=blank,
+        ASSET_READER_FIELDS=blank,
+        ASSET_READER_CHOICES=blank,
+    )
+    bootstrap()
+    assert AssetDiscoveryPolicy().schema_class_ids == ()
+    assert AssetIdentityPolicy().identity_fields == {}
+    assert AssetPolicy().fields == {}
+    assert AssetChoicePolicy().choice_fields == {}
+    assert KixSettings().password.get_secret_value() == "synthetic-reader"
+
+
+@pytest.mark.parametrize("raw", ["4", "{private-invalid-json"])
+async def test_reader_schema_configuration_error_is_redacted_without_write_advice(
+    monkeypatch, tmp_path, raw
+):
+    from fastmcp.exceptions import ToolError
+
+    from kix_mcp_server.desktop_combined import bootstrap
+
+    host(monkeypatch, tmp_path, ASSET_SCHEMA_CLASS_IDS=raw)
+    async with Client(bootstrap()) as client:
+        assert "kix_get_asset_schema" in {t.name for t in await client.list_tools()}
+        with pytest.raises(ToolError, match="local reader configuration") as caught:
+            await client.call_tool("kix_get_asset_schema", {"class_id": 4})
+    assert "private-invalid-json" not in str(caught.value)
+    assert "write configuration" not in str(caught.value)

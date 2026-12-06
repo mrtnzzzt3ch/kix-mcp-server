@@ -67,6 +67,15 @@ def bootstrap():
     }
     reader_keys["ASSET_READER_FIELDS"] = "ASSET_FIELDS"
     reader_keys["ASSET_READER_CHOICES"] = "ASSET_CHOICE_FIELDS"
+    # Cleared optional host text fields mean no additional reader permission.
+    for key, default in (
+        ("ASSET_SCHEMA_CLASS_IDS", "[]"),
+        ("ASSET_IDENTITY_FIELDS", "{}"),
+        ("ASSET_READER_FIELDS", "{}"),
+        ("ASSET_READER_CHOICES", "{}"),
+    ):
+        if key in values and not values[key].strip():
+            values[key] = default
     bind_desktop_reader(
         label,
         tuple(

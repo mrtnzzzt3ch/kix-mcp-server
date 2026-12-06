@@ -1,5 +1,15 @@
 # Roadmap
 
+## Einrichtung und Lesefehler0.33.1 (06.12.2026)
+
+- [x] Geleerte optionale JSON-Leserfelder im gemeinsamen Paket entsprechen deaktivierten
+  Standardwerten; ungültige nicht leere Eingaben bleiben gesperrt.
+- [x] Asset-Lesewerkzeuge verwenden redigierte Lesefehler statt Schreibfreigabehinweisen.
+  Unterschiedliche Feldformate und exklusiven Betreiberprofilmodus dokumentiert.
+- [ ] Clientseitige Übertragung rein numerischer Assetnummern als String untersuchen;
+  strikten Stringvertrag und führende Nullen erhalten. Kein genereller Clientfehler nachgewiesen.
+- [ ] Abschlussprüfungen, Paket und Veröffentlichung von0.33.1 nachtragen.
+
 ## Nächste Entwicklungsphase: macOS, Linux und CMDB (03.12.2026)
 
 Verbindliches Zugänglichkeitsziel: Das Projekt soll unter **macOS und Linux**

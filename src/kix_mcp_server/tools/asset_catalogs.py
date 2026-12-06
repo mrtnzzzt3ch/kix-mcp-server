@@ -8,8 +8,7 @@ from kix_mcp_server.api.asset_catalogs import AssetCatalogClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.asset_config import AssetDiscoveryPolicy
 from kix_mcp_server.models.asset_catalogs import AssetCatalogPage
-from kix_mcp_server.tools.common import load_kix_settings
-from kix_mcp_server.tools.creation import _safe_error
+from kix_mcp_server.tools.common import load_kix_settings, safe_reader_error
 
 Limit = Annotated[int, Field(strict=True, ge=1, le=100)]
 Offset = Annotated[int, Field(strict=True, ge=0)]
@@ -22,7 +21,7 @@ async def _catalog(kind, limit, offset):
         async with AssetCatalogClient(load_kix_settings()) as client:
             return await client.list_catalog(kind, limit=limit, offset=offset)
     except (KixError, ValidationError, ValueError, OSError) as error:
-        raise _safe_error(error) from None
+        raise safe_reader_error(error) from None
 
 
 async def kix_list_asset_classes(limit: Limit = 10, offset: Offset = 0) -> AssetCatalogPage:

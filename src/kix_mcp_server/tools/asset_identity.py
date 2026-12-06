@@ -12,8 +12,7 @@ from kix_mcp_server.models.asset_identity import (
     AssetIdentityRequest,
     IdentityValues,
 )
-from kix_mcp_server.tools.common import load_kix_settings
-from kix_mcp_server.tools.creation import _safe_error
+from kix_mcp_server.tools.common import load_kix_settings, safe_reader_error
 
 
 async def kix_identify_asset(
@@ -51,4 +50,4 @@ async def kix_identify_asset(
             raise KixError("Local identity or reader policy changed during the probe.")
         return result
     except (KixError, ValidationError, ValueError, OSError) as error:
-        raise _safe_error(error) from None
+        raise safe_reader_error(error) from None

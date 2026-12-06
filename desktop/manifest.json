@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "kix-mcp-server",
   "display_name": "KIX",
-  "version": "0.33.0",
+  "version": "0.33.1",
   "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
   "author": {
     "name": "kix-mcp-server contributors"

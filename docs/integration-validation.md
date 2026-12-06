@@ -165,6 +165,27 @@ Artefakt gegen Prüfsummendatei geprüft und identisch zum lokalen geprüften Bu
 Die automatisierte Linux-Prüfung ist bestätigt, keine native Betreiber-/GUI-/Live-Abnahme.
 
 
+## Leser-Konfiguration und Fehlerdiagnose0.33.1 (06.12.2026)
+
+Das gemeinsame Paket normalisiert ausschließlich leere/Whitespace-Eingaben der vier optionalen
+JSON-Leserfelder auf deaktivierte Standardwerte. Nicht leeres ungültiges JSON und falsche
+Strukturen bleiben Fehler. Credentials und Writerregeln werden nicht ergänzt. Asset-Schema,
+Attribute, Kataloge und Identifikation verwenden eine gemeinsame redigierte Lesefehlermeldung
+statt des bisherigen Writer-/Approval-Hinweises; kontrollierte API-Fehler bleiben erhalten.
+
+Regression zuerst reproduziert: vier neue Tests schlugen vor der Korrektur fehl. Danach
+lokal macOS1.527 synthetische Tests,100% Statement-/Branch-Coverage, locked Sync, Ruff,
+Format, Core-/Adapterbuild, Distributionsgrenzen und extrahiertes MCPB mit echter STDIO-
+Discovery/Tool-Aufruf erfolgreich. Separat installierter Core ohne Dev-/Adapterpaket:
+Diagnose, synthetische native STDIO-Aufrufe und unabhängige CLI-Freigabe erfolgreich.
+Zwei bekannte Authlib-Abkündigungswarnungen. Unabhängiges Review ohne offenen Befund.
+
+Zusätzlicher Grenztest weist Integer-Assetnummern vor Auth ab. Der vorhandene positive
+Stringtest erhält führende Nullen. Das ist kein Nachweis der Argumentübertragung in jedem
+Desktop-Client. Keine Live-KIX-Zugriffe für diese Korrektur; keine zusätzlichen Schreibrechte
+oder Änderungen an Plan-/Digest-/Pending-Verträgen. Öffentliche Beispiele bleiben synthetisch.
+Release-/CI-Nachweis folgt nach Veröffentlichung.
+
 ## Einzelne GeneralCatalog-Auswahlfelder0.33 (D1,03.12.2026)
 
 Schema/Reader/Validate/Prepare/Approve/Execute ergänzen einzelne GeneralCatalog-Blätter

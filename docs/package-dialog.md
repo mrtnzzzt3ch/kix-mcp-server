@@ -9,14 +9,14 @@ Die Paketfelder vergeben keine KIX-Berechtigungen und legen keine Nutzer an.
 
 ## Neu installieren
 
-1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.30.2)
-   **kix-mcp-server-0.30.2.mcpb** herunterladen.
+1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.33.1)
+   **kix-mcp-server-0.33.1.mcpb** herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen** hineinziehen oder über
    **Erweiterte Einstellungen → Erweiterung installieren** auswählen.
 3. Verbindung und Lesekonto eintragen. Für reine Recherche alle Schreibschalter ausgeschaltet
    und die restlichen Schreibfelder leer lassen; die Schreibkontext-Vorgabe darf bleiben.
 4. Speichern, Einrichtung abwarten und Claude vollständig neu starten. In einem neuen Chat
-   `server_info` aufrufen: Version 0.30.2. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
+   `server_info` aufrufen: Version 0.33.1. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
 
 Das Formular kann nur statische Felder anzeigen. Schreibfelder bleiben deshalb auch dann
 sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen.
@@ -147,3 +147,29 @@ Writer-Felder nicht als Reader-Freigabe. [Kriterien, Grenzen und Ergebnisse](ass
 Das gemeinsame Paket bietet43 Tools. **Auswahlkataloge lesend freigeben** und
 **Auswahlwerte schreibend freigeben** sind getrennte JSON-Profile. Readerstandard `{}`,
 Writerstandard leer; ohne sie bleiben Katalogwerte gesperrt. [Schema und Beispiele](asset-catalog-selections.md).
+
+## Optionale Leserfelder und Fehlerdiagnose ab0.33.1
+
+Im gemeinsamen Paket entsprechen geleerte optionale JSON-Leserfelder ihren deaktivierten
+Standardwerten: Schema-Klassen `[]`, Identifikatoren, Attributwerte und Auswahlkataloge `{}`.
+Das gilt auch für ausschließliches Leerzeichen. Nicht leeres ungültiges JSON oder eine falsche
+Struktur bleibt gesperrt. Zugangsdaten und Schreibprofile werden dadurch nicht ergänzt.
+
+Die Eingabeformen unterscheiden sich:
+
+| Formularfeld | Form und synthetisches Beispiel |
+| --- | --- |
+| Klassenschemata lesend freigeben | Liste: `[4]`, keine einzelne Zahl |
+| Asset-Attributwerte lesend freigeben | Feldliste: `{"4":["SectionGeneral.Model"]}` |
+| Auswahlkataloge lesend freigeben | Katalogbindung: `{"4":{"SectionGeneral.Type":"ITSM::ConfigItem::Computer::Type"}}` |
+| Assetklassen und Feldpfade | Schreibprofil: `4:SectionGeneral.Model`; bei Betreiberprofildatei leer lassen |
+
+Bei einer vorhandenen Betreiberprofildatei stammen die Schreibregeln ausschließlich daraus.
+Zusätzliche Schreibregeln im Formular sind nicht kombinierbar. Leserfelder bleiben unabhängig.
+Neue Einstellungen speichern und den Client vollständig neu starten; der Prozess lädt sie beim Start.
+
+Fehler bei lokalen Leserregeln oder Antwortvalidierung der Asset-Lesewerkzeuge verlangen keine
+Schreibfreigabe. Die Meldung bleibt redigiert; sie beweist keinen KIX-Rollenfehler.
+Assetnummern bleiben JSON-Strings, auch wenn sie ausschließlich Ziffern enthalten. Eine
+Umwandlung in Integer durch den Client wird abgewiesen; zusätzliche Anführungszeichen im
+String oder erfundene Buchstaben sind keine Lösung. Tatsächlich gesendete Argumente prüfen.
