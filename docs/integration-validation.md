@@ -184,7 +184,13 @@ Zusätzlicher Grenztest weist Integer-Assetnummern vor Auth ab. Der vorhandene p
 Stringtest erhält führende Nullen. Das ist kein Nachweis der Argumentübertragung in jedem
 Desktop-Client. Keine Live-KIX-Zugriffe für diese Korrektur; keine zusätzlichen Schreibrechte
 oder Änderungen an Plan-/Digest-/Pending-Verträgen. Öffentliche Beispiele bleiben synthetisch.
-Release-/CI-Nachweis folgt nach Veröffentlichung.
+Veröffentlicht als [v0.33.1](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.33.1),
+Commit `439bd4c3e1aa120ad343e7df0b2f02d806641458`.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47685095370) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47685097371) jeweils
+Ubuntu/macOS erfolgreich, einschließlich installierter Core-Runtime und MCPB-Prüfung.
+Releasepaket aus dem macOS-Tag-CI-Artefakt, Manifestversion und SHA-256 abgeglichen:
+`63e2cfffbbb4cf53272062d4fe8f23798d0c9327f5e2ef9b699c1a62a9cdbbd7`.
 
 ## Einzelne GeneralCatalog-Auswahlfelder0.33 (D1,03.12.2026)
 

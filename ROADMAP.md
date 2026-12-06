@@ -8,7 +8,13 @@
   Unterschiedliche Feldformate und exklusiven Betreiberprofilmodus dokumentiert.
 - [ ] Clientseitige Übertragung rein numerischer Assetnummern als String untersuchen;
   strikten Stringvertrag und führende Nullen erhalten. Kein genereller Clientfehler nachgewiesen.
-- [ ] Abschlussprüfungen, Paket und Veröffentlichung von0.33.1 nachtragen.
+- [x] Abschluss0.33.1:1.527 synthetische Tests/100% Statement-/Branch-Coverage,
+  Ruff, Builds, Distributionsgrenze, installierter Core, STDIO/CLI und MCPB erfolgreich;
+  unabhängiges Review ohne offenen Befund. Zwei bekannte Authlib-Warnungen.
+  Commit `439bd4c`; [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47685095370)
+  und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47685097371)
+  auf Ubuntu/macOS erfolgreich. [Release v0.33.1](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.33.1)
+  mit macOS-Tag-CI-Paket; keine zusätzlichen Live-KIX-Tests für diese Korrektur.
 
 ## Nächste Entwicklungsphase: macOS, Linux und CMDB (03.12.2026)
 
