@@ -185,7 +185,13 @@ ein Doku-Befund zur historischen CI-Zuordnung korrigiert.
 Separat installierter Core ohne Dev-/Adapterpaket: Runtimegrenze, echte STDIO-Discovery,
 neuer Nummernaufruf mit führender Null, Integer-Abweisung und bisherige synthetische
 CLI-Freigaben erfolgreich. Keine Live-KIX- oder GUI-Abnahme des neuen Produktwerkzeugs
-behauptet. Veröffentlichungsnachweis wird nach Abschluss ergänzt.
+behauptet. Veröffentlicht als [v0.34.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.34.0),
+Commit `7eabcb7a5165fa94bb9f710679f9be724cf79ca7`.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47688369417) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47688372300) jeweils
+Ubuntu/macOS erfolgreich, einschließlich installiertem Core, neuem STDIO-Nummernaufruf
+und MCPB-Prüfung. Releasepaket aus macOS-Tag-CI; Manifestversion/Prüfsumme abgeglichen:
+`c089451dea97ff5b69f624a08009cafb5e5db57a5162aeb39b70d92e30239702`.
 
 ## Leser-Konfiguration und Fehlerdiagnose0.33.1 (06.12.2026)
 

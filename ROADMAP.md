@@ -6,7 +6,13 @@
   MCP-Typdefinition ergänzen; vorhandene Identifikationslogik, lokale Gates und Limits nutzen.
 - [x] Kombinierten Aufruf kompatibel erhalten; keine Nummernkonvertierung oder neuen API-Routen.
   Core47 Werkzeuge, gemeinsames Paket44, Legacy-Writer unverändert13.
-- [ ] Gesamtabnahme, installierte Core-Runtime/STDIO, Review und Veröffentlichung nachtragen.
+- [x] Gesamtabnahme:1.539 Tests/100% Statement-/Branch-Coverage, Ruff, Format,
+  Core-/Adapterbuild, Distributionsgrenze, MCPB und native installierte Core-Runtime
+  mit echtem STDIO erfolgreich. Review ohne offenen Befund; zwei bekannte Authlib-Warnungen.
+  Veröffentlicht als [v0.34.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.34.0),
+  Commit `7eabcb7`; [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47688369417)
+  und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47688372300)
+  auf Ubuntu/macOS erfolgreich. Releasepaket aus macOS-Tag-CI.
 - [ ] Neuer Aufruf im tatsächlichen Desktop-Client prüfen; synthetische Tests allein
   beweisen keine funktionierende Argumentübergabe in jedem Client.
 

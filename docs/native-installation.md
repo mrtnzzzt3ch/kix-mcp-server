@@ -122,3 +122,9 @@ Vorbereitung eines typisierten Katalogwerts und unabhängiges CLI-show/approve; 
 Textpläne werden daneben geprüft. Ubuntu und macOS erfolgreich:
 [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47183120973).
 Kein produktiver KIX-/GUI-/Betreiberpilot und keine automatische Profilaktivierung.
+
+Für0.34 umfasst die installierte Core-Runtime zusätzlich den echten STDIO-Aufruf von
+`kix_identify_asset_by_number` mit verpflichtendem String, erhaltener führender Null und
+strikter Integer-Abweisung. Ubuntu und macOS erfolgreich:
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47688369417).
+Synthetische Prüfung, kein Live-KIX- oder GUI-Nachweis des neuen Werkzeugs.
