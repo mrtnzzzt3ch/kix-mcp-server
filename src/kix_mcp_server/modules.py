@@ -55,7 +55,7 @@ TOOL_GROUPS = (
         ),
     ),
     ToolGroup("assets", "asset_choices", ("kix_list_asset_field_choices",)),
-    ToolGroup("assets", "asset_identity", ("kix_identify_asset",)),
+    ToolGroup("assets", "asset_identity", ("kix_identify_asset", "kix_identify_asset_by_number")),
     ToolGroup(
         "contacts",
         "contacts",

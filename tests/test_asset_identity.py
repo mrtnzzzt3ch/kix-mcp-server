@@ -36,7 +36,7 @@ def identity(monkeypatch):
         return dict(
             ConfigItemID=aid,
             ClassID=4,
-            Number=f"{aid:04}",
+            Number=state.get("number", f"{aid:04}"),
             Name=f"Synthetic {aid}",
             LastVersionID=7,
             ChangeTime="2026-12-03 12:00:00",
@@ -108,10 +108,68 @@ def identity(monkeypatch):
     return state
 
 
-async def call(args, *, raise_on_error=True):
+async def call(args, *, raise_on_error=True, tool="kix_identify_asset"):
     async with Client(create_server(modules=("assets",))) as client:
-        assert "kix_identify_asset" in {t.name for t in await client.list_tools()}
-        return await client.call_tool("kix_identify_asset", args, raise_on_error=raise_on_error)
+        assert tool in {t.name for t in await client.list_tools()}
+        return await client.call_tool(tool, args, raise_on_error=raise_on_error)
+
+
+@pytest.mark.parametrize("number", ["0001", "123456789", "CI-001"])
+async def test_required_number_tool_preserves_string_and_reuses_identity_rules(identity, number):
+    identity["number"] = number
+    args = {"class_id": 4, "asset_number": number}
+    expected = (await call(args)).structured_content
+    identity["requests"].clear()
+    result = (await call(args, tool="kix_identify_asset_by_number")).structured_content
+    assert result == expected and result["status"] == "one_visible_candidate"
+    searches = [r for r in identity["requests"] if r.url.path.endswith("/configitems")]
+    term = json.loads(searches[0].url.params["search"])["ConfigItem"]["AND"][1]
+    assert term["Value"] == number and type(term["Value"]) is str
+    assert not any("/versions/" in r.url.path for r in identity["requests"])
+
+
+async def test_required_number_tool_schema_and_module_boundary():
+    async with Client(create_server(modules=("assets",))) as client:
+        tools = {t.name: t for t in await client.list_tools()}
+        schema = tools["kix_identify_asset_by_number"].inputSchema
+        assert {"class_id", "asset_number"} <= set(schema["required"])
+        assert schema["properties"]["asset_number"]["type"] == "string"
+        assert "anyOf" not in schema["properties"]["asset_number"]
+    async with Client(create_server(modules=())) as client:
+        assert "kix_identify_asset_by_number" not in {t.name for t in await client.list_tools()}
+        assert (
+            await client.call_tool("kix_identify_asset_by_number", {}, raise_on_error=False)
+        ).is_error
+
+
+@pytest.mark.parametrize("number", [None, 1234, True, "", " 0001", "0001\n"])
+async def test_required_number_tool_invalid_values_never_authenticate(identity, number):
+    result = await call(
+        {"class_id": 4, "asset_number": number},
+        tool="kix_identify_asset_by_number",
+        raise_on_error=False,
+    )
+    assert result.is_error and not identity["requests"]
+
+
+async def test_required_number_tool_preserves_policy_gate(identity, monkeypatch):
+    monkeypatch.setenv("KIX_ASSET_IDENTITY_FIELDS", "{}")
+    result = await call(
+        {"class_id": 4, "asset_number": "0001"},
+        tool="kix_identify_asset_by_number",
+        raise_on_error=False,
+    )
+    assert result.is_error and not identity["requests"]
+
+
+async def test_required_number_tool_does_not_hide_api_errors(identity):
+    identity["status"]["cmdb/configitems"] = 403
+    result = await call(
+        {"class_id": 4, "asset_number": "0001"},
+        tool="kix_identify_asset_by_number",
+        raise_on_error=False,
+    )
+    assert result.is_error
 
 
 async def test_agreeing_identifiers_are_one_visible_candidate(identity):

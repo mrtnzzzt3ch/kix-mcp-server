@@ -1,5 +1,15 @@
 # Roadmap
 
+## Gezielte Assetnummer-Identifikation0.34 (06.12.2026)
+
+- [x] `kix_identify_asset_by_number` mit verpflichtendem striktem String und einfacher
+  MCP-Typdefinition ergänzen; vorhandene Identifikationslogik, lokale Gates und Limits nutzen.
+- [x] Kombinierten Aufruf kompatibel erhalten; keine Nummernkonvertierung oder neuen API-Routen.
+  Core47 Werkzeuge, gemeinsames Paket44, Legacy-Writer unverändert13.
+- [ ] Gesamtabnahme, installierte Core-Runtime/STDIO, Review und Veröffentlichung nachtragen.
+- [ ] Neuer Aufruf im tatsächlichen Desktop-Client prüfen; synthetische Tests allein
+  beweisen keine funktionierende Argumentübergabe in jedem Client.
+
 ## Einrichtung und Lesefehler0.33.1 (06.12.2026)
 
 - [x] Geleerte optionale JSON-Leserfelder im gemeinsamen Paket entsprechen deaktivierten
@@ -7,7 +17,8 @@
 - [x] Asset-Lesewerkzeuge verwenden redigierte Lesefehler statt Schreibfreigabehinweisen.
   Unterschiedliche Feldformate und exklusiven Betreiberprofilmodus dokumentiert.
 - [ ] Clientseitige Übertragung rein numerischer Assetnummern als String untersuchen;
-  strikten Stringvertrag und führende Nullen erhalten. Kein genereller Clientfehler nachgewiesen.
+  strikten Stringvertrag und führende Nullen erhalten. Gezielter Nummernaufruf ab0.34;
+  allgemeine interne Clientursache weiterhin nicht bewiesen.
 - [x] Abschluss0.33.1:1.527 synthetische Tests/100% Statement-/Branch-Coverage,
   Ruff, Builds, Distributionsgrenze, installierter Core, STDIO/CLI und MCPB erfolgreich;
   unabhängiges Review ohne offenen Befund. Zwei bekannte Authlib-Warnungen.

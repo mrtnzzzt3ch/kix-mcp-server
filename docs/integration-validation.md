@@ -165,6 +165,28 @@ Artefakt gegen Prüfsummendatei geprüft und identisch zum lokalen geprüften Bu
 Die automatisierte Linux-Prüfung ist bestätigt, keine native Betreiber-/GUI-/Live-Abnahme.
 
 
+## Gezielte Nummernidentifikation0.34 (06.12.2026)
+
+`kix_identify_asset_by_number` ergänzt einen verpflichtenden strikten Nummernstring mit
+einfacher MCP-Schemaform. Der bestehende kombinierte Aufruf bleibt unverändert kompatibel.
+Delegation an dessen Modell/Policy/API-Prüfung: keine neuen Routen, Freigaben, Konvertierungen
+oder Schreibabläufe. Core47 Werkzeuge, gemeinsames Paket44, Legacy-Writer unverändert13.
+
+Tests prüfen Nummern mit führenden Nullen, reine Ziffernstrings und alphanumerische Strings
+gegen den bisherigen Aufruf sowie JSON-Typ im HTTP-Suchparameter, Pflichtfeld-Schema,
+Modul-Auswahl/unerreichbaren Call, ungültige Werte vor Auth, Klassen-Gate und API-Fehler.
+Die Erweiterung war vor Implementierung in den Erfolgs-/Discoverytests nicht vorhanden;
+der anschließende Gesamtlauf deckte vier veraltete Discovery-Erwartungen auf, die korrigiert
+wurden. Final lokal macOS1.539 Tests/100% Statement-/Branch-Coverage, locked Sync, Ruff,
+Format, beide Builds, Distributionsgrenze und extrahiertes MCPB mit echter STDIO-Prüfung
+erfolgreich. Zwei bekannte Authlib-Warnungen. Unabhängiges Review ohne Produktionsbefund;
+ein Doku-Befund zur historischen CI-Zuordnung korrigiert.
+
+Separat installierter Core ohne Dev-/Adapterpaket: Runtimegrenze, echte STDIO-Discovery,
+neuer Nummernaufruf mit führender Null, Integer-Abweisung und bisherige synthetische
+CLI-Freigaben erfolgreich. Keine Live-KIX- oder GUI-Abnahme des neuen Produktwerkzeugs
+behauptet. Veröffentlichungsnachweis wird nach Abschluss ergänzt.
+
 ## Leser-Konfiguration und Fehlerdiagnose0.33.1 (06.12.2026)
 
 Das gemeinsame Paket normalisiert ausschließlich leere/Whitespace-Eingaben der vier optionalen

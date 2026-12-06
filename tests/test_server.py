@@ -61,6 +61,7 @@ async def test_mcp_exposes_diagnostics_and_ticket_reads():
             "kix_list_asset_incident_states",
             "kix_list_asset_field_choices",
             "kix_identify_asset",
+            "kix_identify_asset_by_number",
             "kix_list_contacts",
             "kix_search_contacts",
             "kix_get_contact",

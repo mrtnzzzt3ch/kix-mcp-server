@@ -65,6 +65,10 @@ def handler(r):
                        Definition=definition)
         return httpx.Response(200,json={'ConfigItemVersion':version})
     if r.url.path.endswith('/configitems'):
+        terms = json.loads(r.url.params.get('search', '{}')).get('ConfigItem', {}).get('AND', [])
+        for term in terms:
+            if term['Field'] == 'Number':
+                assert type(term['Value']) is str and term['Value'] == '0001'
         return httpx.Response(200,json={'ConfigItem':[asset]})
     if r.url.path.endswith('/configitems/1'):
         return httpx.Response(200,json={'ConfigItem':asset})
@@ -116,6 +120,25 @@ async def check_stdio(root, env):
         ).structured_content
         assert found["status"] == "one_visible_candidate"
         assert found["candidates"][0]["comparisons"]["Vendor"]["value"] == "Synthetic"
+        tool = next(
+            t for t in await client.list_tools() if t.name == "kix_identify_asset_by_number"
+        )
+        assert tool.inputSchema["properties"]["asset_number"]["type"] == "string"
+        assert "asset_number" in tool.inputSchema["required"]
+        numbered = (
+            await client.call_tool(
+                "kix_identify_asset_by_number", {"class_id": 4, "asset_number": "0001"}
+            )
+        ).structured_content
+        assert numbered["status"] == "one_visible_candidate"
+        assert numbered["candidates"][0]["asset_number"] == "0001"
+        assert (
+            await client.call_tool(
+                "kix_identify_asset_by_number",
+                {"class_id": 4, "asset_number": 1},
+                raise_on_error=False,
+            )
+        ).is_error
         page = (
             await client.call_tool(
                 "kix_list_asset_field_choices", {"class_id": 4, "field_path": "Category"}

@@ -4,6 +4,32 @@
 eines bestehenden Assets. Es ordnet Informationen keinem Asset automatisch zu und erstellt
 keinen Schreibvorschlag. Die normale Asset-Suche behält ihren Vertrag.
 
+## Exakte Nummernsuche ab0.34
+
+Für ausschließlich eine bekannte Assetnummer bevorzugt
+`kix_identify_asset_by_number(class_id, asset_number)` verwenden. Beide Argumente sind
+verpflichtend; `asset_number` ist im MCP-Schema ein einfacher strikter String, ohne
+nullable-Union. Beispiel mit synthetischer Nummer:
+
+```json
+{"class_id":4,"asset_number":"000123"}
+```
+
+Das Werkzeug delegiert an die bestehende Identifikation: gleiche lokale Klassenfreigabe,
+EQ-Suche, Kandidatenrückprüfung, Limits, Fehler und Antwortstruktur. Keine zusätzlichen
+API-Routen oder Freigaben; keine Schreibvorschläge oder automatische Assetzuweisung.
+Der bisherige kombinierte Aufruf bleibt einschließlich optionaler Nummer/null kompatibel.
+
+Ein [Anthropic-Fehlerbericht](https://github.com/anthropics/claude-code/issues/56263)
+beschreibt verlorene Typinformationen bei optionalen `anyOf:[Typ,null]`-Parametern in
+Desktop-Clients. Das ist ein Hinweis auf mögliche Client-Kompatibilitätsprobleme, kein
+Nachweis einer universellen Ursache oder der Funktionsfähigkeit jedes Clients. Der neue
+Aufruf vermeidet diese Schemaform ausschließlich für die gezielte Nummernsuche.
+Integer, null, fehlende Nummer, leere Werte und Rand-Leerzeichen bleiben gesperrt.
+Keine Integer-Konvertierung, kein Entfernen eingebetteter Anführungszeichen und keine
+Normalisierung. Bei einem Fehler tatsächliche Werkzeugargumente prüfen; keine veränderten
+Nummern als Ersatz versuchen. Ein leeres Ergebnis beweist keine globale Nichtexistenz.
+
 ## Getrennte lokale Freigaben
 
 Standardmäßig ist die Identifikation deaktiviert: `KIX_ASSET_IDENTITY_FIELDS={}`.

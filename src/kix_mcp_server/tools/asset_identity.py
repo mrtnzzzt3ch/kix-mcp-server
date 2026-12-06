@@ -22,6 +22,7 @@ async def kix_identify_asset(
 ) -> AssetIdentityReport:
     """Search 1..3 exact identifiers independently and read back at most ten candidates.
 
+    For number-only identification prefer kix_identify_asset_by_number (required string).
     Requires separate local KIX_ASSET_IDENTITY_FIELDS class/field approval; attributes also
     require reader-value approval before auth. Only searchable single Text leaves, no raw filters.
     Number preserves leading zeros. No whitespace/case/IP/MAC normalization. Values and names
@@ -51,3 +52,18 @@ async def kix_identify_asset(
         return result
     except (KixError, ValidationError, ValueError, OSError) as error:
         raise safe_reader_error(error) from None
+
+
+async def kix_identify_asset_by_number(
+    class_id: Annotated[int, Field(strict=True, gt=0)],
+    asset_number: Annotated[str, Field(strict=True, min_length=1, max_length=256)],
+) -> AssetIdentityReport:
+    """Find visible candidates by exact asset number using a required string parameter.
+
+    Prefer this tool for number-only identification, including numeric-looking strings.
+    Preserve leading zeros; no added quotes, coercion or normalization. Uses the same local
+    KIX_ASSET_IDENTITY_FIELDS class gate, bounded searches and fresh candidate verification
+    as kix_identify_asset. No automatic assignment or write; one visible candidate does not
+    prove global uniqueness or complete access. Auth/logout occur. No extra API routes.
+    """
+    return await kix_identify_asset(class_id=class_id, asset_number=asset_number)

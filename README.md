@@ -58,7 +58,7 @@ Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer 
 | Wissensbasis | FAQ-Kategorien lesen; Artikel separat und mit Aktivierungsprüfung |
 | Kontrolliertes Schreiben | Ticketanlage, interne Notizen, Statuswechsel und Asset-Versionen über getrennte Vorschau-/Freigabeabläufe |
 
-Das **gemeinsame Desktop-Paket 0.33 bietet 43 Tools**. Recherche ist der Standard;
+Das **gemeinsame Desktop-Paket 0.34 bietet 44 Tools**. Recherche ist der Standard;
 Schreiboperationen werden einzeln im Dialog aktiviert und benötigen zusätzlich die lokale
 Freigabe jedes Vorschlags. FAQ-Artikel und Anhangsmetadaten bleiben im Paket gesperrt.
 Details zu den erlaubten Funktionen und Profilen: [Paketdialog](docs/package-dialog.md).
