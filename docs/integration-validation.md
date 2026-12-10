@@ -285,3 +285,11 @@ Lokal: locked Sync, Ruff, Format, 1.586 synthetische Tests und 100 Prozent State
 und Branch-Coverage; zwei bekannte Authlib-Warnungen. Core-/Adapter-Build und isoliert
 installierter Core mit Setup-Check über echtes STDIO, extrahiertes MCPB und synthetische
 CLI-Freigabe geprüft. Betreiberabnahme mit realem Linux-Client und Live-KIX bleibt separat.
+
+Feature-/Tagcommit `c29543446554a0b6044ab85f2a5ad4a73cea737c`.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/48643631935) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/48643631250)
+auf Ubuntu und macOS erfolgreich.
+[Release v0.36.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.36.0)
+enthält das macOS-Tag-CI-Artefakt und die verifizierte SHA-256-Prüfsumme
+`a009614b0b10b867bcd0600542372e39dbba8252240057c2309f43bbd2cb8d02`.

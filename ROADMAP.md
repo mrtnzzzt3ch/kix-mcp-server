@@ -4,6 +4,9 @@
 
 - [x] [Einrichtungscheck](docs/native-installation.md#erster-einrichtungscheck) für
   lokales Profil und STDIO, optionalen Lesetest und redigierte HTTP-Hinweise.
+- [x] [v0.36.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.36.0)
+  veröffentlicht. Ubuntu-/macOS-CI und Testumfang sind im
+  [Integrationsnachweis](docs/integration-validation.md#nativer-einrichtungscheck-036) dokumentiert.
 - [ ] Ersten erfolgreichen Objektabruf mit einem realen Linux-MCP-Client abnehmen.
 
 ## Gemeinsames CMDB-Profil 0.35
