@@ -259,3 +259,16 @@ separate lokale Freigabe und den Schutz früherer Planformate ab.
 
 Der installierte Core und das extrahierte MCPB werden mit synthetischen Daten geprüft.
 Die praktische Erstinstallation mit realem Linux-Client und ein Live-KIX-Lauf sind separat.
+
+Lokal bestanden locked Sync, Ruff, Format und 1.567 synthetische Tests mit 100 Prozent
+Statement- und Branch-Coverage (zwei bekannte Authlib-Warnungen). Core- und Adapter-Build,
+installierte Core-Runtime ohne Dev-Abhängigkeiten sowie das extrahierte MCPB bestanden die
+synthetischen STDIO- und lokalen CLI-Prüfungen.
+
+Feature-/Tagcommit `0a1a2e64f60717d59d391dc16263e5be2c6df692`.
+[main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/48598333845) und
+[Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/48598331744)
+auf Ubuntu und macOS erfolgreich.
+[Release v0.35.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.35.0)
+enthält das macOS-Tag-CI-Artefakt und die verifizierte SHA-256-Prüfsumme
+`97d416fce0e402115e7d4aac23f51718a76c484fa958e3949b62d14f16fe8b9e`.

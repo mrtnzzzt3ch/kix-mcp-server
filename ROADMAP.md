@@ -4,6 +4,9 @@
 
 - [x] Optionales gemeinsames [CMDB-Profil](docs/cmdb-profile.md) für Desktop und
   nativen STDIO-Betrieb mit lokaler Profilprüfung und getrennten Freigaben.
+- [x] [v0.35.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.35.0)
+  veröffentlicht. Ubuntu-/macOS-CI und Umfang sind im
+  [Integrationsnachweis](docs/integration-validation.md#gemeinsames-cmdb-profil-035) dokumentiert.
 - [ ] Native Betreiberabnahme mit realem Linux-MCP-Client und geeignetem KIX-Ziel.
 
 ## Gezielte Assetnummer-Identifikation0.34 (06.12.2026)
