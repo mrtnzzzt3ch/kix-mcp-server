@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 class SessionClient:
     def __init__(self, settings: KixSettings, *, transport: httpx.AsyncBaseTransport | None = None):
         self._settings = settings
+        self.cleanup_failed = False
         self._token: SecretStr | None = None
         self._http = httpx.AsyncClient(
             base_url=str(settings.base_url).rstrip("/") + "/",
@@ -40,6 +41,7 @@ class SessionClient:
                 try:
                     await logout(self._http, self._token)
                 except KixError:
+                    self.cleanup_failed = True
                     logger.warning("KIX session cleanup failed; server-side expiry is required.")
         finally:
             self._token = None

@@ -4,6 +4,28 @@ Der Core läuft lokal über STDIO mit einem MCP-Client. Dieser Weg benötigt kei
 Claude-Desktop-Paketdialog und keinen macOS-Launcher. Ein Linux-GUI-/MCPB-Nachweis wird
 nicht behauptet. Für KIX zuerst [getrennte Konten und Rechte](kix-account-setup.md) einrichten.
 
+## Erster Einrichtungscheck
+
+Ab v0.36 im privaten Arbeitsordner der bestehenden Lesekonfiguration ausführen. Verwende
+`kix-cmdb` aus derselben Installation wie den Server (bei Bedarf den absoluten Pfad):
+
+```sh
+kix-cmdb check-setup --profile /absoluter/pfad/cmdb-profile.json --live
+```
+
+`--profile` weglassen, wenn die Konfiguration bereits `KIX_CMDB_PROFILE` übergibt oder ohne
+gemeinsames Profil arbeitet. Ohne `--live` prüft der Befehl die Datei und startet den
+installierten Core über echtes STDIO im Diagnosemodus, ohne sich bei KIX anzumelden. Mit `--live` folgt die
+begrenzte KIX-Verbindungsdiagnose unter dem lokalen Lesekonto. Der Befehl legt keine
+Geschäftsobjekte an und verändert keine Einstellungen.
+
+`local_ready` bestätigt den lokalen Core-Start. `read_ready` bestätigt die ID-Proben für
+Ticket- und Asset-Sammlungen. Ein HTML-403 kann als Hinweis auf einen HTTP-Gateway-Block
+gemeldet werden. Der Kurzbericht enthält Status, Uhrzeit und gegebenenfalls API-Hostname,
+aber keine Rohantworten, Zugangsdaten oder Objektwerte. Gib bei einem Zugriffshindernis
+diesen Bericht an den zuständigen Betreiber weiter. Die Prüfung umfasst weder die
+Konfiguration eines bestimmten MCP-Clients noch die Rechte auf ein einzelnes Objekt.
+
 ## 1. Laufzeit und Projekt installieren
 
 Git und uv gemäß der [offiziellen uv-Installation](https://docs.astral.sh/uv/getting-started/installation/)

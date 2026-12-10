@@ -272,3 +272,16 @@ auf Ubuntu und macOS erfolgreich.
 [Release v0.35.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.35.0)
 enthält das macOS-Tag-CI-Artefakt und die verifizierte SHA-256-Prüfsumme
 `97d416fce0e402115e7d4aac23f51718a76c484fa958e3949b62d14f16fe8b9e`.
+
+
+## Nativer Einrichtungscheck 0.36
+
+Ein Befehl für optionale lokale CMDB-Profilprüfung und echten STDIO-Start im Diagnosemodus.
+Der Live-Schritt bleibt explizit und verwendet den vorhandenen begrenzten Reader-Aufruf.
+Der Kurzbericht trennt Start, Zugriff und Sitzungsbereinigung. Ein HTML-403 wird als
+möglicher HTTP-Gateway-Block gekennzeichnet, ohne den Antworttext zu lesen oder auszugeben.
+
+Lokal: locked Sync, Ruff, Format, 1.586 synthetische Tests und 100 Prozent Statement-
+und Branch-Coverage; zwei bekannte Authlib-Warnungen. Core-/Adapter-Build und isoliert
+installierter Core mit Setup-Check über echtes STDIO, extrahiertes MCPB und synthetische
+CLI-Freigabe geprüft. Betreiberabnahme mit realem Linux-Client und Live-KIX bleibt separat.

@@ -54,5 +54,9 @@ async def kix_check_connection() -> ConnectionReport:
         else "partial"
     )
     return ConnectionReport(
-        status=status, api_host=settings.base_url.host, authenticated=not lost, checks=checks
+        status=status,
+        api_host=settings.base_url.host,
+        authenticated=not lost,
+        session_cleanup_failed=client.cleanup_failed,
+        checks=checks,
     )

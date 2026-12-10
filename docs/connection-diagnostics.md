@@ -45,12 +45,21 @@ connection_failed mit kontrollierter Meldung und ungeprüften Endpunkten.
 
 authenticated=true beschreibt die während der Proben etablierte Session und das Fehlen eines
 beobachteten 401, nicht eine nach dem Logout weiterhin aktive Anmeldung. Logoutfehler werden
-wie bisher kontrolliert auf STDERR gewarnt; authenticated ist kein Cleanup-Nachweis.
+kontrolliert auf STDERR gewarnt und als `session_cleanup_failed` gemeldet; authenticated ist kein Cleanup-Nachweis.
 
 Die fünf GETs teilen ein kooperatives 30-Sekunden-Budget. Auth und Logout verwenden weiterhin
 die konfigurierten einzelnen HTTP-Timeouts außerhalb dieses Budgets. Keine harte Gesamtzeit-
 oder Snapshotgarantie; DNS-/TLS-/Routingfehler werden redigiert, nicht mit Rohfehlern ausgegeben.
 Der Server kann trotz limit 1 intern mehr Daten aufbereiten; Response-Größenlimit gilt weiterhin.
+
+## Ersteinrichtung prüfen ab v0.36
+
+`kix-cmdb check-setup` fasst die optionale CMDB-Profilprüfung und einen echten lokalen
+STDIO-Start zusammen. Mit `--live` prüft der gestartete Prozess zusätzlich die vorhandene
+Lesekonfiguration. Eine HTTP-403-Antwort mit HTML-Medientyp erzeugt einen Hinweis auf
+einen möglichen Reverse-Proxy oder WAF als Ursache. Der Inhalt der Antwort wird für
+diese Klassifizierung weder gelesen noch ausgegeben. Ein Rollenbefund folgt daraus
+erst nach separater Prüfung. [Einrichtungscheck](native-installation.md#erster-einrichtungscheck)
 
 ## Bewusst nicht geprüft
 

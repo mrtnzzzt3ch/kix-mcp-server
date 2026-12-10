@@ -11,6 +11,7 @@ import httpx
 from kix_mcp_server.api.errors import KixError, KixHTTPError
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+HTML_DENIAL = "HTTP 403 with HTML; a proxy or web application firewall may be denying access."
 
 
 def connection_error_message(error: BaseException) -> str:
@@ -43,6 +44,9 @@ async def request_json(
     try:
         async with client.stream(method, path, **kwargs) as response:
             if response.status_code not in ((expected,) if isinstance(expected, int) else expected):
+                media_type = response.headers.get("content-type", "").split(";", 1)[0].strip()
+                if response.status_code == 403 and media_type.lower() == "text/html":
+                    raise KixHTTPError(HTML_DENIAL, 403)
                 if response.status_code in (401, 403):
                     raise KixHTTPError(
                         "KIX authentication failed or permission was denied.", response.status_code

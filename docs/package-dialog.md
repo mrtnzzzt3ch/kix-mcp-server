@@ -9,14 +9,14 @@ Die Paketfelder vergeben keine KIX-Berechtigungen und legen keine Nutzer an.
 
 ## Neu installieren
 
-1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.35.0)
-   **kix-mcp-server-0.35.0.mcpb** herunterladen.
+1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.36.0)
+   **kix-mcp-server-0.36.0.mcpb** herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen** hineinziehen oder über
    **Erweiterte Einstellungen → Erweiterung installieren** auswählen.
 3. Verbindung und Lesekonto eintragen. Für reine Recherche alle Schreibschalter ausgeschaltet
    und die restlichen Schreibfelder leer lassen; die Schreibkontext-Vorgabe darf bleiben.
 4. Speichern, Einrichtung abwarten und Claude vollständig neu starten. In einem neuen Chat
-   `server_info` aufrufen: Version 0.35.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
+   `server_info` aufrufen: Version 0.36.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
 
 Das Formular kann nur statische Felder anzeigen. Schreibfelder bleiben deshalb auch dann
 sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen.

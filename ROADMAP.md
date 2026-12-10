@@ -1,5 +1,11 @@
 # Roadmap
 
+## Verständlicher Ersteinstieg 0.36
+
+- [x] [Einrichtungscheck](docs/native-installation.md#erster-einrichtungscheck) für
+  lokales Profil und STDIO, optionalen Lesetest und redigierte HTTP-Hinweise.
+- [ ] Ersten erfolgreichen Objektabruf mit einem realen Linux-MCP-Client abnehmen.
+
 ## Gemeinsames CMDB-Profil 0.35
 
 - [x] Optionales gemeinsames [CMDB-Profil](docs/cmdb-profile.md) für Desktop und

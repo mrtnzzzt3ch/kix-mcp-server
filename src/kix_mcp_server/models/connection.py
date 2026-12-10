@@ -30,6 +30,7 @@ class ConnectionReport(BaseModel):
     ]
     api_host: str | None = Field(default=None, max_length=512)
     authenticated: bool = False
+    session_cleanup_failed: bool = Field(default=False, exclude_if=lambda value: not value)
     message: str | None = Field(default=None, max_length=512)
     checks: list[EndpointCheck]
     not_probed: list[str] = Field(

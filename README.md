@@ -58,7 +58,7 @@ Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer 
 | Wissensbasis | FAQ-Kategorien lesen; Artikel separat und mit Aktivierungsprüfung |
 | Kontrolliertes Schreiben | Ticketanlage, interne Notizen, Statuswechsel und Asset-Versionen über getrennte Vorschau-/Freigabeabläufe |
 
-Das **gemeinsame Desktop-Paket 0.35 bietet 44 Tools**. Recherche ist der Standard.
+Das **gemeinsame Desktop-Paket 0.36 bietet 44 Tools**. Recherche ist der Standard.
 Ein gemeinsames [CMDB-Profil](docs/cmdb-profile.md) ist optional.
 Schreiboperationen werden einzeln im Dialog aktiviert und benötigen zusätzlich die lokale
 Freigabe jedes Vorschlags. FAQ-Artikel und Anhangsmetadaten bleiben im Paket gesperrt.

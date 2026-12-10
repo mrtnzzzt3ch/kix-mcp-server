@@ -268,6 +268,18 @@ with tempfile.TemporaryDirectory(prefix="kix-native-") as temporary:
     )
     assert checked.returncode == 0, checked.stderr
     assert json.loads(checked.stdout) == {"valid": True, "class_count": 1}
+    offline = subprocess.run(
+        [str(Path(sys.executable).with_name("kix-cmdb")), "check-setup"],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert offline.returncode == 0, offline.stderr
+    setup = json.loads(offline.stdout)
+    assert setup["status"] == "local_ready" and setup["profile"]["class_count"] == 1
+    assert setup["connection"]["status"] == "not_checked"
     proposal = asyncio.run(check_stdio(root, env))
     for args in (
         ["show", "--plan-id", proposal["plan_id"]],

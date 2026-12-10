@@ -79,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     check_profile = sub.add_parser("check-profile")
     check_profile.add_argument("profile", type=Path)
+    check_setup = sub.add_parser("check-setup", help="Check STDIO and optionally KIX access.")
+    check_setup.add_argument("--profile", type=Path, help="Optional private CMDB profile path")
+    check_setup.add_argument("--live", action="store_true", help="Use the configured reader login")
     inspect = sub.add_parser("inspect")
     inspect.add_argument("document", type=Path)
     export = sub.add_parser("export-systemanalyse")
@@ -94,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
     prepare.add_argument("--binding", type=Path, required=True)
     prepare.add_argument("--selection", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "check-setup":
+        from kix_mcp_server.setup_check import setup_check
+
+        return setup_check(args.profile, live=args.live)
     if args.command == "check-profile":
         from kix_mcp_server.cmdb_profile import load_cmdb_profile
         from kix_mcp_server.context import ContextConfigurationError
