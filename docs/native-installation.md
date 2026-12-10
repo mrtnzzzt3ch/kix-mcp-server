@@ -50,6 +50,9 @@ Unter macOS entsprechend `/Users/USER/...` verwenden. `chmod 700 start-kix.sh`.
 Das feste Arbeitsverzeichnis bestimmt Legacy-dotenv und lokale Write-Ablagen. Es darf
 bei Updates nicht still wechseln. STDOUT gehört ausschließlich dem MCP-Protokoll.
 
+Optional das gemeinsame [CMDB-Profil](cmdb-profile.md) lokal prüfen und im Launcher
+mit `KIX_CMDB_PROFILE` auswählen. Die Zugangsdaten bleiben getrennt.
+
 ## 3. MCP-Client anbinden und Diagnose
 
 Im lokalen MCP-Client einen STDIO-Server mit dem absoluten Launcherpfad als `command`

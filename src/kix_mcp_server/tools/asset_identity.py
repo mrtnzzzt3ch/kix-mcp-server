@@ -6,7 +6,7 @@ from pydantic import Field, ValidationError
 
 from kix_mcp_server.api.asset_identity import AssetIdentityClient
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.asset_config import AssetIdentityPolicy, AssetPolicy
+from kix_mcp_server.asset_config import AssetIdentityPolicy, AssetPolicy, check_asset_reader_target
 from kix_mcp_server.models.asset_identity import (
     AssetIdentityReport,
     AssetIdentityRequest,
@@ -45,7 +45,8 @@ async def kix_identify_asset(
             p not in readers.paths(class_id) for p in request.identifiers
         ):
             raise KixError("Asset identifiers require explicit reader value approval.")
-        async with AssetIdentityClient(load_kix_settings()) as client:
+        connection = check_asset_reader_target(load_kix_settings(), policy, readers)
+        async with AssetIdentityClient(connection) as client:
             result = await client.identify(request)
         if AssetIdentityPolicy() != policy or AssetPolicy() != readers:
             raise KixError("Local identity or reader policy changed during the probe.")

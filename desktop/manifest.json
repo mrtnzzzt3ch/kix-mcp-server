@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "kix-mcp-server",
   "display_name": "KIX",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
   "author": {
     "name": "kix-mcp-server contributors"
@@ -36,6 +36,7 @@
         "KIX_PACKAGE_SET_STATE": "${user_config.set_state}",
         "KIX_PACKAGE_CREATE_ASSET": "${user_config.create_asset}",
         "KIX_PACKAGE_UPDATE_ASSET": "${user_config.update_asset}",
+        "KIX_PACKAGE_CMDB_PROFILE": "${user_config.cmdb_profile}",
         "KIX_PACKAGE_PROFILE": "${user_config.profile}",
         "KIX_PACKAGE_NOTE_CHANNEL_ID": "${user_config.note_channel_id}",
         "KIX_PACKAGE_AGENT_SENDER_TYPE_ID": "${user_config.agent_sender_type_id}",
@@ -147,6 +148,13 @@
       "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
       "required": false,
       "default": false
+    },
+    "cmdb_profile": {
+      "type": "file",
+      "title": "Gemeinsames CMDB-Profil",
+      "description": "Optionales privates, passwortfreies Profil für CMDB-Lese- und Schreibregeln. Andere CMDB-Regelfelder auf Standard lassen. Funktionen und lokale Freigabe bleiben getrennt.",
+      "required": false,
+      "default": ""
     },
     "profile": {
       "type": "file",

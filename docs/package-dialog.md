@@ -9,14 +9,14 @@ Die Paketfelder vergeben keine KIX-Berechtigungen und legen keine Nutzer an.
 
 ## Neu installieren
 
-1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.34.0)
-   **kix-mcp-server-0.34.0.mcpb** herunterladen.
+1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.35.0)
+   **kix-mcp-server-0.35.0.mcpb** herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen** hineinziehen oder über
    **Erweiterte Einstellungen → Erweiterung installieren** auswählen.
 3. Verbindung und Lesekonto eintragen. Für reine Recherche alle Schreibschalter ausgeschaltet
    und die restlichen Schreibfelder leer lassen; die Schreibkontext-Vorgabe darf bleiben.
 4. Speichern, Einrichtung abwarten und Claude vollständig neu starten. In einem neuen Chat
-   `server_info` aufrufen: Version 0.34.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
+   `server_info` aufrufen: Version 0.35.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
 
 Das Formular kann nur statische Felder anzeigen. Schreibfelder bleiben deshalb auch dann
 sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen.
@@ -180,3 +180,8 @@ Das gemeinsame Paket bietet44 Werkzeuge. Für eine einzelne bekannte Assetnummer
 `kix_identify_asset_by_number` mit verpflichtendem String verwenden. Bestehende
 Identifikator-/Leserprofile bleiben erhalten; keine weiteren Einstellungen erforderlich.
 Der kombinierte Aufruf bleibt kompatibel. [Vertrag und Grenzen](asset-identification.md).
+
+## Gemeinsames CMDB-Profil ab 0.35
+
+Optionales [CMDB-Profil](cmdb-profile.md) für Desktop und nativen STDIO-Betrieb.
+Die separaten Leser-/Writer-Grenzen, Konten und Freigaben gelten weiter.

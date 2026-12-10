@@ -126,7 +126,22 @@ async def check(schema_path: Path | None, kind="research"):
             assert info["version"] == version and info["transport"] == "stdio"
             assert info["kix_connection"] == "not_checked"
         if kind != "writer":
+            profile = stage / "synthetic-cmdb.json"
+            profile.touch(mode=0o600)
+            profile.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "base_url": environment["KIX_PACKAGE_BASE_URL"],
+                        "classes": {"4": {"fields": {"Model": {"read": True, "write": True}}}},
+                        "deployment_state_ids": [1],
+                        "incident_state_ids": [2],
+                    }
+                )
+            )
             environment.update(
+                KIX_PACKAGE_CMDB_PROFILE=str(profile),
+                KIX_PACKAGE_CREATE_ASSET="true",
                 KIX_PACKAGE_WRITE_ENABLED="true",
                 KIX_PACKAGE_ADD_NOTE="true",
                 KIX_PACKAGE_WRITER_CONTEXT="bundle-writer",
@@ -144,7 +159,8 @@ async def check(schema_path: Path | None, kind="research"):
             ) as client:
                 info = (await client.call_tool("kix_writer_info", {})).structured_content
                 assert (
-                    info["enabled_operations"] == ["add_note"] and not info["configuration_errors"]
+                    info["enabled_operations"] == ["add_note", "create_asset"]
+                    and not info["configuration_errors"]
                 )
                 helper = Path(info["helper_path"])
                 result = await client.call_tool(

@@ -1,9 +1,12 @@
 """Isolated reader file source; legacy mode retains its existing Settings semantics."""
 
+import os
 from io import StringIO
+from pathlib import Path
+from typing import ClassVar
 
 from dotenv.parser import parse_stream
-from pydantic import BaseModel
+from pydantic import BaseModel, PrivateAttr
 from pydantic_settings import BaseSettings, EnvSettingsSource
 
 from kix_mcp_server.context import ContextConfigurationError, get_context, validate_directory
@@ -62,6 +65,10 @@ class ReaderFileSource(EnvSettingsSource):
 
 
 class ContextSettings(BaseSettings):
+    cmdb_policy: ClassVar[str | None] = None
+    _cmdb_target: str | None = PrivateAttr(default=None)
+    _cmdb_digest: str | None = PrivateAttr(default=None)
+
     def __init__(self, **values):
         from kix_mcp_server import workbench_config
 
@@ -77,7 +84,7 @@ class ContextSettings(BaseSettings):
             return
         context = get_context()
         if context is None:
-            super().__init__(**values)
+            self._init_native(values)
             return
         prefix = self.model_config.get("env_prefix")
         if prefix not in READER_PREFIXES:
@@ -90,7 +97,44 @@ class ContextSettings(BaseSettings):
             data = ReaderFileSource(type(self), reader_values(context))()
             # Never instantiate default env/dotenv/secrets sources in this mode.
             BaseModel.__init__(self, **data)
+            if self.cmdb_policy == "reader" and context.cmdb_source is not None:
+                from kix_mcp_server.cmdb_profile import load_cmdb_profile
+
+                source = load_cmdb_profile(context.cmdb_source)
+                source.check_target(dict(context.reader)["kix_base_url"])
+                policy = source.reader()
+                if self.model_dump() != {key: policy[key] for key in data}:
+                    raise ContextConfigurationError(
+                        "CMDB reader profile changed; restart required."
+                    )
         except (ValueError, RecursionError):
             raise ContextConfigurationError(
                 "Invalid private research reader configuration."
             ) from None
+
+    def _init_native(self, values):
+        selected = os.environ.get("KIX_CMDB_PROFILE") if self.cmdb_policy else None
+        if selected is None:
+            super().__init__(**values)
+            return
+
+        from kix_mcp_server.cmdb_profile import NativeAssetCredentials, load_cmdb_profile
+        from kix_mcp_server.config import KixSettings
+
+        profile = load_cmdb_profile(Path(selected))
+        try:
+            if self.cmdb_policy == "writer":
+                credentials = NativeAssetCredentials(**values)
+                profile.check_target(credentials.base_url)
+                BaseModel.__init__(self, **(credentials.model_dump() | profile.writer()))
+                self._cmdb_digest = profile.writer_digest()
+            else:
+                reader = KixSettings()
+                profile.check_target(reader.base_url)
+                fields = profile.reader()
+                BaseModel.__init__(self, **{key: fields[key] for key in type(self).model_fields})
+                self._cmdb_target = str(profile.base_url).rstrip("/")
+        except ValueError as exc:
+            if isinstance(exc, ContextConfigurationError):
+                raise
+            raise ContextConfigurationError("Invalid local CMDB profile configuration.") from None

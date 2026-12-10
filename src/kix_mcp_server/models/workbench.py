@@ -1,5 +1,6 @@
 """Credential-free operator profiles with the same existing write policy boundaries."""
 
+from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import Field, HttpUrl, field_validator, model_validator
@@ -43,6 +44,14 @@ class WorkbenchProfile(StrictModel):
     operations: tuple[Operation, ...] = Field(default=(), max_length=5)
     ticket: TicketPolicy = Field(default_factory=TicketPolicy)
     asset: AssetPolicy = Field(default_factory=AssetPolicy)
+    cmdb_profile_path: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @field_validator("cmdb_profile_path")
+    @classmethod
+    def absolute_profile_path(cls, value):
+        if value is not None and not Path(value).is_absolute():
+            raise ValueError("CMDB profile path must be absolute")
+        return value
 
     @field_validator("base_url")
     @classmethod

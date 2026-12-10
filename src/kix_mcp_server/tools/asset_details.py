@@ -6,7 +6,12 @@ from pydantic import Field, ValidationError
 
 from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.asset_config import AssetChoicePolicy, AssetDiscoveryPolicy, AssetPolicy
+from kix_mcp_server.asset_config import (
+    AssetChoicePolicy,
+    AssetDiscoveryPolicy,
+    AssetPolicy,
+    check_asset_reader_target,
+)
 from kix_mcp_server.models.asset_schema import AssetSchema, selected_attributes, validate_paths
 from kix_mcp_server.tools.common import load_kix_settings, safe_reader_error
 from kix_mcp_server.writes.asset_choices import choice_display
@@ -19,9 +24,12 @@ async def kix_get_asset_schema(class_id: Annotated[int, Field(strict=True, gt=0)
     No asset values or writes. Creates/ends an authentication session.
     """
     try:
-        schema_only = class_id in AssetDiscoveryPolicy().schema_class_ids
-        paths = () if schema_only else AssetPolicy().paths(class_id)
-        async with AssetDetailClient(load_kix_settings()) as client:
+        schema = AssetDiscoveryPolicy()
+        values = None if class_id in schema.schema_class_ids else AssetPolicy()
+        paths = values.paths(class_id) if values is not None else ()
+        policies = (schema,) if values is None else (schema, values)
+        connection = check_asset_reader_target(load_kix_settings(), *policies)
+        async with AssetDetailClient(connection) as client:
             schema = await client.get_schema(class_id)
         if paths:
             validate_paths(schema, paths)
@@ -43,7 +51,8 @@ async def kix_get_asset_attributes(asset_id: Annotated[int, Field(strict=True, g
             raise KixError("Asset class details are disabled locally.")
         choice_policy = AssetChoicePolicy()
         choices = {}
-        async with AssetDetailClient(load_kix_settings()) as client:
+        connection = check_asset_reader_target(load_kix_settings(), policy, choice_policy)
+        async with AssetDetailClient(connection) as client:
             asset = await client.get_asset(asset_id)
             paths = policy.paths(asset.class_id)
             version, schema = await client.get_version(

@@ -1,5 +1,11 @@
 # Roadmap
 
+## Gemeinsames CMDB-Profil 0.35
+
+- [x] Optionales gemeinsames [CMDB-Profil](docs/cmdb-profile.md) für Desktop und
+  nativen STDIO-Betrieb mit lokaler Profilprüfung und getrennten Freigaben.
+- [ ] Native Betreiberabnahme mit realem Linux-MCP-Client und geeignetem KIX-Ziel.
+
 ## Gezielte Assetnummer-Identifikation0.34 (06.12.2026)
 
 - [x] `kix_identify_asset_by_number` mit verpflichtendem striktem String und einfacher

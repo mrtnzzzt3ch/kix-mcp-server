@@ -1,9 +1,11 @@
 """One host dialog, separate credential sources, existing independent local approvals."""
 
+import json
 import os
 import re
 import sys
 from importlib.metadata import version
+from pathlib import Path
 
 from mcp.types import ToolAnnotations
 
@@ -14,6 +16,7 @@ from kix_mcp_server.desktop import DESKTOP_MODULES
 from kix_mcp_server.desktop_writer import WRITER_MODULES
 from kix_mcp_server.dialog_config import parse_writer
 from kix_mcp_server.local_files import save_journal, secure_directory
+from kix_mcp_server.models.workbench import AssetPolicy as WriterAssetPolicy
 from kix_mcp_server.server import create_server
 from kix_mcp_server.workbench_review import install_launcher
 
@@ -76,6 +79,46 @@ def bootstrap():
     ):
         if key in values and not values[key].strip():
             values[key] = default
+    cmdb_source = None
+    cmdb_asset = None
+    if values.get("CMDB_PROFILE"):
+        from kix_mcp_server.cmdb_profile import load_cmdb_profile
+
+        reader_inputs = (
+            ("ASSET_DISCOVERY_ENABLED", "false"),
+            ("ASSET_SCHEMA_CLASS_IDS", "[]"),
+            ("ASSET_IDENTITY_FIELDS", "{}"),
+            ("ASSET_READER_FIELDS", "{}"),
+            ("ASSET_READER_CHOICES", "{}"),
+        )
+        writer_inputs = (
+            "ASSET_FIELDS",
+            "ASSET_CHOICE_FIELDS",
+            "DEPLOYMENT_STATE_IDS",
+            "INCIDENT_STATE_IDS",
+        )
+        if any(
+            values.get(key, "").strip() not in ("", default) for key, default in reader_inputs
+        ) or any(values.get(key, "").strip() for key in writer_inputs):
+            raise ContextConfigurationError("Use one CMDB policy source in the package dialog.")
+        cmdb_source = Path(values["CMDB_PROFILE"])
+        cmdb = load_cmdb_profile(cmdb_source)
+        cmdb.check_target(values.get("BASE_URL"))
+        reader = cmdb.reader()
+        values.update(
+            ASSET_DISCOVERY_ENABLED=json.dumps(reader["discovery_enabled"]),
+            ASSET_SCHEMA_CLASS_IDS=json.dumps(reader["schema_class_ids"]),
+            ASSET_IDENTITY_FIELDS=json.dumps(reader["identity_fields"]),
+            ASSET_READER_FIELDS=json.dumps(reader["fields"]),
+            ASSET_READER_CHOICES=json.dumps(reader["choice_fields"]),
+        )
+        writer = cmdb.writer()
+        cmdb_asset = WriterAssetPolicy(
+            fields=writer["asset_fields"],
+            choice_fields=writer["asset_choice_fields"],
+            deployment_state_ids=cmdb.deployment_state_ids,
+            incident_state_ids=cmdb.incident_state_ids,
+        )
     bind_desktop_reader(
         label,
         tuple(
@@ -83,8 +126,9 @@ def bootstrap():
             for source, target in reader_keys.items()
             if source in values
         ),
+        cmdb_source=cmdb_source,
     )
-    profile, _errors, source = parse_writer(values)
+    profile, _errors, source = parse_writer(values, cmdb_asset=cmdb_asset, cmdb_source=cmdb_source)
     if profile is not None:
         try:
             root = config.default_root()
@@ -105,9 +149,22 @@ def bootstrap():
                     raise KixError("Refusing to replace another context profile.")
             if source is not None:
                 original = config.load_profile(source)
+                compared = profile
+                if cmdb_source is not None:
+                    compared = profile.model_copy(
+                        update={
+                            "operations": tuple(
+                                op
+                                for op in profile.operations
+                                if op not in ("create_asset", "update_asset")
+                            ),
+                            "asset": original.asset,
+                            "cmdb_profile_path": original.cmdb_profile_path,
+                        }
+                    )
                 if (
-                    any(op not in original.operations for op in profile.operations)
-                    or original.model_copy(update={"operations": profile.operations}) != profile
+                    any(op not in original.operations for op in compared.operations)
+                    or original.model_copy(update={"operations": compared.operations}) != compared
                 ):
                     raise KixError("Selected profile changed during dialog setup.")
                 state.profile_source = (source, original.model_dump_json())

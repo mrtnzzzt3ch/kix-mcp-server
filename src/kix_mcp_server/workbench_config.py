@@ -155,6 +155,21 @@ def require_operation(operation):
     profile = get_profile()
     if operation not in profile.operations:
         raise KixError("This operation is disabled in the workbench profile.")
+    if operation in ("create_asset", "update_asset") and profile.cmdb_profile_path is not None:
+        from kix_mcp_server.cmdb_profile import load_cmdb_profile
+
+        try:
+            cmdb = load_cmdb_profile(Path(profile.cmdb_profile_path))
+            cmdb.check_target(profile.base_url)
+        except ValueError:
+            raise KixError("Selected CMDB profile changed or is unavailable; restart.") from None
+        if cmdb.writer() != {
+            "asset_fields": profile.asset.fields,
+            "asset_choice_fields": profile.asset.choice_fields,
+            "asset_deployment_state_ids": profile.asset.deployment_state_ids,
+            "asset_incident_state_ids": profile.asset.incident_state_ids,
+        }:
+            raise KixError("Selected CMDB profile changed; restart with checked settings.")
     return profile
 
 

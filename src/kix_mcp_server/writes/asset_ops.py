@@ -84,6 +84,7 @@ async def prepare_asset(
 
         p = AssetProposal(
             local_binding=current_binding("create_asset"),
+            cmdb_policy_digest=config._cmdb_digest,
             operation="create_asset",
             plan_id=uuid.uuid4().hex,
             target_url=config.base_url,
@@ -204,6 +205,7 @@ async def prepare_update(
 
         p = AssetProposal(
             local_binding=current_binding("update_asset"),
+            cmdb_policy_digest=config._cmdb_digest,
             operation="update_asset",
             plan_id=uuid.uuid4().hex,
             target_url=config.base_url,

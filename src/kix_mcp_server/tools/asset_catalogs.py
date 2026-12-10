@@ -6,7 +6,7 @@ from pydantic import Field, ValidationError
 
 from kix_mcp_server.api.asset_catalogs import AssetCatalogClient
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.asset_config import AssetDiscoveryPolicy
+from kix_mcp_server.asset_config import AssetDiscoveryPolicy, check_asset_reader_target
 from kix_mcp_server.models.asset_catalogs import AssetCatalogPage
 from kix_mcp_server.tools.common import load_kix_settings, safe_reader_error
 
@@ -16,9 +16,11 @@ Offset = Annotated[int, Field(strict=True, ge=0)]
 
 async def _catalog(kind, limit, offset):
     try:
-        if not AssetDiscoveryPolicy().discovery_enabled:
+        policy = AssetDiscoveryPolicy()
+        if not policy.discovery_enabled:
             raise KixError("Asset catalog discovery is disabled locally.")
-        async with AssetCatalogClient(load_kix_settings()) as client:
+        connection = check_asset_reader_target(load_kix_settings(), policy)
+        async with AssetCatalogClient(connection) as client:
             return await client.list_catalog(kind, limit=limit, offset=offset)
     except (KixError, ValidationError, ValueError, OSError) as error:
         raise safe_reader_error(error) from None

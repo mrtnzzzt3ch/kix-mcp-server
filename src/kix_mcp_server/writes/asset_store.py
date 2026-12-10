@@ -92,7 +92,12 @@ def check(stored: StoredAssetPlan, sha256: str, config: AssetWriteSettings) -> N
     check_policy(p.choice_guard, config)
     validate_plan_binding(p.local_binding, p.operation)
     if workbench_config._active is None:
-        settings(p.operation)  # legacy opt-in recheck
+        fresh = settings(p.operation)
+        if p.cmdb_policy_digest is not None and (
+            fresh._cmdb_digest != p.cmdb_policy_digest
+            or config._cmdb_digest != p.cmdb_policy_digest
+        ):
+            raise KixError("Asset plan requires its original CMDB write policy.")
     if (
         fingerprint(p.model_dump(mode="json")) != sha256
         or p.target_url != config.base_url

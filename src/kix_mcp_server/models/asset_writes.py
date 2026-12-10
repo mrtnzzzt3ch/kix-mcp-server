@@ -29,6 +29,9 @@ class AssetProposal(StrictModel):
     local_binding: LocalPlanBinding | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    cmdb_policy_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", exclude_if=lambda value: value is None
+    )
     operation: Literal["create_asset", "update_asset"]
     plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
     target_url: HttpUrl

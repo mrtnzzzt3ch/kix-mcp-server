@@ -641,3 +641,31 @@ async def test_storage_failure_never_blindly_retries_a_sent_asset_write(
         if failure_at >= 2:
             assert (await c.call_tool("kix_update_asset", ids(p), raise_on_error=False)).is_error
     assert asset_write["post_count"] == (1 if failure_at >= 2 else 0)
+
+
+@pytest.mark.parametrize("change", ["unset", "narrow"])
+async def test_native_shared_cmdb_plan_requires_original_writer_policy(
+    asset_write, monkeypatch, tmp_path, change
+):
+    from kix_mcp_server.writes import asset_ops, asset_store
+
+    profile = tmp_path / "cmdb.json"
+    content = {
+        "schema_version": 1,
+        "base_url": "https://example.invalid/api/v1",
+        "classes": {"4": {"fields": {path: {"write": True} for path in FIELDS}}},
+        "deployment_state_ids": [16],
+        "incident_state_ids": [1, 2],
+    }
+    profile.write_text(json.dumps(content))
+    profile.chmod(0o600)
+    monkeypatch.setenv("KIX_CMDB_PROFILE", str(profile))
+    plan = await asset_ops.prepare_asset(**CREATE)
+    if change == "unset":
+        monkeypatch.delenv("KIX_CMDB_PROFILE")
+    else:
+        content["incident_state_ids"] = [1]
+        profile.write_text(json.dumps(content))
+    with pytest.raises(KixError, match="original CMDB write policy"):
+        asset_store.approve_asset_plan(plan["plan_id"], plan["sha256"])
+    assert asset_write["post_count"] == 0

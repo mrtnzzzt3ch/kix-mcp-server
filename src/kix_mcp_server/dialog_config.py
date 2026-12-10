@@ -54,7 +54,7 @@ def asset_fields(value):
     return result
 
 
-def parse_writer(values):
+def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
     """Return valid operation subset, static errors and optional explicit policy source."""
     errors = {}
     try:
@@ -87,8 +87,18 @@ def parse_writer(values):
             ):
                 raise ValueError("Explicit profile identity mismatch")
             data = profile.model_dump(mode="json")
-            selected_allowed = [op for op in selected if op in profile.operations]
-            errors |= {op: ERROR for op in selected if op not in profile.operations}
+            permitted = set(profile.operations)
+            if cmdb_asset is not None:
+                if (
+                    profile.asset.fields
+                    or profile.asset.choice_fields
+                    or (profile.asset.deployment_state_ids or profile.asset.incident_state_ids)
+                    or permitted.intersection(OPERATIONS[3:])
+                ):
+                    raise ValueError("Conflicting CMDB policy sources")
+                permitted.update(OPERATIONS[3:])
+            selected_allowed = [op for op in selected if op in permitted]
+            errors |= {op: ERROR for op in selected if op not in permitted}
             selected = selected_allowed
         else:
             data = dict(
@@ -101,8 +111,8 @@ def parse_writer(values):
         for operation in selected:
             try:
                 candidate = data.copy()
-                if source is None:
-                    if operation in OPERATIONS[:3]:
+                if operation in OPERATIONS[:3]:
+                    if source is None:
                         ticket = {}
                         for key, field in TICKET_FIELDS.items():
                             if key == "allowed_target_state_ids" and operation != "set_state":
@@ -114,13 +124,15 @@ def parse_writer(values):
                                 else parsed
                             )
                         candidate["ticket"] = ticket
-                    else:
-                        candidate["asset"] = dict(
-                            fields=asset_fields(values.get("ASSET_FIELDS")),
-                            choice_fields=json.loads(values.get("ASSET_CHOICE_FIELDS") or "{}"),
-                            deployment_state_ids=ids(values.get("DEPLOYMENT_STATE_IDS")),
-                            incident_state_ids=ids(values.get("INCIDENT_STATE_IDS")),
-                        )
+                elif cmdb_asset is not None:
+                    candidate["asset"] = cmdb_asset.model_dump(mode="json")
+                elif source is None:
+                    candidate["asset"] = dict(
+                        fields=asset_fields(values.get("ASSET_FIELDS")),
+                        choice_fields=json.loads(values.get("ASSET_CHOICE_FIELDS") or "{}"),
+                        deployment_state_ids=ids(values.get("DEPLOYMENT_STATE_IDS")),
+                        incident_state_ids=ids(values.get("INCIDENT_STATE_IDS")),
+                    )
                 candidate["operations"] = [operation]
                 parsed = WorkbenchProfile.model_validate_json(json.dumps(candidate))
                 if operation in OPERATIONS[:3]:
@@ -133,6 +145,8 @@ def parse_writer(values):
         if not valid:
             return None, errors, source
         data["operations"] = valid
+        if cmdb_source is not None and set(valid).intersection(OPERATIONS[3:]):
+            data["cmdb_profile_path"] = str(cmdb_source)
         return WorkbenchProfile.model_validate_json(json.dumps(data)), errors, source
     except (ValueError, OSError, RecursionError, KixError):
         return None, errors | {op: ERROR for op in selected}, source

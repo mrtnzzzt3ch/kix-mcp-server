@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.asset_config import AssetPolicy
+from kix_mcp_server.asset_config import AssetPolicy, check_asset_reader_target
 from kix_mcp_server.cmdb_contracts import parse_model
 from kix_mcp_server.cmdb_intake import IntakeError
 from kix_mcp_server.config import KixSettings
@@ -65,10 +65,11 @@ async def compare_manifest(raw: bytes, binding_raw: bytes) -> dict:
     if manifest.source.run_status != "complete":
         return report
     try:
-        approved = AssetPolicy().paths(binding.class_id)
+        policy = AssetPolicy()
+        approved = policy.paths(binding.class_id)
         if not set(binding.fields.values()) <= set(approved):
             raise KixError("CMDB mapped fields are not in the local asset read policy.")
-        settings = KixSettings()
+        settings = check_asset_reader_target(KixSettings(), policy)
         if str(settings.base_url).rstrip("/") != str(binding.target_url).rstrip("/"):
             raise KixError("CMDB binding does not match the configured API target.")
         async with AssetDetailClient(settings) as client:

@@ -249,3 +249,13 @@ verifiziertem macOS-Tag-Artefakt und Prüfsumme veröffentlicht; kein Tag umgesc
 MCPB-SHA-256: `31534102d3f1142218723c1baf48de565b8c96873e4bc7b9e79f89bb5e09da7d`.
 Artefakt gegen Prüfsummendatei geprüft und identisch zum lokalen geprüften Build.
 Automatisierter Linux-Nachweis bestätigt; Betreiber-/GUI-/Live-Abnahme weiterhin offen.
+
+## Gemeinsames CMDB-Profil 0.35
+
+Versionsgebundenes, passwortfreies CMDB-Profil für das Desktop-Paket und den nativen
+STDIO-Einstieg. Lokales Lesen und Schreiben verwenden unabhängige Projektionen. Bestehende
+Eingabewege bleiben verfügbar. Zusätzliche Prüfungen decken Zielwechsel, Richtlinienwechsel,
+separate lokale Freigabe und den Schutz früherer Planformate ab.
+
+Der installierte Core und das extrahierte MCPB werden mit synthetischen Daten geprüft.
+Die praktische Erstinstallation mit realem Linux-Client und ein Live-KIX-Lauf sind separat.

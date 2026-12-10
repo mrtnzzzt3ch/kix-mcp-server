@@ -215,20 +215,11 @@ with tempfile.TemporaryDirectory(prefix="kix-native-") as temporary:
         KIX_BASE_URL="https://example.invalid/api/v1",
         KIX_USERNAME="reader",
         KIX_PASSWORD="synthetic",
-        KIX_ASSET_DISCOVERY_ENABLED="true",
-        KIX_ASSET_SCHEMA_CLASS_IDS="[4]",
-        KIX_ASSET_FIELDS='{"4":["Vendor","Category"]}',
-        KIX_ASSET_CHOICE_FIELDS='{"4":{"Category":"Synthetic::Category"}}',
-        KIX_ASSET_IDENTITY_FIELDS='{"4":["Vendor"]}',
         KIX_WRITE_ENABLED="true",
         KIX_WRITE_ASSET_CREATE_ENABLED="true",
         KIX_WRITE_BASE_URL="https://example.invalid/api/v1",
         KIX_WRITE_USERNAME="writer",
         KIX_WRITE_PASSWORD="synthetic",
-        KIX_WRITE_ASSET_FIELDS='{"4":["Vendor","Category"]}',
-        KIX_WRITE_ASSET_CHOICE_FIELDS='{"4":{"Category":{"catalog_class":"Synthetic::Category","item_ids":[11]}}}',
-        KIX_WRITE_ASSET_DEPLOYMENT_STATE_IDS="[16]",
-        KIX_WRITE_ASSET_INCIDENT_STATE_IDS="[1]",
     )
     # Synthetic operator configuration outside checkout, consumed using fixed cwd.
     for filename, values in (
@@ -238,6 +229,45 @@ with tempfile.TemporaryDirectory(prefix="kix-native-") as temporary:
         path = root / filename
         path.touch(mode=0o600)
         path.write_text("\n".join(f"{k}={v}" for k, v in values.items()) + "\n")
+    profile = root / "cmdb.json"
+    profile.touch(mode=0o600)
+    profile.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "base_url": config["KIX_BASE_URL"],
+                "discovery": True,
+                "classes": {
+                    "4": {
+                        "schema": True,
+                        "fields": {
+                            "Vendor": {"read": True, "identify": True, "write": True},
+                            "Category": {
+                                "read": True,
+                                "list_choices": True,
+                                "catalog": "Synthetic::Category",
+                                "write": True,
+                                "item_ids": [11],
+                            },
+                        },
+                    }
+                },
+                "deployment_state_ids": [16],
+                "incident_state_ids": [1],
+            }
+        )
+    )
+    env["KIX_CMDB_PROFILE"] = str(profile)
+    checked = subprocess.run(
+        [str(Path(sys.executable).with_name("kix-cmdb")), "check-profile", str(profile)],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert checked.returncode == 0, checked.stderr
+    assert json.loads(checked.stdout) == {"valid": True, "class_count": 1}
     proposal = asyncio.run(check_stdio(root, env))
     for args in (
         ["show", "--plan-id", proposal["plan_id"]],

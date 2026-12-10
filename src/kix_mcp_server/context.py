@@ -17,17 +17,22 @@ class ResearchContext:
     context_id: str
     directory: Path | None
     reader: tuple[tuple[str, str], ...] | None = field(default=None, repr=False)
+    cmdb_source: Path | None = field(default=None, repr=False)
 
 
 _desktop_context: ResearchContext | None = None
 
 
-def bind_desktop_reader(context_id: str, values: tuple[tuple[str, str], ...]) -> None:
+def bind_desktop_reader(
+    context_id: str, values: tuple[tuple[str, str], ...], *, cmdb_source: Path | None = None
+) -> None:
     """Internal startup binding; never replace any previously selected context."""
     global _desktop_context
     if _desktop_context is not None or get_context.cache_info().currsize:
         raise ContextConfigurationError("Research context is already bound to this process.")
-    _desktop_context = ResearchContext(context_id=context_id, directory=None, reader=values)
+    _desktop_context = ResearchContext(
+        context_id=context_id, directory=None, reader=values, cmdb_source=cmdb_source
+    )
 
 
 def validate_directory(directory: Path) -> None:

@@ -26,6 +26,7 @@ def validate_profiles(value: dict[str, tuple[str, ...]]) -> dict[str, tuple[str,
 
 
 class AssetPolicy(ContextSettings):
+    cmdb_policy = "reader"
     model_config = SettingsConfigDict(
         env_prefix="KIX_ASSET_",
         env_file=".env",
@@ -43,6 +44,7 @@ class AssetPolicy(ContextSettings):
 
 
 class AssetDiscoveryPolicy(ContextSettings):
+    cmdb_policy = "reader"
     model_config = AssetPolicy.model_config
     discovery_enabled: bool = False
     schema_class_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
@@ -56,6 +58,7 @@ class AssetDiscoveryPolicy(ContextSettings):
 
 
 class AssetIdentityPolicy(ContextSettings):
+    cmdb_policy = "reader"
     model_config = AssetPolicy.model_config
     identity_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     _profiles = field_validator("identity_fields")(validate_profiles)
@@ -72,6 +75,7 @@ def validate_choice_profiles(value):
 
 
 class AssetChoicePolicy(ContextSettings):
+    cmdb_policy = "reader"
     model_config = AssetPolicy.model_config
     choice_fields: dict[str, dict[str, str]] = Field(default_factory=dict)
 
@@ -105,6 +109,7 @@ class AssetWriteSwitch(ContextSettings):
 
 
 class AssetWriteSettings(KixSettings):
+    cmdb_policy = "writer"
     model_config = AssetWriteSwitch.model_config
     asset_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     asset_choice_fields: dict[str, dict[str, ChoiceFieldPolicy]] = Field(default_factory=dict)
@@ -124,3 +129,11 @@ class AssetWriteSettings(KixSettings):
         if type(class_id) is not int or str(class_id) not in self.asset_fields:
             raise KixError("Asset write class is not in the local allowlist.")
         return self.asset_fields[str(class_id)]
+
+
+def check_asset_reader_target(connection, *policies):
+    """Check all policy snapshots against the exact connection before authentication."""
+    target = str(connection.base_url).rstrip("/")
+    if any(p._cmdb_target not in (None, target) for p in policies):
+        raise KixError("CMDB profile target differs from the KIX connection.")
+    return connection
