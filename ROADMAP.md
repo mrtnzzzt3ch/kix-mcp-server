@@ -13,8 +13,9 @@
   Commit `7eabcb7`; [main-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47688369417)
   und [Tag-CI](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/47688372300)
   auf Ubuntu/macOS erfolgreich. Releasepaket aus macOS-Tag-CI.
-- [ ] Neuer Aufruf im tatsächlichen Desktop-Client prüfen; synthetische Tests allein
-  beweisen keine funktionierende Argumentübergabe in jedem Client.
+- [x] Gezielte Assetnummer-Identifikation mit `kix_identify_asset_by_number` in
+  Claude Desktop mit v0.34.0 praktisch bestätigt. Der Nachweis gilt für den
+  getesteten Aufruf in diesem Client.
 
 ## Einrichtung und Lesefehler0.33.1 (06.12.2026)
 
