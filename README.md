@@ -30,9 +30,10 @@ Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hau
 **Vor der Installation:** [Lesekonto und optionales Schreibkonto in KIX anlegen und Rollen
 zuordnen](docs/kix-account-setup.md). Ein persönliches Administratorkonto ist dafür kein Ersatz.
 
-1. Das Paket `kix-mcp-server-<Version>.mcpb` von der
-   [Downloadseite des neuesten Releases](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/latest)
-   herunterladen.
+1. Das Paket `kix-mcp-server-0.36.0.mcpb` von der
+   [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.36.0)
+   herunterladen. Gibt es inzwischen eine neuere Version, steht sie auf der
+   [Seite des neuesten Releases](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/latest).
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen → Erweiterte
    Einstellungen → Erweiterung installieren** die `.mcpb`-Datei wählen.
 3. HTTPS-API-Adresse, eigenes KIX-Lesekonto und technische Verbindungskennung eintragen.
