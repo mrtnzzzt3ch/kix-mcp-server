@@ -18,6 +18,12 @@
   Entwicklungsschritte selbständig dokumentieren, committen, per Fast-forward auf main
   übernehmen, pushen und CI bis zum Abschluss prüfen. Für Feature-Versionen passenden
   Versions-Tag veröffentlichen; keine erneute Freigabeschleife für Commit/Push/CI.
+- Abendläufe (Nutzerentscheidung vom 15.12.2026, geht der Dauerfreigabe oben vor):
+  nur auf Branches mit Präfix `claude/` arbeiten und je Thema einen Pull Request gegen
+  main öffnen; der Nutzer prüft und mergt selbst. Kein Push auf main, keine Tags oder
+  Releases, kein Force-Push, keine Historienumschreibung, keine Branches löschen,
+  nichts mergen/approven und keine GitHub-Kommentare schreiben. Unfertiges als Entwurfs-PR
+  mit Liste der offenen Punkte. Versionsnummer nicht erhöhen.
 - Vor Veröffentlichung alle vorgeschriebenen Prüfungen abschließen und Befunde beheben;
   externe Live-Blocker konkret dokumentieren, nicht als erfolgreich geprüft darstellen.
 - Roadmap und Integrationsnachweis gehören zum Abschluss. Tatsächliche Release-/Tag-/CI-
@@ -28,8 +34,10 @@
 - Python 3.13, uv und src-Layout beibehalten. Abhängigkeiten in pyproject.toml und uv.lock pflegen.
 - MCP-Komposition: server.py; Tools: tools/; HTTPX-Client: api/;
   Authentifizierung: auth/; Konfiguration: config.py; Pydantic-Modelle: models/.
-- Aktuell STDIO, server_info, kix_list_tickets, kix_get_ticket, kix_search_tickets
-  und kix_list_ticket_articles, kix_list_ticket_history und kix_get_ticket_timeline.
+- Transport STDIO. Lesender Ticketkern seit 0.2–0.5: server_info, kix_list_tickets,
+  kix_get_ticket, kix_search_tickets, kix_list_ticket_articles, kix_list_ticket_history
+  und kix_get_ticket_timeline. Spätere Werkzeuge regeln die Versionsabschnitte unten;
+  Stand 0.36: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
