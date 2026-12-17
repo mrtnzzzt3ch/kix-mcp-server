@@ -1,4 +1,7 @@
-"""Fixed source-bound Link search, API filter before paging, and separate peer reads."""
+"""Fixed source-bound Link search, API filter before paging, and separate peer reads.
+
+Never search by Type or call /links/types: the backend TypeLookup by name may INSERT.
+"""
 
 import json
 
@@ -33,6 +36,11 @@ class LinkClient(SessionClient):
     async def list_asset_ticket_links(self, asset_id: int, *, limit=10, offset=0) -> LinkPage:
         return await self._list_links("ConfigItem", asset_id, limit=limit, offset=offset)
 
+    async def list_asset_asset_links(self, asset_id: int, *, limit=10, offset=0) -> LinkPage:
+        return await self._list_links(
+            "ConfigItem", asset_id, limit=limit, offset=offset, peer_kind="ConfigItem"
+        )
+
     async def _read_object(self, kind, object_id) -> LinkedObject:
         route, idkey, numberkey, namekey = OBJECTS[kind]
         data = await request_json(
@@ -58,14 +66,15 @@ class LinkClient(SessionClient):
             raise KixError("KIX returned an invalid or mismatched linked object.") from None
         return result
 
-    async def _list_links(self, kind, object_id, *, limit, offset) -> LinkPage:
+    async def _list_links(self, kind, object_id, *, limit, offset, peer_kind=None) -> LinkPage:
         positive_id(object_id)
         try:
             page = LinkPageRequest(limit=limit, offset=offset)
         except ValidationError:
             raise KixError("Expected link limit 1..20 and non-negative integer offset.") from None
         source = await self._read_object(kind, object_id)
-        peer_kind = "ConfigItem" if kind == "Ticket" else "Ticket"
+        if peer_kind is None:
+            peer_kind = "ConfigItem" if kind == "Ticket" else "Ticket"
         search = {
             "Link": {
                 "AND": [
@@ -74,9 +83,10 @@ class LinkClient(SessionClient):
                 ]
             }
         }
+        same_kind = peer_kind == kind
         filter_by = {
             "Link": {
-                "OR": [
+                "AND" if same_kind else "OR": [
                     dict(Field=field, Operator="EQ", Value=peer_kind)
                     for field in ("SourceObject", "TargetObject")
                 ]
@@ -106,8 +116,10 @@ class LinkClient(SessionClient):
                 raise ValueError("Invalid link order")
             checked = []
             for link in links:
-                if {link.source_object, link.target_object} != {"Ticket", "ConfigItem"}:
+                if {link.source_object, link.target_object} != {kind, peer_kind}:
                     raise ValueError("Unexpected link pair")
+                if (link.source_object, link.source_id) == (link.target_object, link.target_id):
+                    raise ValueError("Self link")
                 if (link.source_object, link.source_id) == (kind, object_id):
                     direction, peer_id = "outgoing", link.target_id
                 elif (link.target_object, link.target_id) == (kind, object_id):
@@ -116,7 +128,7 @@ class LinkClient(SessionClient):
                     raise ValueError("Link is not bound to source")
                 checked.append((link, direction, peer_id))
         except (KeyError, ValueError):
-            raise KixError("KIX returned an invalid or unbound ticket-asset link page.") from None
+            raise KixError("KIX returned an invalid or unbound link page.") from None
         cache = {}
         result = []
         for link, direction, peer_id in checked:

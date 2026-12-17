@@ -591,3 +591,14 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Max20 nichtleere Choicefelder, pro Bindungsphase40 Item-GETs plus Schema, kooperatives30s-
   Budget. Historische Quittung bleibt ohne Netzwerk. Native Linux/macOS-Abnahme ergänzen.
 - Default46 Core-Tools, gemeinsames Paket43, Legacy-Writer13. Entwicklung keine Live-Freigabe.
+
+
+## Asset–Asset-Verknüpfungen E1 (Entwurf)
+
+- Opt-in-Modul asset_links mit kix_list_asset_relations, nicht in DEFAULT_MODULES/Paketen.
+  Nur bestehende GET /links und /cmdb/configitems/{id}; fester Object/ObjectID-Suchzweig,
+  Filter SourceObject AND TargetObject EQ ConfigItem, Link.ID-Sortierung, limit1..20, max22 GETs.
+- Kein Type-Suchfeld und kein GET /links/types: belegter TypeLookup-INSERT. Linksuche kann
+  link_object ergänzen; keine Schreibfreiheit behaupten. Richtungsnamen nur in gesondertem E2.
+- Selbstlinks/fremde Paare/unsortierte oder doppelte Seiten abweisen, Ziel403/404 unavailable,
+  401/andere Fehler abbrechen. Technische Richtung nicht als Abhängigkeit deuten. Keine Writes (F).

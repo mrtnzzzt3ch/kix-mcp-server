@@ -35,6 +35,11 @@ Feld. Das ist keine fachliche Übersetzung von ParentChild, Abhängigkeit oder V
 Typbezeichnungen werden nicht übersetzt; Pointed/Richtungslabels werden in dieser Version
 nicht nachgeladen. Keine Semantik aus dem Typnamen erraten.
 
+Nachtrag 17.12.2026: Die belegte Backend-Linksuche ruft `ObjectLookup` mit dem Objektnamen
+auf; fehlt der Name in `link_object`, legt das Backend ihn an. Damit ist auch diese
+Linksuche nicht nachweislich frei von Schreibnebenwirkungen. Nicht live geprüft; siehe
+[API-Analyse E1](kix-api-analysis.md#e1--assetasset-verknüpfungen-lesen-entwurf-17122026).
+
 ## Seiten und Grenzen
 
 `count` zählt Linkdatensätze auf dieser Seite, einschließlich nicht lesbarer Zielobjekte.
