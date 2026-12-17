@@ -375,3 +375,191 @@ async def test_invalid_schema_policy_never_authenticates(details, monkeypatch, r
             "kix_get_asset_schema", dict(class_id=4), raise_on_error=False
         )
     assert result.is_error and not details["requests"]
+
+
+# D2a: single Contact references are read only as bound IDs from a separate empty profile.
+CONTACT_NODE = {"Key": "Owner", "Name": "Owner", "Input": {"Type": "Contact"}, "CountMax": 1}
+
+
+def _contact_definition(details, *nodes, general=None):
+    details["definition"][0]["Sub"].extend(copy.deepcopy(list(nodes)))
+    if general is not None:
+        details["definition"][0].update(general)
+
+
+async def _attributes(raise_on_error=True):
+    async with Client(create_server()) as c:
+        result = await c.call_tool(
+            "kix_get_asset_attributes", {"asset_id": 1}, raise_on_error=raise_on_error
+        )
+    return result if not raise_on_error else result.structured_content
+
+
+async def test_contact_references_are_absent_by_default(details):
+    _contact_definition(details, CONTACT_NODE)
+    details["data"]["General"]["Owner"] = "42"
+    result = await _attributes()
+    assert "contact_references" not in result and "42" not in json.dumps(result)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("42", {"status": "set", "contact_id": 42}),
+        (7, {"status": "set", "contact_id": 7}),
+        ("9999999999", {"status": "set", "contact_id": 9999999999}),
+        ("", {"status": "empty", "contact_id": None}),
+        (None, {"status": "empty", "contact_id": None}),
+        ("007", {"status": "invalid", "contact_id": None}),
+        ("0", {"status": "invalid", "contact_id": None}),
+        (0, {"status": "invalid", "contact_id": None}),
+        (-3, {"status": "invalid", "contact_id": None}),
+        (True, {"status": "invalid", "contact_id": None}),
+        (4.0, {"status": "invalid", "contact_id": None}),
+        ("12345678901", {"status": "invalid", "contact_id": None}),
+        (10**10, {"status": "invalid", "contact_id": None}),
+        ("4 2", {"status": "invalid", "contact_id": None}),
+        ("42\n", {"status": "invalid", "contact_id": None}),
+        ("\uff14\uff12", {"status": "invalid", "contact_id": None}),
+        ("person@example.invalid", {"status": "invalid", "contact_id": None}),
+        (["42"], {"status": "invalid", "contact_id": None}),
+        ({"Owner": "42"}, {"status": "invalid", "contact_id": None}),
+    ],
+)
+async def test_contact_reference_value_contract(details, monkeypatch, value, expected):
+    _contact_definition(details, CONTACT_NODE)
+    details["data"]["General"]["Owner"] = value
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"4": ["General.Owner"]}))
+    result = await _attributes()
+    assert result["contact_references"] == {"General.Owner": expected}
+    assert result["attributes"]["General.Vendor"] == "Synthetic Inc"
+    if expected["status"] == "invalid":
+        assert "example.invalid" not in json.dumps(result["contact_references"])
+
+
+async def test_missing_contact_value_and_top_level_field_are_empty_or_set(details, monkeypatch):
+    details["definition"].append(copy.deepcopy(CONTACT_NODE) | {"Key": "User"})
+    _contact_definition(details, CONTACT_NODE)
+    details["data"]["User"] = "5"
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"4": ["User", "General.Owner"]}))
+    result = await _attributes()
+    assert result["contact_references"] == {
+        "User": {"status": "set", "contact_id": 5},
+        "General.Owner": {"status": "empty", "contact_id": None},
+    }
+
+
+async def test_contact_profile_alone_enables_only_contact_ids(details, monkeypatch):
+    _contact_definition(details, CONTACT_NODE)
+    details["data"]["General"]["Owner"] = "42"
+    monkeypatch.delenv("KIX_ASSET_FIELDS")
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"4": ["General.Owner"]}))
+    result = await _attributes()
+    assert result["attributes"] == {}
+    assert result["contact_references"] == {"General.Owner": {"status": "set", "contact_id": 42}}
+    assert "Synthetic Inc" not in json.dumps(result)
+    gets = [r.url.path for r in details["requests"] if r.method == "GET"]
+    assert len(gets) == 2 and not any("/contacts" in path for path in gets)
+
+
+async def test_contact_profile_for_other_class_keeps_existing_behaviour(details, monkeypatch):
+    _contact_definition(details, CONTACT_NODE)
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"8": ["General.Owner"]}))
+    result = await _attributes()
+    assert "contact_references" not in result and result["attributes"]
+
+
+async def test_contact_profile_for_other_class_without_value_profile_fails(details, monkeypatch):
+    monkeypatch.delenv("KIX_ASSET_FIELDS")
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"8": ["General.Owner"]}))
+    assert (await _attributes(raise_on_error=False)).is_error
+
+
+async def test_contact_reading_adds_no_requests(details, monkeypatch):
+    _contact_definition(details, CONTACT_NODE)
+    await _attributes()
+    before = [(r.method, r.url.path) for r in details["requests"]]
+    details["requests"].clear()
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"4": ["General.Owner"]}))
+    await _attributes()
+    assert [(r.method, r.url.path) for r in details["requests"]] == before
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "unknown",
+        "text",
+        "multi",
+        "sub",
+        "repeated_group",
+        "text_parent",
+        "catalog",
+    ],
+)
+async def test_unsupported_contact_configuration_fails_without_values(details, monkeypatch, case):
+    node = copy.deepcopy(CONTACT_NODE)
+    path = "General.Owner"
+    general = None
+    if case == "unknown":
+        path = "General.Missing"
+    elif case == "text":
+        node["Input"] = {"Type": "Text"}
+    elif case == "multi":
+        node["CountMax"] = 2
+    elif case == "sub":
+        node["Sub"] = [{"Key": "Note", "Name": "Note", "Input": {"Type": "Text"}, "CountMax": 1}]
+    elif case == "repeated_group":
+        general = {"CountMax": 2}
+    elif case == "text_parent":
+        general = {"Input": {"Type": "Text"}}
+    else:
+        node["Input"] = {"Type": "GeneralCatalog", "Class": "Synthetic::Owner"}
+    _contact_definition(details, node, general=general)
+    details["data"]["General"]["Owner"] = "42"
+    monkeypatch.delenv("KIX_ASSET_FIELDS")
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"4": [path]}))
+    result = await _attributes(raise_on_error=False)
+    assert result.is_error and "42" not in str(result.content)
+
+
+async def test_unexpected_contact_group_shape_fails(details, monkeypatch):
+    _contact_definition(details, CONTACT_NODE)
+    details["data"]["General"] = "flattened"
+    monkeypatch.delenv("KIX_ASSET_FIELDS")
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"4": ["General.Owner"]}))
+    assert (await _attributes(raise_on_error=False)).is_error
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        "[]",
+        '{"0":["General.Owner"]}',
+        '{"4":[]}',
+        '{"4":["General.Owner","General.Owner"]}',
+        '{"4":["1bad"]}',
+        '{"4":"General.Owner"}',
+        "not-json",
+    ],
+)
+async def test_invalid_contact_profile_fails_before_connecting(details, monkeypatch, profile):
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", profile)
+    assert (await _attributes(raise_on_error=False)).is_error
+    assert not details["requests"]
+
+
+async def test_contact_fields_stay_unsupported_for_value_profiles(details, monkeypatch):
+    _contact_definition(details, CONTACT_NODE)
+    monkeypatch.setenv("KIX_ASSET_FIELDS", json.dumps({"4": ["General.Owner"]}))
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", json.dumps({"4": ["General.Owner"]}))
+    assert (await _attributes(raise_on_error=False)).is_error
+    async with Client(create_server()) as c:
+        s = await c.call_tool("kix_get_asset_schema", {"class_id": 4}, raise_on_error=False)
+    assert s.is_error
+
+
+def test_contact_profile_key_is_explicit_reader_context_key():
+    from kix_mcp_server.context_config import READER_KEYS
+
+    assert "KIX_ASSET_CONTACT_FIELDS" in READER_KEYS

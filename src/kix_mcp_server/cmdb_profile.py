@@ -103,6 +103,8 @@ class CMDBProfile(StrictModel):
                 key: {path: field.catalog for path, field in fields.items()}
                 for key, fields in self._select("list_choices").items()
             },
+            # Profiles have no Contact reference permission; keep D2a disabled here.
+            "contact_fields": {},
         }
 
     def writer(self):
