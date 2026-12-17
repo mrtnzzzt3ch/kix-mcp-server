@@ -622,3 +622,19 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   invalid ohne Rohwert. ID ist kein Existenz-/Gültigkeits-/Sichtbarkeitsnachweis.
 - Contact bleibt für KIX_ASSET_FIELDS, Identifikation, Abgleich und Writer nicht unterstützt.
   CMDB-Profil liefert leeres Kontaktprofil; Desktopdialog ohne Feld. Schreiben nur in D2b.
+
+
+## Kontaktreferenzen schreiben D2b (Entwurf, nicht verdrahtet)
+
+- Nur einzelne Contact-Blätter wie D2a; Schreiben ausschließlich über bestehende Asset-POSTs,
+  Kontaktprüfung nur GET /contacts/{id} mit Contact.ID/Contact.ValidID im Writer-Konto.
+  Keine Namens-/E-Mail-/Loginauflösung, kein Leeren, keine neue Route.
+- Künftiges Writerprofil KIX_WRITE_ASSET_CONTACT_FIELDS standardmäßig leer mit expliziten
+  contact_ids; Pfad zusätzlich in KIX_WRITE_ASSET_FIELDS. Kein Leser-/Kontaktkonto-Fallback.
+  Bis zur vollständigen, atomaren Verdrahtung keine Konfigurationsvariable aktivieren.
+- Backend-Versionsupdate validiert Contact-Werte laut Quelltext nicht; Clientprüfung aller
+  nichtleeren Contact-Werte (neu und erhalten) vor POST, nur ValidID 1 gültig, 403/404
+  blockieren, 401/sonstige Fehler abbrechen. Keine atomare Garantie behaupten.
+- AssetField.supported bleibt für Contact false; Leser-/Identifikations-/Abgleichspfade
+  unverändert. Optionaler contact_guard nur bei Bedarf, None ausgelassen, alte Digests/
+  Freigaben/Pending unverändert. Kontaktleserechte des Writers nicht automatisch vergeben.

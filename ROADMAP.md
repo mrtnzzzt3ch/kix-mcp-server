@@ -110,8 +110,14 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
     gespeicherte Kontakt-ID über eigenes leeres Profil `KIX_ASSET_CONTACT_FIELDS`; keine neue
     Route, keine Namensauflösung, kein Writer. [Entwurf](docs/superpowers/specs/2026-12-17-asset-contact-references-design.md),
     [Plan](docs/superpowers/plans/2026-12-17-asset-contact-references.md). Kein Live-Nachweis.
-  - [ ] **D2b:** Kontaktreferenzen schreiben (Writer-ID-Liste, frische Kontaktprüfung,
-    Planguard); eigener Entwurf/Freigabe. Organisation hat kein Backend-ValidateValue.
+  - [ ] **D2b (Entwurfs-PR, Abendlauf 17.12.2026, baut auf D2a auf):** Kontaktreferenzen
+    schreiben über `KIX_WRITE_ASSET_CONTACT_FIELDS` mit expliziten `contact_ids`, frischer
+    GET /contacts/{id}-Prüfung (ID/ValidID) vor POST, `contact_guard` und Rückprüfung.
+    [Entwurf](docs/superpowers/specs/2026-12-17-asset-contact-writes-design.md),
+    [Plan](docs/superpowers/plans/2026-12-17-asset-contact-writes.md). Umgesetzt nur Belege,
+    neutrale Modelle und Writer-Client-Kontaktprüfung (unverdrahtet). Quelltextbefund:
+    Versions-Update validiert Contact-Werte im Backend nicht. Organisation hat kein
+    Backend-ValidateValue. Kein Live-Nachweis.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
   zulässige Objektpaare erschließen; Zielrechte separat prüfen.
   - [ ] **E1 (Pull Request, Abendlauf 17.12.2026):** opt-in-Modul `asset_links` mit
