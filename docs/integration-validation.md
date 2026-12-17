@@ -343,3 +343,18 @@ Echter STDIO-Prozess in einer Linux-VM mit
   des SourceObject/TargetObject-Filters, offset > 0, der 404-Pfad und eine mögliche
   `link_object`-Nebenwirkung der Linksuche.
 
+
+
+## Freigabehelfer und Asset-Beziehungen E1 0.37
+
+Enthält den vereinfachten lokalen Freigabehelfer (Enter = Vorschlag prüfen/freigeben, offene
+Vorschläge des aktiven Profils werden offline selbst gefunden, Tippfehler beenden nicht) und
+das opt-in-Modul `asset_links` mit `kix_list_asset_relations`. Das Modul ist weder im Default
+noch im Desktop-Paket: Core47 Werkzeuge, gemeinsames Paket44, Legacy-Writer13.
+Live-Stand siehe Abschnitt zum Betreiber-Testsystem vom 17.12.2026; E1-Linkauflösung und die
+praktische Helferabnahme in Claude Desktop sind weiterhin offen.
+
+Lokal: locked Sync, Ruff, Format, 1.652 synthetische Tests und 100 Prozent Statement-
+und Branch-Coverage; zwei bekannte Authlib-Warnungen. Core-/Adapter-Build,
+Distributionsgrenze, isoliert installierter Core mit echtem STDIO und synthetischer
+CLI-Freigabe sowie gebautes und geprüftes MCPB erfolgreich. Keine Live-KIX-Prüfung.

@@ -37,7 +37,7 @@
 - Transport STDIO. Lesender Ticketkern seit 0.2–0.5: server_info, kix_list_tickets,
   kix_get_ticket, kix_search_tickets, kix_list_ticket_articles, kix_list_ticket_history
   und kix_get_ticket_timeline. Spätere Werkzeuge regeln die Versionsabschnitte unten;
-  Stand 0.36: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
+  Stand 0.37: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
@@ -601,7 +601,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Default46 Core-Tools, gemeinsames Paket43, Legacy-Writer13. Entwicklung keine Live-Freigabe.
 
 
-## Asset–Asset-Verknüpfungen E1 (Entwurf)
+## Asset–Asset-Verknüpfungen E1 / 0.37 (opt-in)
 
 - Opt-in-Modul asset_links mit kix_list_asset_relations, nicht in DEFAULT_MODULES/Paketen.
   Nur bestehende GET /links und /cmdb/configitems/{id}; fester Object/ObjectID-Suchzweig,
@@ -612,7 +612,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   401/andere Fehler abbrechen. Technische Richtung nicht als Abhängigkeit deuten. Keine Writes (F).
 
 
-## Vereinfachte lokale Freigabe im Helfer
+## Vereinfachte lokale Freigabe im Helfer 0.37
 
 - Enter/2 öffnet die Vorschlagsprüfung. Der Helfer findet offline offene Ticket-/Asset-Pläne
   der aktiven local_binding über bestehende Store-Locks und Bindungsprüfungen; abgelaufene,
