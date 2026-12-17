@@ -151,6 +151,16 @@ MODULE_TOOLS = {
     "asset_create": ["kix_validate_asset", "kix_prepare_asset", "kix_create_asset"],
     "asset_update": ["kix_validate_asset_update", "kix_prepare_asset_update", "kix_update_asset"],
 }
+OPT_IN_MODULE_TOOLS = {"asset_links": ["kix_list_asset_relations"]}
+
+
+async def test_opt_in_modules_only_with_explicit_selection():
+    defaults = await names()
+    for module, tools in OPT_IN_MODULE_TOOLS.items():
+        assert not set(tools) & set(defaults)
+        assert await names(modules=(module,)) == ["server_info", *tools]
+    every = tuple(MODULE_TOOLS) + tuple(OPT_IN_MODULE_TOOLS)
+    assert len(every) == 16 and len(await names(modules=every)) == len(defaults) + 1
 
 
 @pytest.mark.parametrize("module", MODULE_TOOLS)
@@ -191,9 +201,13 @@ def test_registry_is_complete_and_settings_are_frozen():
     from kix_mcp_server.module_config import ModuleSettings
     from kix_mcp_server.modules import DEFAULT_MODULES, TOOL_GROUPS
 
-    assert set(DEFAULT_MODULES) == set(MODULE_TOOLS) == {g.name for g in TOOL_GROUPS}
+    assert set(DEFAULT_MODULES) == set(MODULE_TOOLS)
+    assert {g.name for g in TOOL_GROUPS} == set(DEFAULT_MODULES) | set(OPT_IN_MODULE_TOOLS)
+    assert not set(DEFAULT_MODULES) & set(OPT_IN_MODULE_TOOLS)
     all_tools = [name for group in TOOL_GROUPS for name in group.tools]
-    assert len(all_tools) == len(set(all_tools)) == 46
+    assert len(all_tools) == len(set(all_tools)) == 47
+    defaults = [name for g in TOOL_GROUPS if g.name in DEFAULT_MODULES for name in g.tools]
+    assert len(defaults) == 46
     with pytest.raises(ValidationError):
         ModuleSettings().modules = ()
 

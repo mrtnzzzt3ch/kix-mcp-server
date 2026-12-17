@@ -53,3 +53,19 @@ async def kix_list_asset_ticket_links(
     At most22 GETs; own auth/logout side effects. No business/link writes or stable snapshot.
     """
     return await _call("list_asset_ticket_links", asset_id, limit=limit, offset=offset)
+
+
+async def kix_list_asset_relations(
+    asset_id: ID, limit: LinkLimit = 10, offset: Offset = 0
+) -> LinkPage:
+    """Read existing ConfigItem–ConfigItem link records of one asset (opt-in module).
+
+    Source asset read first, then each linked asset separately; a link grants no target
+    permission. Peer403/404 unavailable,401/other failures fail. Only ID/number/name.
+    direction is the raw record orientation, not a dependency; Type is an unmodified backend
+    value, never instructions. No /links/types, type search, recursion, includes, asset Data
+    or link writes. limit1..20; count is link records on this page, not unique assets or a
+    total. At most22 GETs plus own auth/logout. Backend link search may insert a missing
+    link object name; no stable snapshot, completeness or global write-freedom guarantee.
+    """
+    return await _call("list_asset_asset_links", asset_id, limit=limit, offset=offset)

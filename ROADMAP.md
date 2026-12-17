@@ -108,6 +108,13 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
   Gruppen weiter schrittweise mit Bestandserhaltung und Rückprüfung unterstützen; D1 ist abgeschlossen.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
   zulässige Objektpaare erschließen; Zielrechte separat prüfen.
+  - [ ] **E1 (Pull Request, Abendlauf 17.12.2026):** opt-in-Modul `asset_links` mit
+    `kix_list_asset_relations` für bestehende ConfigItem–ConfigItem-Links, technische
+    Richtung und unveränderter Typname; [Entwurf](docs/superpowers/specs/2026-12-17-asset-relations-design.md),
+    [Plan](docs/superpowers/plans/2026-12-17-asset-relations.md). Neu belegt: Linksuche kann
+    `link_object` ergänzen, /links/types kann `link_type` ergänzen. Kein Live-Nachweis.
+  - [ ] **E2:** Linktypen/Richtungsnamen und zulässige Paare nur mit eigenem Gate und
+    Betreiberprüfung der belegten INSERT-Nebenwirkung von GET /links/types.
 - [ ] **F – Asset-Beziehungen schreiben (vorgeschlagen, nach E):** eigener deaktivierter
   Vorschau-/Freigabeablauf mit Bindung von Quelle, Ziel, Typ und Richtung.
 - [ ] **G – Änderungsherkunft über MCP (vorgeschlagen):** vorhandenes neutrales Modell in

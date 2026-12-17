@@ -22,8 +22,13 @@ ModuleName = Literal[
     "ticket_states",
     "asset_create",
     "asset_update",
+    "asset_links",
 ]
-DEFAULT_MODULES: tuple[ModuleName, ...] = ModuleName.__args__
+# Opt-in modules are importable only through an explicit selection, never by default.
+OPT_IN_MODULES: tuple[ModuleName, ...] = ("asset_links",)
+DEFAULT_MODULES: tuple[ModuleName, ...] = tuple(
+    name for name in ModuleName.__args__ if name not in OPT_IN_MODULES
+)
 
 
 @dataclass(frozen=True)
@@ -76,6 +81,7 @@ TOOL_GROUPS = (
         "links",
         ("kix_list_ticket_asset_links", "kix_list_asset_ticket_links"),
     ),
+    ToolGroup("asset_links", "links", ("kix_list_asset_relations",)),
     ToolGroup(
         "faq", "faq", ("kix_list_faq_articles", "kix_search_faq_articles", "kix_get_faq_article")
     ),

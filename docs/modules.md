@@ -4,7 +4,7 @@ Die Modulauswahl legt beim Start fest, welche MCP-Werkzeuge angeboten und aufruf
 Nur gewählte Toolmodule werden importiert. Namen, Argumente, Antwortmodelle und Annotationen
 bestehender Werkzeuge bleiben erhalten; die Modulauswahl selbst ergänzt keine KIX-Endpunkte.
 
-Ohne Einstellung bleibt der Umfang von46 Werkzeugen ab0.33 (0.32:45;0.31:44; zuvor39) erhalten. Eine explizite
+Ohne Einstellung bleibt der Umfang von47 Werkzeugen ab0.34 (0.33:46;0.32:45;0.31:44; zuvor39) erhalten; Opt-in-Module zählen nicht dazu. Eine explizite
 Liste bietet genau diese Module, zusätzlich immer server_info. Eine leere Liste bietet
 nur die lokale Diagnose. Nicht ausgewählte Werkzeuge fehlen sowohl in Discovery als auch
 im Tool-Lookup; sie sind über MCP nicht versteckt aufrufbar.
@@ -44,7 +44,7 @@ ersetzen. Das ist noch kein fertiger Konfigurationsdialog/MCPB-Installer.
 Die interne Python-Komposition unterstützt create_server(modules=("tickets", "assets"));
 diese explizite Auswahl hat Vorrang vor der Prozessvariable, auch wenn deren Inhalt ungültig ist.
 
-Unbekannte/duplizierte Namen, Nicht-Strings, mehr als15 Einträge, CSV, Wildcards, null,
+Unbekannte/duplizierte Namen, Nicht-Strings, mehr als16 Einträge, CSV, Wildcards, null,
 fehlerhaftes oder übermäßig verschachteltes JSON führen zu kontrolliertem Startabbruch.
 Kein Rückfall auf alle Module. main meldet nur einen bereinigten Fehler auf STDERR,
 endet mit Code2 und startet keinen STDIO-Transport. Rohwerte werden nicht ausgegeben.
@@ -72,6 +72,11 @@ server_info ist keinem optionalen Modul zugeordnet und bleibt immer vorhanden.
 | ticket_states | 2 | Statusvorschau und genehmigter Wechsel |
 | asset_create | 3 | Assetvorschau und genehmigte Anlage |
 | asset_update | 3 | Änderungsvorschau und genehmigte Aktualisierung |
+| asset_links (opt-in) | 1 | [Asset–Asset-Verknüpfungen](asset-relations.md); nicht im Standard |
+
+Opt-in-Module gehören nicht zur Standardauswahl und erscheinen nur, wenn sie in
+KIX_MCP_MODULES bzw. der Python-Auswahl ausdrücklich genannt sind. Der Standardumfang
+bleibt dadurch unverändert. Höchstens 16 Einträge sind zulässig.
 
 ## Sicherheits- und Funktionsgrenzen
 

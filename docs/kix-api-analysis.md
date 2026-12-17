@@ -890,3 +890,49 @@ Reader bindet lokale Klasse/Feld/Katalog vor Katalogabruf, Writer zusätzlich er
 Planguard und frische Katalogprüfung vor Pending/POST und vor bestätigtem Readback. Keine
 Änderung historischer Digests oder Claim atomarer Katalogbindung. Dokumentations-/Mock-
 Nachweise sind kein Editions-/Installations-/Live-Nachweis. [Bedienung](asset-catalog-selections.md).
+
+## E1 – Asset–Asset-Verknüpfungen lesen (Entwurf, 17.12.2026)
+
+Offizieller Backend-Commit `b048c26e3e569bcbecd35b221663ff79c83506ef`, am 17.12.2026 über
+`raw.githubusercontent.com` gelesen. Keine neue Route: weiterhin nur GET /links und
+GET /cmdb/configitems/{configItemId} wie in 0.14. Kein Live-Test, keine Schreiboperation.
+
+- [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+  GET /links (LinkSearch), GET /links/{LinkID}, GET /links/types (LinkTypeSearch); POST /links
+  und DELETE /links/{LinkID} existieren, werden nicht verwendet.
+- [LinkSearch-Operation](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Link/LinkSearch.pm):
+  nur AND-Suchelemente Object/ObjectID/SourceObject/SourceKey/TargetObject/TargetKey/Type mit
+  EQ gehen an den Core; mit Suchparameter keine DB-Limitierung. Ergebnis über LinkGet.
+- [LinkObject::LinkSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/LinkObject.pm):
+  Object+ObjectID erfasst Quelle ODER Ziel. Damit liefert dieselbe Suche wie in 0.14 auch
+  ConfigItem–ConfigItem-Datensätze; die Objektpaarbegrenzung erfolgt per API-Filter
+  SourceObject EQ ConfigItem **AND** TargetObject EQ ConfigItem.
+- [Common::_ValidateFilter/_ApplyFilter](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Common.pm):
+  Boolesche Filteroperatoren AND und OR sind zulässig; der Filter wirkt vor generischer
+  Sortierung/Paging (wie 0.14 belegt). Die AND-Kombination ist **nicht live verifiziert**.
+- **Bekannte mögliche GET-Nebenwirkung (neu dokumentiert, betrifft auch 0.14):**
+  `ObjectLookup(Name => …)` führt `INSERT INTO link_object (name)` aus, wenn der
+  Objektname noch nicht in `link_object` steht. LinkSearch ruft das für Object=ConfigItem
+  bzw. Ticket auf. Ob diese Zeilen in jeder Installation schon vorhanden sind, ist **nicht
+  verifiziert**. Daher ist E1 nur als ausdrücklich ausgewähltes Modul vorgesehen.
+- **Bewusst nicht verwendet: Type als Suchparameter und GET /links/types.** Core-LinkSearch
+  mit Type und [LinkTypeSearch](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Link/LinkTypeSearch.pm)
+  rufen `TypeLookup(Name => …, UserID => …)` auf; das führt bei fehlendem Typ
+  `INSERT INTO link_type` aus. LinkTypeSearch liest ausschließlich SysConfig
+  `LinkObject::PossibleLink`/`LinkObject::Type` und kann dabei konfigurierte, aber noch
+  nicht gespeicherte Typen anlegen. Fachliche Richtungsnamen bleiben deshalb einem
+  gesonderten, standardmäßig deaktivierten Schritt (E2) mit Betreiberprüfung vorbehalten.
+- [LinkType-Schema](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/LinkType.json)
+  und `TypeGet`: Name, TypeID, SourceName, TargetName, Pointed (=1 nur bei verschiedenen
+  Namen), dazu Source/Target als zulässiges Objektpaar. LinkTypeSearch spiegelt Paare
+  verschiedener Objekttypen; Source/Target dort beschreiben erlaubte Paare, keine
+  Richtung eines konkreten Links. Für E1 nicht abgerufen.
+- [LinkObject::LinkAdd](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/LinkObject.pm):
+  Links eines Objekts auf sich selbst werden abgelehnt. Ein Datensatz mit identischer
+  Quelle und Ziel gilt im Client daher als ungültige Antwort.
+- LinkGet löst Typ und Objektnamen nur per ID auf (`TypeLookup(TypeID)`,
+  `ObjectLookup(ObjectID)`), ohne INSERT-Zweig.
+- Asset-Referenzattribute in Klassendefinitionen sind ein anderer Mechanismus und gehören zu D.
+
+Stand: Quellenanalyse und synthetische Tests, **nicht live verifiziert**. Keine Aussage zu
+Start/Pro-Editionen, vollständiger Objekt- oder Berechtigungssicht.

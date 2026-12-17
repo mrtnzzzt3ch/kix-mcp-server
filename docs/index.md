@@ -27,7 +27,8 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
   [Anlage](mcp-ticket-creation.md), [interne Notizen](internal-ticket-notes.md),
   [Statuswechsel](ticket-state-changes.md), [Anhangsmetadaten](attachments.md).
 - **Assets:** [Recherche](assets.md), [Attribute und kontrollierte Änderungen](asset-details-and-writes.md),
-  [Ticket–Asset-Verknüpfungen](ticket-asset-links.md).
+  [Ticket–Asset-Verknüpfungen](ticket-asset-links.md),
+  [Asset–Asset-Verknüpfungen (opt-in)](asset-relations.md).
 - **Kunden:** [Kontakte](contacts.md), [Organisationen](organisations.md).
 - **Wissen:** [FAQ-Kategorien](faq-categories.md), [FAQ-Artikel und Aktivierung](faq.md).
 
