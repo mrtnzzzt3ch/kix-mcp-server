@@ -610,3 +610,15 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   link_object ergänzen; keine Schreibfreiheit behaupten. Richtungsnamen nur in gesondertem E2.
 - Selbstlinks/fremde Paare/unsortierte oder doppelte Seiten abweisen, Ziel403/404 unavailable,
   401/andere Fehler abbrechen. Technische Richtung nicht als Abhängigkeit deuten. Keine Writes (F).
+
+
+## Kontaktreferenzen lesen D2a (Entwurf)
+
+- Nur kix_get_asset_attributes ergänzt contact_references für einzelne Contact-Attribute aus
+  eigenem standardmäßig leerem KIX_ASSET_CONTACT_FIELDS. Keine neue Route, kein Zusatz-GET,
+  keine Namensauflösung; Kontaktdetails nur über bestehendes kix_get_contact.
+- Nur CountMax1 ohne Sub unter einfachen Dummy-Gruppen; sonst Abbruch ohne Werte. Werte:
+  positive Integer/kanonische Dezimalstrings ≤10 Stellen set, fehlend/null/leer empty, sonst
+  invalid ohne Rohwert. ID ist kein Existenz-/Gültigkeits-/Sichtbarkeitsnachweis.
+- Contact bleibt für KIX_ASSET_FIELDS, Identifikation, Abgleich und Writer nicht unterstützt.
+  CMDB-Profil liefert leeres Kontaktprofil; Desktopdialog ohne Feld. Schreiben nur in D2b.

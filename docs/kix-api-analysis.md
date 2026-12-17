@@ -936,3 +936,36 @@ GET /cmdb/configitems/{configItemId} wie in 0.14. Kein Live-Test, keine Schreibo
 
 Stand: Quellenanalyse und synthetische Tests, **nicht live verifiziert**. Keine Aussage zu
 Start/Pro-Editionen, vollständiger Objekt- oder Berechtigungssicht.
+
+## D2a – einzelne Kontaktreferenzen in Asset-Attributen lesen (Entwurf, 17.12.2026)
+
+Offizieller Backend-Commit `b048c26e3e569bcbecd35b221663ff79c83506ef`, am 17.12.2026 über
+`raw.githubusercontent.com` gelesen. **Keine neue Route und keine neue Feldauswahl:** weiterhin
+nur GET /cmdb/configitems/{id} und GET /cmdb/configitems/{id}/versions/{versionId} mit
+Data/Definition-Include wie seit 0.11. Kein Live-Test, keine Schreiboperation.
+
+- [Contact-Attributtyp](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem/XML/Type/Contact.pm):
+  `ValueLookup`/`ValidateValue` rufen `ContactGet(ID => Wert)` auf; gespeichert wird also die
+  Kontakt-ID. Das Modul hat **keine** `InternalValuePrepare`/`ExternalValuePrepare`; der Wert
+  wird deshalb unverändert als Content ausgegeben. `ValidateValue` verlangt beim Schreiben
+  einen vorhandenen und – falls ValidID gesetzt – gültigen Kontakt (für D2b relevant).
+  `ImportValuePrepare` löst E-Mail/Login/ID auf; das ist ein Import-, kein REST-Pfad und wird
+  nicht nachgebildet. `ExportValuePrepare` liefert ggf. die E-Mail; nicht verwendet.
+- [CMDB/Common::ConvertDataToExternal](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/Common.pm):
+  Content ohne Typmodul-Aufbereitung unverändert, fehlender Content als leerer String;
+  CountMax>1 als Liste. [ConfigItemVersionGet](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemVersionGet.pm)
+  verwendet diese Umwandlung für `include=Data`. Ob die ID als JSON-String oder -Zahl
+  serialisiert wird, ist aus dem Perl-Quelltext **nicht sicher ableitbar**; der Client
+  akzeptiert deshalb positive Integer und kanonische positive Dezimalstrings.
+- `CMDB/Common::_CheckValue` ruft `ValidateValue` nur beim Schreiben; Lesen prüft weder
+  Existenz noch Gültigkeit des referenzierten Kontakts. Eine ausgegebene ID ist daher **kein
+  Nachweis**, dass der Kontakt existiert, gültig oder für den Leser sichtbar ist.
+- Kontaktnamen werden in D2a nicht aufgelöst. Die bestehende, gesondert gegatete
+  0.12-Lesefunktion `kix_get_contact` (GET /contacts/{id}) bleibt dafür zuständig.
+- [Organisation-Attributtyp](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem/XML/Type/Organisation.pm)
+  besitzt **kein** `ValidateValue`; das Backend würde beliebige Werte speichern. Deshalb ist
+  Contact der kleinere, besser abgesicherte erste Referenztyp. User-, TicketReference- und
+  CIClassReference-Typen existieren am selben Commit, wurden für D2a nicht ausgewertet.
+
+Stand: Quellenanalyse und synthetische Tests, **nicht live verifiziert**. Ob die Typen in
+KIX 18 Start/Pro jeder Installation aktiviert bzw. in Klassen verwendet werden, ist offen.

@@ -106,6 +106,12 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
   separater synthetischer CLI-Freigabe. Betreiber-/GUI-/Live-Prüfungen separat offen.
 - [ ] **D – weitere Attributtypen (teilweise umgesetzt):** Auswahlfelder, Referenzen und wiederholte
   Gruppen weiter schrittweise mit Bestandserhaltung und Rückprüfung unterstützen; D1 ist abgeschlossen.
+  - [ ] **D2a (Pull Request, Abendlauf 17.12.2026):** einzelne `Contact`-Attribute lesend als
+    gespeicherte Kontakt-ID über eigenes leeres Profil `KIX_ASSET_CONTACT_FIELDS`; keine neue
+    Route, keine Namensauflösung, kein Writer. [Entwurf](docs/superpowers/specs/2026-12-17-asset-contact-references-design.md),
+    [Plan](docs/superpowers/plans/2026-12-17-asset-contact-references.md). Kein Live-Nachweis.
+  - [ ] **D2b:** Kontaktreferenzen schreiben (Writer-ID-Liste, frische Kontaktprüfung,
+    Planguard); eigener Entwurf/Freigabe. Organisation hat kein Backend-ValidateValue.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
   zulässige Objektpaare erschließen; Zielrechte separat prüfen.
   - [ ] **E1 (Pull Request, Abendlauf 17.12.2026):** opt-in-Modul `asset_links` mit
