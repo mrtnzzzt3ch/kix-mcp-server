@@ -1,5 +1,14 @@
 # Roadmap
 
+## Einfachere lokale Freigabe im Helfer (Pull Request, 17.12.2026)
+
+- [x] Helfer findet offene Ticket- und Asset-Vorschläge des aktiven Profils selbst;
+  Enter = Vorschlag prüfen/freigeben, Auswahl per Nummer statt Bereich und Plan-ID.
+  Tippfehler im Menü beenden den Helfer nicht mehr. Freigabegrenze unverändert:
+  vollständige Anzeige, SHA-256, ausdrückliches **ja**, erneute Prüfung unter Plansperre.
+  Bedienung im [Writer-Paket](docs/writer-package.md#6-selbst-prüfen-und-freigeben).
+- [ ] Praktische Abnahme mit Claude Desktop und dem installierten Helfer.
+
 ## Verständlicher Ersteinstieg 0.36
 
 - [x] [Einrichtungscheck](docs/native-installation.md#erster-einrichtungscheck) für

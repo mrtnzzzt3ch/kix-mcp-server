@@ -143,9 +143,9 @@ async def test_helper_is_review_only_and_profile_drift_during_preflight_blocks(
     host(monkeypatch, tmp_path)
     bootstrap()
     p = await note_ops.prepare_note(**ARGS)
-    tty(monkeypatch, ["1"])
+    tty(monkeypatch, ["1", "1", "1"])
     assert run_review([]) == 2
-    tty(monkeypatch, ["2", "ticket", p.plan_id, "ja"])
+    tty(monkeypatch, ["1", "", "ja"])
     assert run_review([]) == 0
     original = TicketCreateClient.get_ticket
 
@@ -199,7 +199,7 @@ async def test_combined_mock_note_flow_and_legacy_journal_compatibility(
         p = (await client.call_tool("kix_prepare_ticket_note", ARGS)).structured_content
         args = {k: p[k] for k in ("plan_id", "sha256")}
         assert (await client.call_tool("kix_add_ticket_note", args, raise_on_error=False)).is_error
-        tty(monkeypatch, ["2", "ticket", p["plan_id"], "ja"])
+        tty(monkeypatch, ["2", "ja"])
         assert run_review([]) == 0
         receipt = (await client.call_tool("kix_add_ticket_note", args)).structured_content
         assert receipt["article_id"] == 9 and receipt["replayed"] is False
