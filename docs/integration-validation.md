@@ -293,3 +293,53 @@ auf Ubuntu und macOS erfolgreich.
 [Release v0.36.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.36.0)
 enthält das macOS-Tag-CI-Artefakt und die verifizierte SHA-256-Prüfsumme
 `a009614b0b10b867bcd0600542372e39dbba8252240057c2309f43bbd2cb8d02`.
+
+
+## Live-Test auf dem Betreiber-Testsystem (17.12.2026)
+
+Ziel war ein vom Betreiber ausdrücklich als Testsystem freigegebenes KIX; Live-Lese- und
+Schreibtests waren dort für diesen Lauf operationsbezogen freigegeben. Hostname und
+Objektkennungen sind hier wie in den übrigen Einträgen nicht aufgeführt.
+
+### Desktop-Paket 0.34.0 (Claude Desktop, gemeinsamer Modus)
+
+Recherchekontext im Modus combined, Writer-Kontext mit Dialog-Snapshot-Profil; aktiv waren
+ausschließlich die Operationen add_note und update_asset.
+
+- `kix_check_connection`: Status ok, authentifiziert; Tickets, Assets, Kontakte,
+  Organisationen und FAQ-Kategorien jeweils endpoint_ok mit HTTP 200 und Sample.
+- add_note: `kix_prepare_ticket_note` auf ein Testticket, lokale Freigabe durch den
+  Betreiber im Helfer „KIX Freigabe.command“, danach `kix_add_ticket_note` mit neuer
+  Artikel-ID und replayed false. Payload intern, DoNotSendEmail=1, NoAgentNotify=1.
+- update_asset: `kix_validate_asset_update` ready_for_prepare true ohne Befunde. Ein erster
+  Plan lief vor der Freigabe über die TTL ab und wurde neu vorbereitet; nach lokaler Freigabe
+  im Helfer setzte `kix_update_asset` an einem Testasset das Feld `SectionGeneral.Model` von
+  „Pilot v2“ auf „Pilot v3 (Live-Test 17.12.2026)“ mit neuer Versions-ID, replayed false.
+  Rücklesen per `kix_get_asset_attributes`: neuer Wert gesetzt, Vendor, SerialNumber und
+  OperatingSystem unverändert.
+- Nicht live geprüft (im Writer-Profil deaktiviert): Ticketanlage, Statuswechsel, Assetanlage.
+- Bedienbefund: Die Eingabe „1“ im Dialogmodus beendet den Helfer mit Fehler (erwartet,
+  weil die Einrichtung nur im Erweiterungsdialog erfolgt); der Helfer musste neu gestartet
+  werden. Eine klarere Meldung statt des Abbruchs ist noch offen.
+
+### E1 `kix_list_asset_relations` (main e79d9aa, Version 0.36.0)
+
+Echter STDIO-Prozess in einer Linux-VM mit
+`KIX_MCP_MODULES=["connection","assets","asset_links"]`.
+
+- Modul-Gating: mit Modul gelistet (14 Tools); ohne Modul (`["assets"]`) nicht gelistet
+  (12 Tools), ein Aufruf ergibt „Unknown tool“.
+- Validierung live ohne Netzwerk: limit=0, limit=21, offset=-1 und asset_id=0 abgewiesen.
+- Blocker A: Der Session-Client nutzt `trust_env=False`; die VM erreicht das Netz nur über
+  einen HTTP-Proxy, daher connection_failed. Nur für den Test wurde per Wrapper außerhalb des
+  Repositorys `trust_env=True` gesetzt, Produktcode unverändert. Auf dem Mac ohne Proxy nicht
+  betroffen. Offene Betreiberentscheidung, ob es eine ausdrückliche, standardmäßig
+  abgeschaltete Proxy-Option geben soll. Gegenargument: Der Proxy sieht den gesamten
+  KIX-Verkehr einschließlich Anmeldung.
+- Blocker B: Anmeldung mit der lokalen Legacy-Leserkonfiguration ergab HTTP 401 (vermutlich
+  veraltete Zugangsdaten); der Desktop-Kontext authentifizierte am selben Tag erfolgreich.
+- **Offen, nicht live geprüft:** echte Asset–Asset-Linkauflösung (direction, link_type,
+  Status der Gegenstelle), ob auf dem Testsystem solche Links existieren, serverseitige Wirkung
+  des SourceObject/TargetObject-Filters, offset > 0, der 404-Pfad und eine mögliche
+  `link_object`-Nebenwirkung der Linksuche.
+

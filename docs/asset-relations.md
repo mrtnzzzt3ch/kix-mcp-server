@@ -41,4 +41,17 @@ Schritt E2 vorbehalten.
 `count` zählt Linkdatensätze dieser Seite, keine eindeutigen Assets und keine Gesamtzahl.
 Selbstverknüpfungen, fremde Objektpaare, doppelte oder unsortierte Seiten werden
 abgewiesen. Keine Rekursion, kein Graph, keine Momentaufnahme oder Vollständigkeitsgarantie.
-Nachweis bisher nur durch synthetische Tests und Quellenanalyse, nicht live.
+Nachweis bisher durch synthetische Tests und Quellenanalyse.
+
+## Live-Stand (17.12.2026)
+
+Über einen echten STDIO-Prozess live bestätigt: Modul-Gating (mit `asset_links` gelistet,
+ohne Modul nicht gelistet und „Unknown tool“) sowie die Argumentprüfung ohne Netzwerk
+(limit=0, limit=21, offset=-1, asset_id=0 abgewiesen).
+
+**Nicht live geprüft** sind die eigentliche Linkauflösung (direction, link_type, Status der
+Gegenstelle), vorhandene Asset–Asset-Links auf dem Testsystem, die serverseitige Wirkung des
+SourceObject/TargetObject-Filters, offset > 0, der 404-Pfad und eine mögliche
+`link_object`-Nebenwirkung. Blocker: Proxy-Pflicht der Test-VM bei `trust_env=False` und
+HTTP 401 mit veralteter lokaler Leserkonfiguration. Details im
+[Integrationsnachweis](integration-validation.md#live-test-auf-dem-betreiber-testsystem-17122026).

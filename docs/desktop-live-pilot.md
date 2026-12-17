@@ -68,3 +68,11 @@ bestätigt; eigene Listen-/Detailtools bleiben gesondert zu prüfen. Logout-Erfo
 die Toolantwort nicht belegt. Kleine Seiten beweisen keinen vollständigen Gesamtbestand.
 
 Quelle und genaue Nachweisgrenze: [Integrationsnachweis](integration-validation.md).
+
+## Desktop-Writer-Test 0.34.0 (17.12.2026)
+
+Auf einem freigegebenen Testsystem im gemeinsamen Modus live bestätigt: Verbindungsdiagnose,
+interne Notiz (add_note) und Asset-Feldänderung (update_asset) jeweils mit lokaler Freigabe im
+Helfer und Rücklesen. Ticketanlage, Statuswechsel und Assetanlage waren im Writer-Profil
+deaktiviert und sind nicht live geprüft. Details:
+[Integrationsnachweis](integration-validation.md#live-test-auf-dem-betreiber-testsystem-17122026).
