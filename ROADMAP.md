@@ -1,6 +1,6 @@
 # Roadmap
 
-## Einfachere lokale Freigabe im Helfer (Pull Request, 17.12.2026)
+## Einfachere lokale Freigabe und Asset-Beziehungen E1 0.37 (17.12.2026)
 
 - [x] Helfer findet offene Ticket- und Asset-Vorschläge des aktiven Profils selbst;
   Enter = Vorschlag prüfen/freigeben, Auswahl per Nummer statt Bereich und Plan-ID.
@@ -8,6 +8,10 @@
   vollständige Anzeige, SHA-256, ausdrückliches **ja**, erneute Prüfung unter Plansperre.
   Bedienung im [Writer-Paket](docs/writer-package.md#6-selbst-prüfen-und-freigeben).
 - [ ] Praktische Abnahme mit Claude Desktop und dem installierten Helfer.
+- [x] Opt-in-Modul `asset_links` mit `kix_list_asset_relations` (E1, siehe Abschnitt E);
+  nicht im Default und nicht im Desktop-Paket. Core47 Werkzeuge, gemeinsames Paket44.
+- [x] Live-Testnachweis vom 17.12.2026 im
+  [Integrationsnachweis](docs/integration-validation.md#live-test-auf-dem-betreiber-testsystem-17122026).
 
 ## Verständlicher Ersteinstieg 0.36
 
@@ -117,7 +121,7 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
   Gruppen weiter schrittweise mit Bestandserhaltung und Rückprüfung unterstützen; D1 ist abgeschlossen.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
   zulässige Objektpaare erschließen; Zielrechte separat prüfen.
-  - [ ] **E1 (Pull Request, Abendlauf 17.12.2026):** opt-in-Modul `asset_links` mit
+  - [x] **E1 (0.37, opt-in):** Modul `asset_links` mit
     `kix_list_asset_relations` für bestehende ConfigItem–ConfigItem-Links, technische
     Richtung und unveränderter Typname; [Entwurf](docs/superpowers/specs/2026-12-17-asset-relations-design.md),
     [Plan](docs/superpowers/plans/2026-12-17-asset-relations.md). Neu belegt: Linksuche kann
