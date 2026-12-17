@@ -95,6 +95,18 @@ class AssetChoicePolicy(ContextSettings):
             raise KixError("Asset choice field is not approved locally.") from None
 
 
+class AssetContactPolicy(ContextSettings):
+    """Separate, empty-by-default reader profile for single Contact reference IDs (D2a)."""
+
+    cmdb_policy = "reader"
+    model_config = AssetPolicy.model_config
+    contact_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+    _profiles = field_validator("contact_fields")(validate_profiles)
+
+    def paths(self, class_id: int) -> tuple[str, ...]:
+        return self.contact_fields.get(str(class_id), ())
+
+
 class AssetWriteSwitch(ContextSettings):
     model_config = SettingsConfigDict(
         env_prefix="KIX_WRITE_",

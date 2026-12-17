@@ -291,3 +291,10 @@ def test_workbench_snapshot_rejects_relative_profile_path():
     data = profile.model_dump(mode="json") | {"cmdb_profile_path": "relative.json"}
     with pytest.raises(ValidationError, match="must be absolute"):
         WorkbenchProfile.model_validate_json(json.dumps(data))
+
+
+def test_cmdb_profile_has_no_contact_reference_projection(profile, monkeypatch):
+    from kix_mcp_server.asset_config import AssetContactPolicy
+
+    monkeypatch.setenv("KIX_ASSET_CONTACT_FIELDS", '{"4":["General.Owner"]}')
+    assert AssetContactPolicy().contact_fields == {}
