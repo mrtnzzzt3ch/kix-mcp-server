@@ -36,3 +36,9 @@ darf – KIX prüft Kontakte nur beim Schreiben. Details bei Bedarf gesondert ü
 Kontaktprofil eingetragen, bleibt `attributes` leer. Contact-Felder bleiben für
 `KIX_ASSET_FIELDS`, Identifikation, Abgleich und alle Schreibabläufe nicht unterstützt;
 vorhandene nicht leere Kontaktwerte blockieren Asset-Updates weiterhin.
+
+## Schreiben (D2b, Entwurf)
+
+Noch nicht verfügbar. Entwurf und Belege: [D2b-Entwurf](superpowers/specs/2026-12-17-asset-contact-writes-design.md),
+[API-Analyse](kix-api-analysis.md). Eine Variable `KIX_WRITE_ASSET_CONTACT_FIELDS` existiert
+noch nicht und wird bis zur vollständigen Umsetzung nicht ausgewertet.

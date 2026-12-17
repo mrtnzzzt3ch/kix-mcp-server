@@ -969,3 +969,62 @@ Data/Definition-Include wie seit 0.11. Kein Live-Test, keine Schreiboperation.
 
 Stand: Quellenanalyse und synthetische Tests, **nicht live verifiziert**. Ob die Typen in
 KIX 18 Start/Pro jeder Installation aktiviert bzw. in Klassen verwendet werden, ist offen.
+
+## D2b – Kontaktreferenzen in Assets schreiben (Belege, Entwurf, 17.12.2026)
+
+Offizieller Backend-Commit `b048c26e3e569bcbecd35b221663ff79c83506ef`, am 17.12.2026 über
+`raw.githubusercontent.com` gelesen. **Keine neue Route:** Schreiben weiterhin ausschließlich
+über das seit 0.11 belegte POST /cmdb/configitems bzw. POST /cmdb/configitems/{id}/versions;
+Kontaktprüfung ausschließlich über das seit 0.12 belegte GET /contacts/{contactId}.
+Nicht implementiert, kein Live-Test, keine Schreiboperation.
+
+- [Contact-Attributtyp `ValidateValue`](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/ITSMConfigItem/XML/Type/Contact.pm):
+  `return if !$Value;` – für falsche Werte (leer, `0`) gibt es **kein** `1`. Sonst
+  `ContactGet(ID => Wert)`; ohne Daten Fehlertext `contact not found`; bei gesetzter ValidID
+  `ValidLookup(ValidID) ne 'valid'` → `invalid contact`. Prüfung über das **System**-Objekt
+  Contact, nicht über die API-Rechte des Writer-Kontos: Das Backend akzeptiert also auch
+  Kontakte, die der Writer per GET /contacts/{id} nicht sehen dürfte (Quelltextlesart,
+  nicht live geprüft). Kein `InternalValuePrepare` → Wert wird unverändert gespeichert.
+- [CMDB/Common `_CheckData`/`_CheckValue`](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/Common.pm):
+  `next if … !$Data->{$ItemKey}` – ein falscher Einzelwert (leer, `0`, fehlend) wird bei
+  nicht verpflichtenden Feldern **gar nicht** validiert; bei Required/CountMin≥1 Fehler
+  „missing“. `_CheckValue` verlangt `"$ValidateResult" eq "1"`, sonst HTTP-Fehler BadRequest
+  „has an invalid value (<Text>)“. Listenelemente werden einzeln geprüft; ein leeres
+  Listenelement würde dort durch `ValidateValue` als ungültig abgelehnt. Dummy-Gruppen:
+  Hash-Wert, Unterfelder rekursiv mit dem Gruppenhash (bestehender 0.11-Payloadvertrag).
+- `ConvertDataToInternal` (selbe Datei): skalarer Eintrag ohne `InternalValuePrepare` wird
+  als `Content` übernommen. Daraus folgt die **Payloadform** für ein einzelnes Contact-Blatt
+  unter einer einfachen Dummy-Gruppe: `Data: {"<Gruppe>": {"<Feld>": <Kontakt-ID>}}`, wie bei
+  Text-/GeneralCatalog-Blättern. Ob das Backend nach dem Speichern eine JSON-Zahl oder einen
+  String zurückliefert, bleibt **unverifiziert** (siehe D2a); Rückprüfung muss beide
+  kanonischen Formen als dieselbe logische ID behandeln.
+- `_RestorePreviousValue` (selbe Datei) übernimmt leere Inhalte aus der Vorversion nur, wenn
+  ein `InternalValuePrepare` `RestorePreviousValue` setzt; Contact hat keines. Ein
+  weggelassener/leerer Contact-Wert in einer neuen Version ist daher nach Quelltext ein
+  **Leeren**, keine Erhaltung – deshalb müssen Updates beobachtete Werte vollständig erhalten.
+- [ConfigItemVersionCreate](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemVersionCreate.pm):
+  ruft `_CheckConfigItemVersion(ConfigItem => …, Version => …)` **ohne** `Definition` auf.
+  `_CheckData` iteriert dann über `@{undef}`; Perl autovivifiziert das in `foreach` zu einer
+  leeren Liste (lokal mit Perl 5.38 und `strict` nachvollzogen). Nach Quelltextlesart wird
+  beim **Versions-Update keine** Attributvalidierung ausgeführt – auch nicht
+  `Contact::ValidateValue`; `Version.pm::VersionAdd` enthält ebenfalls keinen
+  `ValidateValue`-Aufruf. Das Backend würde also auch nicht existierende oder ungültige
+  Kontakt-IDs speichern. Bei der **Anlage** ([ConfigItemCreate](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/CMDB/ConfigItemCreate.pm)
+  → `_CheckConfigItem`) wird die Definition übergeben und validiert. Folge für D2b: Die
+  clientseitige Kontaktprüfung vor POST ist beim Update die **einzige** Existenz-/
+  Gültigkeitsprüfung. **Nicht live verifiziert**; ein späterer Backend-Fix kann das ändern.
+  Netzwerk-/Serverfehler nach Absenden bleiben unklar (Pending, kein Retry).
+- [ContactGet-Operation](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Contact/ContactGet.pm):
+  Customer-Sessions werden objektbezogen gefiltert (`Forbidden`), Agent-Sessions nur über
+  die Ressourcenrechte; unbekannte ID `Object.NotFound`. Für die Vorabprüfung genügen
+  `Contact.ID`/`Contact.ValidID`; keine Namen, E-Mail oder Includes nötig.
+- **Gültigkeitsabbildung unverifiziert:** Das Backend vergleicht den *Namen* des Valid-Eintrags
+  mit `valid`. Der Client sieht nur die ValidID; die Annahme „ValidID 1 = valid“ entspricht
+  dem KIX-Standardbestand und D1 (GeneralCatalog ItemList valid_id=1), ist aber nicht für
+  jede Installation belegt. Konservativ: nur ValidID 1 zulassen, sonst blockieren.
+- **Kontaktrechte des Writers unverifiziert:** Ob ein minimal berechtigtes Writer-Konto
+  GET /contacts/{id} lesen darf, hängt von der Rollenkonfiguration ab. D2b verlangt diese
+  Leserechte für die Vorabprüfung; fehlende Rechte (403/404) blockieren vor dem POST.
+
+Stand: Quellenanalyse, **nicht live verifiziert**, keine Implementierung. Start/Pro-Editionen,
+Rollen- und Valid-Konfiguration realer Installationen offen.
