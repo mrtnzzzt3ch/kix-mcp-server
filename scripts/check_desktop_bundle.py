@@ -183,7 +183,7 @@ async def check(schema_path: Path | None, kind="research"):
             )
             os.close(slave)
             try:
-                os.write(master, b"1\n")
+                os.write(master, b"1\n1\n1\n")  # Typos are retried, then refused.
                 assert (
                     process.wait(timeout=30) == 2
                 )  # Dialog-managed helper cannot reconfigure policy.
