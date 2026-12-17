@@ -103,8 +103,11 @@ Grenzen machen alte Vorschläge wie bisher unbrauchbar. Ein neues Profil ist kei
 
 ## Freigabe und Fehlerklärung
 
-Der Helfer für Dialogprofile bietet nur **2 – Vorschlag prüfen/freigeben** und
-**3 – Ausstehende Notiz abschließen**. Einrichtung erfolgt ausschließlich im Paketdialog.
+Der Helfer für Dialogprofile bietet nur **2 – Vorschlag prüfen/freigeben** (auch per
+Enter) und **3 – Ausstehende Notiz abschließen**. Einrichtung erfolgt ausschließlich im
+Paketdialog; eine versehentliche **1** erzeugt nur einen Hinweis und eine neue Abfrage.
+Offene Vorschläge werden automatisch gefunden (siehe
+[Writer-Paket, Abschnitt 6](writer-package.md#6-selbst-prüfen-und-freigeben)).
 Er öffnet weiterhin ein Terminal; die Ablösung der konkreten Freigabeoberfläche ist ein
 separates Thema. Kein Approval über MCP und keine automatische Geschäftsänderung.
 

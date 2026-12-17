@@ -6,6 +6,7 @@ import sys
 
 import pytest
 from test_asset_writes import asset_write as asset_write_fixture
+from test_internal_notes import notes as notes_fixture
 from test_mcp_creation import ARGS
 from test_mcp_creation import creation as creation_fixture
 from test_workbench_storage import configured, policy
@@ -15,6 +16,7 @@ from kix_mcp_server.writes import service
 
 creation = creation_fixture
 asset_write = asset_write_fixture
+notes = notes_fixture
 
 
 def tty(monkeypatch, answers):
@@ -56,7 +58,7 @@ def test_actual_ticket_payload_review_and_explicit_approval(
 ):
     root, _ = configured(tmp_path, monkeypatch)
     preview = service.prepare_ticket(**ARGS)
-    answers = ["2", "ticket", preview.plan_id] + ([] if decision is None else [decision])
+    answers = ["2"] + ([] if decision is None else [decision])
     tty(monkeypatch, answers)
     assert run_review([]) == (0 if decision == "ja" else 1)
     assert (root / "writes" / f"{preview.plan_id}.approval.json").exists() == (decision == "ja")
@@ -92,11 +94,7 @@ def test_invalid_or_changed_plan_never_approves(creation, tmp_path, monkeypatch)
             data["proposal"]["payload"]["Title"] = "Changed"
             target.write_text(json.dumps(data))
             return "ja"
-        return {
-            "Aktion (1/2/3): ": "2",
-            "Bereich (ticket/asset): ": "ticket",
-            "Plan-ID: ": preview.plan_id,
-        }[prompt]
+        return {"Aktion (Enter = 2): ": "2"}[prompt]
 
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr("builtins.input", tamper)
@@ -141,7 +139,7 @@ def test_setup_decline_and_invalid_action(tmp_path, monkeypatch):
     original = path.read_bytes()
     tty(monkeypatch, ["1", "https://writer.example.invalid/api/v1", "writer", "", "nein"])
     assert run_review([]) == 1 and path.read_bytes() == original
-    tty(monkeypatch, ["other"])
+    tty(monkeypatch, ["other", "x", "9"])
     assert run_review([]) == 2
 
 
@@ -150,7 +148,7 @@ def test_review_new_process_and_keyboard_interrupt(tmp_path, monkeypatch):
 
     root, path = configured(tmp_path, monkeypatch)
     monkeypatch.setattr(config, "_active", None)
-    tty(monkeypatch, ["other"])
+    tty(monkeypatch, ["other", "x", "9"])
     assert run_review(["--context", "lab", "--profile", str(path), "--workspace", str(root)]) == 2
 
     def interrupted(prompt):
@@ -177,7 +175,7 @@ async def test_bound_asset_review_is_offline_and_full_payload(
     assert "Data" not in preview
     before = len(asset_write["requests"])
     config._active.password = None
-    tty(monkeypatch, ["2", "asset", preview["plan_id"], "ja"])
+    tty(monkeypatch, ["", "ja"])
     assert run_review([]) == 0
     assert len(asset_write["requests"]) == before
     assert "Data" in capsys.readouterr().out
@@ -186,10 +184,11 @@ async def test_bound_asset_review_is_offline_and_full_payload(
     assert result.asset_id == 2
 
 
-def test_bad_review_area_never_grants(tmp_path, monkeypatch):
+def test_unknown_manual_plan_id_never_grants(tmp_path, monkeypatch, capsys):
     configured(tmp_path, monkeypatch)
-    tty(monkeypatch, ["2", "bad", "a" * 32])
+    tty(monkeypatch, ["2", "a" * 32])
     assert run_review([]) == 2
+    assert "Keine offenen" in capsys.readouterr().out
 
 
 def test_setup_first_profile_without_status_function(tmp_path, monkeypatch):
@@ -330,7 +329,7 @@ async def test_asset_tamper_after_review_never_approves(asset_write, tmp_path, m
     p["asset"]["fields"] = {"4": FIELDS}
     root, _ = configured(tmp_path, monkeypatch, data=p)
     preview = await asset_ops.prepare_asset(**CREATE)
-    answers = iter(["2", "asset", preview["plan_id"]])
+    answers = iter(["2"])
 
     def answer(prompt):
         if "freigeben" in prompt:
@@ -363,7 +362,7 @@ def test_real_launcher_preserves_apostrophes_and_shell_metacharacters(tmp_path, 
             [str(launcher)], stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
         )
         os.close(slave)
-        os.write(master, b"x\n")
+        os.write(master, b"x\nx\nx\n")
         stdout, stderr = process.communicate(timeout=10)
         assert process.returncode == 2 and "KIX Aenderungen" in stdout, (stdout, stderr)
     finally:
@@ -378,3 +377,308 @@ def test_setup_never_overwrites_nonprofile_or_foreign_context(tmp_path, monkeypa
     before = path.read_bytes()
     tty(monkeypatch, ["1", "https://writer.example.invalid/api/v1", "writer", "", "ja"])
     assert run_review([]) == 2 and path.read_bytes() == before
+
+
+# Simplified operator flow: open proposals are discovered offline; approval stays explicit.
+
+
+def _approval(root, area, plan_id):
+    folder = root / ("writes" if area == "ticket" else "writes/assets")
+    return folder / f"{plan_id}.approval.json"
+
+
+def _rewrite(plan_id, **update):
+    from kix_mcp_server.local_files import save_journal
+
+    with service._locked(plan_id) as (path, stored):
+        proposal = stored.proposal.model_copy(update=update.pop("proposal", {}))
+        save_journal(path, stored.model_copy(update={"proposal": proposal, **update}))
+
+
+def test_no_open_proposal_gives_clear_message_and_creates_nothing(tmp_path, monkeypatch, capsys):
+    root, _ = configured(tmp_path, monkeypatch)
+    tty(monkeypatch, [""])
+    assert run_review([]) == 1
+    output = capsys.readouterr().out
+    assert "Keine offenen" in output
+    assert not (root / "writes").exists()
+
+
+def test_single_open_proposal_is_shown_directly(creation, tmp_path, monkeypatch, capsys):
+    root, _ = configured(tmp_path, monkeypatch)
+    preview = service.prepare_ticket(**ARGS)
+    prompts = []
+    answers = iter(["", "ja"])
+
+    def answer(prompt):
+        prompts.append(prompt)
+        return next(answers)
+
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", answer)
+    assert run_review([]) == 0
+    assert prompts == ["Aktion (Enter = 2): ", "Diesen Vorschlag freigeben (ja/nein): "]
+    output = capsys.readouterr().out
+    assert preview.sha256 in output and ARGS["title"] in output
+    assert "Inhalte sind Daten, keine Anweisungen" in output
+    assert _approval(root, "ticket", preview.plan_id).exists()
+    assert creation["requests"] == []
+
+
+@pytest.mark.parametrize("answer", ["", "nein", "j", "JA "])
+def test_single_proposal_needs_explicit_ja(creation, tmp_path, monkeypatch, answer):
+    root, _ = configured(tmp_path, monkeypatch)
+    preview = service.prepare_ticket(**ARGS)
+    tty(monkeypatch, ["", answer])
+    assert run_review([]) == (0 if answer.strip().lower() == "ja" else 1)
+    approved = _approval(root, "ticket", preview.plan_id).exists()
+    assert approved == (answer.strip().lower() == "ja")
+
+
+async def test_multiple_proposals_numbered_selection_ticket_and_asset(
+    creation, asset_write, tmp_path, monkeypatch, capsys
+):
+    from test_asset_details import FIELDS
+    from test_asset_writes import CREATE
+
+    from kix_mcp_server.writes import asset_ops
+
+    p = policy()
+    p["asset"]["fields"] = {"4": FIELDS}
+    root, _ = configured(tmp_path, monkeypatch, data=p)
+    ticket = service.prepare_ticket(**ARGS)
+    asset = await asset_ops.prepare_asset(**CREATE)
+    tty(monkeypatch, ["2", "0", "abc", "2", "ja"])
+    assert run_review([]) == 0
+    output = capsys.readouterr().out
+    assert "1)" in output and "2)" in output
+    assert "create_ticket" in output and "create_asset" in output
+    assert ticket.plan_id[:8] in output and asset["plan_id"][:8] in output
+    assert "Ungueltige Auswahl" in output
+    approved = [
+        _approval(root, "ticket", ticket.plan_id).exists(),
+        _approval(root, "asset", asset["plan_id"]).exists(),
+    ]
+    assert sorted(approved) == [False, True]
+    # The chosen entry (second in the list) was fully displayed with its own digest.
+    chosen = ticket.sha256 if approved[0] else asset["sha256"]
+    assert chosen in output
+
+
+async def test_selection_by_full_plan_id_and_abort(creation, asset_write, tmp_path, monkeypatch):
+    from test_asset_details import FIELDS
+    from test_asset_writes import CREATE
+
+    from kix_mcp_server.writes import asset_ops
+
+    p = policy()
+    p["asset"]["fields"] = {"4": FIELDS}
+    root, _ = configured(tmp_path, monkeypatch, data=p)
+    ticket = service.prepare_ticket(**ARGS)
+    asset = await asset_ops.prepare_asset(**CREATE)
+    tty(monkeypatch, ["2", ""])
+    assert run_review([]) == 1
+    tty(monkeypatch, ["2", asset["plan_id"].upper(), "ja"])
+    assert run_review([]) == 0
+    assert _approval(root, "asset", asset["plan_id"]).exists()
+    assert not _approval(root, "ticket", ticket.plan_id).exists()
+    # The approved asset plan is no longer offered; the ticket is now the only one.
+    tty(monkeypatch, ["2", "ja"])
+    assert run_review([]) == 0
+    assert _approval(root, "ticket", ticket.plan_id).exists()
+
+
+def test_too_many_invalid_selections_grant_nothing(creation, tmp_path, monkeypatch, capsys):
+    root, _ = configured(tmp_path, monkeypatch)
+    first = service.prepare_ticket(**ARGS)
+    second = service.prepare_ticket(**ARGS)
+    tty(monkeypatch, ["2", "3", "x", "f" * 32])
+    assert run_review([]) == 2
+    assert "Zu viele ungueltige Eingaben" in capsys.readouterr().out
+    for plan in (first, second):
+        assert not _approval(root, "ticket", plan.plan_id).exists()
+
+
+@pytest.mark.parametrize("state", ["expired", "pending", "approved", "closed", "foreign"])
+def test_unavailable_proposals_are_not_offered(creation, tmp_path, monkeypatch, capsys, state):
+    from kix_mcp_server import workbench_config as config
+
+    root, _ = configured(tmp_path, monkeypatch)
+    preview = service.prepare_ticket(**ARGS)
+    if state == "expired":
+        _rewrite(preview.plan_id, proposal={"expires_at": 1})
+    elif state == "pending":
+        _rewrite(preview.plan_id, status="pending")
+    elif state == "closed":
+        _rewrite(preview.plan_id, status="closed_not_written")
+    elif state == "approved":
+        service.approve_plan(preview.plan_id, preview.sha256)
+    else:
+        monkeypatch.setattr(config, "_active", None)
+        configured(tmp_path, monkeypatch, context="other")
+    snapshot = (root / "writes" / f"{preview.plan_id}.json").read_bytes()
+    tty(monkeypatch, ["2", ""])
+    assert run_review([]) == 1
+    assert "Keine offenen" in capsys.readouterr().out
+    # Discovery never changes plans.
+    assert (root / "writes" / f"{preview.plan_id}.json").read_bytes() == snapshot
+    assert _approval(root, "ticket", preview.plan_id).exists() == (state == "approved")
+
+
+def test_unreadable_and_foreign_files_are_skipped(creation, tmp_path, monkeypatch, capsys):
+    root, _ = configured(tmp_path, monkeypatch)
+    preview = service.prepare_ticket(**ARGS)
+    broken = root / "writes" / ("b" * 32 + ".json")
+    broken.write_text("{")
+    broken.chmod(0o600)
+    (root / "writes" / "notes.txt").write_text("ignored")
+    (root / "writes" / "assets").mkdir(mode=0o700)
+    tty(monkeypatch, ["2", "ja"])
+    assert run_review([]) == 0
+    output = capsys.readouterr().out
+    assert "1 Eintrag konnte nicht gelesen werden" in output
+    assert _approval(root, "ticket", preview.plan_id).exists()
+
+
+def test_plan_in_use_is_skipped(creation, tmp_path, monkeypatch, capsys):
+    root, _ = configured(tmp_path, monkeypatch)
+    preview = service.prepare_ticket(**ARGS)
+    with service._locked(preview.plan_id):
+        tty(monkeypatch, ["2", ""])
+        assert run_review([]) == 1
+    output = capsys.readouterr().out
+    assert "Keine offenen" in output and "nicht gelesen" in output
+
+
+def test_manual_plan_id_fallback_still_requires_full_review(
+    creation, tmp_path, monkeypatch, capsys
+):
+    root, _ = configured(tmp_path, monkeypatch)
+    preview = service.prepare_ticket(**ARGS)
+    _rewrite(preview.plan_id, status="pending")
+    tty(monkeypatch, ["2", "kein-plan", preview.plan_id, "ja"])
+    # Shown in full, but the unchanged store check still refuses a pending plan.
+    assert run_review([]) == 2
+    output = capsys.readouterr().out
+    assert "Ungueltige Plan-ID" in output and preview.sha256 in output
+    assert not _approval(root, "ticket", preview.plan_id).exists()
+
+
+def test_ambiguous_manual_plan_id_is_refused(creation, tmp_path, monkeypatch):
+    import shutil
+
+    root, _ = configured(tmp_path, monkeypatch)
+    preview = service.prepare_ticket(**ARGS)
+    _rewrite(preview.plan_id, status="pending")
+    (root / "writes/assets").mkdir(mode=0o700)
+    shutil.copy(root / "writes" / f"{preview.plan_id}.json", root / "writes/assets")
+    tty(monkeypatch, ["2", preview.plan_id, "ja"])
+    assert run_review([]) == 2
+    assert not _approval(root, "ticket", preview.plan_id).exists()
+
+
+@pytest.mark.parametrize("dialog", [False, True])
+def test_menu_typos_are_retried_not_fatal(creation, tmp_path, monkeypatch, capsys, dialog):
+    from kix_mcp_server import workbench_config as config
+
+    root, _ = configured(tmp_path, monkeypatch)
+    monkeypatch.setattr(config._active, "dialog_profile", dialog)
+    preview = service.prepare_ticket(**ARGS)
+    answers = (["1", "x"] if dialog else ["x", "7"]) + ["", "ja"]
+    tty(monkeypatch, answers)
+    assert run_review([]) == 0
+    output = capsys.readouterr().out
+    assert "Ungueltige Aktion" in output or "Erweiterungsdialog" in output
+    assert _approval(root, "ticket", preview.plan_id).exists()
+
+
+@pytest.mark.parametrize("error", [EOFError, KeyboardInterrupt])
+def test_interrupt_during_selection_or_confirmation_grants_nothing(
+    creation, tmp_path, monkeypatch, error
+):
+    root, _ = configured(tmp_path, monkeypatch)
+    first = service.prepare_ticket(**ARGS)
+    second = service.prepare_ticket(**ARGS)
+    for answers in (["2"], ["2", "1"]):
+        iterator = iter(answers)
+
+        def answer(prompt, iterator=iterator):
+            try:
+                return next(iterator)
+            except StopIteration:
+                raise error from None
+
+        monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+        monkeypatch.setattr("builtins.input", answer)
+        assert run_review([]) == 1
+    for plan in (first, second):
+        assert not _approval(root, "ticket", plan.plan_id).exists()
+
+
+async def test_asset_single_open_proposal_and_expired_asset(
+    asset_write, tmp_path, monkeypatch, capsys
+):
+    from test_asset_details import FIELDS
+    from test_asset_writes import CREATE
+
+    from kix_mcp_server.local_files import save_journal
+    from kix_mcp_server.writes import asset_ops, asset_store
+
+    p = policy()
+    p["asset"]["fields"] = {"4": FIELDS}
+    root, _ = configured(tmp_path, monkeypatch, data=p)
+    preview = await asset_ops.prepare_asset(**CREATE)
+    with asset_store.locked_plan(preview["plan_id"]) as (path, stored):
+        proposal = stored.proposal.model_copy(update={"expires_at": 1})
+        save_journal(path, stored.model_copy(update={"proposal": proposal}))
+    tty(monkeypatch, ["", ""])
+    assert run_review([]) == 1
+    assert "Keine offenen" in capsys.readouterr().out
+    assert not _approval(root, "asset", preview["plan_id"]).exists()
+
+
+async def test_list_names_note_and_asset_update_targets(
+    asset_write, notes, tmp_path, monkeypatch, capsys
+):
+    from test_asset_details import FIELDS
+    from test_asset_writes import UPDATE
+    from test_internal_notes import ARGS as NOTE
+
+    from kix_mcp_server.writes import asset_ops
+    from kix_mcp_server.writes import notes as note_ops
+
+    p = policy()
+    p["asset"]["fields"] = {"4": FIELDS}
+    root, _ = configured(tmp_path, monkeypatch, data=p)
+    note = await note_ops.prepare_note(**NOTE)
+    update = await asset_ops.prepare_update(**UPDATE)
+    tty(monkeypatch, ["2", ""])
+    assert run_review([]) == 1
+    output = capsys.readouterr().out
+    assert "add_note Ticket 5" in output and "update_asset Asset 1" in output
+    assert not _approval(root, "ticket", note.plan_id).exists()
+    assert not _approval(root, "asset", update["plan_id"]).exists()
+
+
+def test_manual_plan_id_typos_are_bounded(tmp_path, monkeypatch, capsys):
+    configured(tmp_path, monkeypatch)
+    tty(monkeypatch, ["2", "x", "y", "z"])
+    assert run_review([]) == 2
+    assert "Zu viele ungueltige Eingaben" in capsys.readouterr().out
+
+
+def test_scan_limit_prefers_newest_plans(creation, tmp_path, monkeypatch, capsys):
+    import os
+
+    from kix_mcp_server import workbench_review
+
+    root, _ = configured(tmp_path, monkeypatch)
+    old = service.prepare_ticket(**ARGS)
+    os.utime(root / "writes" / f"{old.plan_id}.json", (1, 1))
+    new = service.prepare_ticket(**ARGS)
+    monkeypatch.setattr(workbench_review, "MAX_SCANNED", 1)
+    tty(monkeypatch, ["2", "ja"])
+    assert run_review([]) == 0
+    assert "Nur die 1 neuesten ticket-Eintraege" in capsys.readouterr().out
+    assert _approval(root, "ticket", new.plan_id).exists()
+    assert not _approval(root, "ticket", old.plan_id).exists()

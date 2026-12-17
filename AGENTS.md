@@ -610,3 +610,15 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   link_object ergänzen; keine Schreibfreiheit behaupten. Richtungsnamen nur in gesondertem E2.
 - Selbstlinks/fremde Paare/unsortierte oder doppelte Seiten abweisen, Ziel403/404 unavailable,
   401/andere Fehler abbrechen. Technische Richtung nicht als Abhängigkeit deuten. Keine Writes (F).
+
+
+## Vereinfachte lokale Freigabe im Helfer
+
+- Enter/2 öffnet die Vorschlagsprüfung. Der Helfer findet offline offene Ticket-/Asset-Pläne
+  der aktiven local_binding über bestehende Store-Locks und Bindungsprüfungen; abgelaufene,
+  freigegebene, pending/abgeschlossene, gesperrte oder fremde Pläne nicht anbieten, nichts ändern.
+- Einer: sofort vollständige Anzeige; mehrere: Kurzliste nur aus IDs/Operation/Ablaufzeit,
+  Auswahl per Nummer oder Plan-ID; keiner: Meldung, manuelle Plan-ID bleibt Fallback.
+- Freigabe bleibt lokal, interaktiv, nach vollständiger Anzeige mit SHA-256 und ausdrücklichem
+  ja; Store prüft Bindung/Frist/Status/Digest unter Plansperre erneut. Kein Enter-Default für ja,
+  keine MCP-/HTTP-/automatische Freigabe. Tippfehler: Hinweis, höchstens drei Versuche.

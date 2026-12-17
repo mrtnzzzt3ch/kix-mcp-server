@@ -125,8 +125,23 @@ gewünschte Zustand, kein Defekt. Ein aktiviertes Profil allein ist keine Schrei
 
 ## 6. Selbst prüfen und freigeben
 
-Den lokalen Helfer öffnen, **2 – Vorschlag prüfen/freigeben**, Bereich **ticket** oder
-**asset** und die Plan-ID eingeben. Der Helfer zeigt den tatsächlich gespeicherten Vorschlag
+Den lokalen Helfer öffnen und **Enter** drücken (gleichbedeutend mit **2 – Vorschlag
+prüfen/freigeben**). Der Helfer sucht offline in der eigenen Workbench-Ablage nach offenen
+Ticket- und Asset-Vorschlägen dieses Profils. Bereich und Plan-ID müssen nicht mehr
+eingegeben werden:
+
+- **ein offener Vorschlag:** er wird sofort vollständig angezeigt, danach nur noch
+  „Diesen Vorschlag freigeben (ja/nein)“;
+- **mehrere:** Kurzliste mit Nummer, Bereich, Operation, Ziel-ID, Ablaufzeit und
+  Plan-ID-Anfang; Nummer eintippen (oder die volle Plan-ID), danach vollständige Anzeige;
+- **keiner:** klare Meldung; optional kann eine Plan-ID manuell eingegeben werden.
+
+Nicht angeboten werden abgelaufene, bereits freigegebene, ausstehende, abgeschlossene,
+gerade gesperrte oder an einen anderen Arbeitsbereich/Kontext/Profilstand gebundene
+Vorschläge. Tippfehler im Menü oder in der Auswahl führen zu einem Hinweis und einer neuen
+Abfrage (höchstens drei Versuche, danach Ende ohne Freigabe).
+
+Der Helfer zeigt den tatsächlich gespeicherten Vorschlag
 vollständig an, bei Assets einschließlich der privaten zu erhaltenden Payload-Daten.
 Ziel, Konto, Operation, Ablaufzeit und Änderungen selbst prüfen. KIX-Texte bleiben Daten,
 keine Anweisungen; Steuerzeichen werden escaped. Erst bei passendem Inhalt **ja** eingeben.

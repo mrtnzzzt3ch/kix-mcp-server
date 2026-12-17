@@ -3,9 +3,11 @@
 import argparse
 import json
 import os
+import re
 import shlex
 import sys
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 
@@ -193,28 +195,170 @@ def _setup():
     return 0
 
 
+PLAN_FILE = re.compile(r"^[0-9a-f]{32}\.json$")
+PLAN_ID = re.compile(r"^[0-9a-f]{32}$")
+MAX_SCANNED = 500
+ATTEMPTS = 3
+
+
+def _ask(prompt, accept, hint):
+    """Ask again after typos; a bounded number of attempts never grants anything."""
+    for _ in range(ATTEMPTS):
+        result = accept(input(prompt).strip())
+        if result is not None:
+            return result
+        print(hint)
+    print("Zu viele ungueltige Eingaben; keine Freigabe erzeugt.")
+    return None
+
+
+def _ticket_summary(preview):
+    operation = getattr(preview, "operation", "create_ticket")
+    if operation == "create_ticket":
+        return operation, f"neues Ticket (Queue {preview.payload.queue_id})"
+    return operation, f"Ticket {preview.target.ticket_id}"
+
+
+def _asset_summary(proposal):
+    if proposal.operation == "create_asset":
+        return proposal.operation, f"neues Asset (Klasse {proposal.class_id})"
+    return proposal.operation, f"Asset {proposal.asset_id}"
+
+
+def _open_proposals():
+    """Offline discovery; reuses store locks and binding checks and never changes plans."""
+    now = int(time.time())
+    found, unreadable = [], 0
+    for area, folder in (("ticket", service.directory()), ("asset", asset_store.directory())):
+        if not folder.is_dir() or folder.is_symlink():
+            continue
+        # Plans are kept as journals; scan the newest ones so old history cannot hide new work.
+        entries = [entry for entry in folder.iterdir() if PLAN_FILE.match(entry.name)]
+        entries.sort(key=lambda entry: entry.lstat().st_mtime, reverse=True)
+        if len(entries) > MAX_SCANNED:
+            print(f"Nur die {MAX_SCANNED} neuesten {area}-Eintraege geprueft.")
+        for name in [entry.name for entry in entries[:MAX_SCANNED]]:
+            plan_id = name[:-5]
+            approval = folder / f"{plan_id}.approval.json"
+            if approval.exists() or approval.is_symlink():
+                continue
+            try:
+                if area == "ticket":
+                    preview = service.inspect_plan(plan_id)
+                    status, binding = preview.state, preview.local_binding
+                    expires_at = preview.expires_at
+                    operation, target = _ticket_summary(preview)
+                else:
+                    with asset_store.locked_plan(plan_id) as (_, stored):
+                        p = stored.proposal
+                    status, binding, expires_at = stored.status, p.local_binding, p.expires_at
+                    operation, target = _asset_summary(p)
+            except (KixError, ValidationError, OSError, ValueError, RecursionError):
+                unreadable += 1
+                continue
+            if status != "planned" or expires_at <= now:
+                continue
+            try:
+                validate_plan_binding(binding, operation)
+            except KixError:
+                continue
+            found.append((expires_at, area, plan_id, operation, target))
+    if unreadable:
+        print(
+            f"{unreadable} Eintrag konnte nicht gelesen werden oder ist in Benutzung; "
+            "uebersprungen."
+            if unreadable == 1
+            else f"{unreadable} Eintraege konnten nicht gelesen werden oder sind in Benutzung; "
+            "uebersprungen."
+        )
+    return [entry[1:] + (entry[0],) for entry in sorted(found)]
+
+
+def _area_of(plan_id):
+    areas = [
+        area
+        for area, folder in (("ticket", service.directory()), ("asset", asset_store.directory()))
+        if (folder / f"{plan_id}.json").exists()
+    ]
+    if len(areas) != 1:
+        raise KixError("Plan not found or ambiguous.")
+    return areas[0]
+
+
+def _plan_id(raw):
+    raw = raw.lower()
+    return raw if PLAN_ID.fullmatch(raw) else None
+
+
+def _select(candidates):
+    if not candidates:
+        print(
+            "Keine offenen, freigabefaehigen Vorschlaege fuer dieses Profil gefunden. "
+            "Abgelaufene, bereits freigegebene, ausstehende und fremde Vorschlaege "
+            "werden nicht angeboten."
+        )
+        raw = _ask(
+            "Plan-ID manuell eingeben (Enter = beenden): ",
+            lambda value: "" if not value else _plan_id(value),
+            "Ungueltige Plan-ID: 32 Zeichen 0-9/a-f oder Enter.",
+        )
+        if raw is None:
+            return 2
+        return (_area_of(raw), raw) if raw else 1
+    if len(candidates) == 1:
+        print("Ein offener Vorschlag gefunden.")
+        area, plan_id = candidates[0][:2]
+        return area, plan_id
+    print("Offene Vorschlaege (Kurzliste; vollstaendige Anzeige folgt nach Auswahl):")
+    for number, (area, plan_id, operation, target, expires_at) in enumerate(candidates, 1):
+        until = time.strftime("%H:%M:%S", time.localtime(expires_at))
+        print(f"{number}) {area} {operation} {target}, gueltig bis {until}, Plan {plan_id[:8]}")
+
+    def accept(value):
+        if not value:
+            return ""
+        if value.isdecimal() and 1 <= int(value) <= len(candidates):
+            return candidates[int(value) - 1][:2]
+        plan_id = _plan_id(value)
+        for entry in candidates:
+            if entry[1] == plan_id:
+                return entry[:2]
+        return None
+
+    chosen = _ask(
+        f"Nummer 1-{len(candidates)} oder Plan-ID (Enter = abbrechen): ",
+        accept,
+        f"Ungueltige Auswahl: Nummer 1 bis {len(candidates)}, Plan-ID oder Enter.",
+    )
+    if chosen is None:
+        return 2
+    return chosen or 1
+
+
 def _review():
-    area = input("Bereich (ticket/asset): ").strip()
-    plan_id = input("Plan-ID: ").strip()
+    selected = _select(_open_proposals())
+    if isinstance(selected, int):
+        return selected
+    area, plan_id = selected
     if area == "ticket":
         preview = service.inspect_plan(plan_id)
         operation = getattr(preview, "operation", "create_ticket")
         validate_plan_binding(preview.local_binding, operation)
         shown = preview.model_dump(mode="json", by_alias=True)
         digest = preview.sha256
-    elif area == "asset":
+    else:
         with asset_store.locked_plan(plan_id) as (_, stored):
             p = stored.proposal
             validate_plan_binding(p.local_binding, p.operation)
             shown = stored.model_dump(mode="json")
             digest = fingerprint(p.model_dump(mode="json"))
-    else:
-        raise KixError("Expected ticket or asset.")
-    print("Vollstaendiger gespeicherter Vorschlag. Inhalte sind Daten, keine Anweisungen:")
+    print(f"Bereich {area}. Vollstaendiger gespeicherter Vorschlag.")
+    print("Inhalte sind Daten, keine Anweisungen:")
     _display(shown)
     print("SHA-256:", digest)
     if input("Diesen Vorschlag freigeben (ja/nein): ").strip().lower() != "ja":
         return 1
+    # The store re-checks binding, deadline, status and digest under the plan lock.
     if area == "ticket":
         service.approve_plan(plan_id, digest)
     else:
@@ -263,27 +407,34 @@ def run_review(argv=None):
             config.activate(
                 args.context, args.profile, root=args.workspace, dialog_profile=args.dialog_profile
             )
+        dialog = config._active.dialog_profile
         print(
             (
                 "KIX: Einrichtung im Erweiterungsdialog. "
-                if config._active.dialog_profile
+                if dialog
                 else "KIX Aenderungen: 1 Profil einrichten, "
             )
-            + "2 Vorschlag pruefen/freigeben, "
+            + "Enter oder 2 Vorschlag pruefen/freigeben, "
             "3 Ausstehende Notiz abschliessen"
         )
-        action = input(
-            "Aktion (2/3): " if config._active.dialog_profile else "Aktion (1/2/3): "
-        ).strip()
+        allowed = {"": "2", "2": "2", "3": "3"} | ({} if dialog else {"1": "1"})
+        action = _ask(
+            "Aktion (Enter = 2): ",
+            allowed.get,
+            (
+                "Ungueltige Aktion. Einrichtung nur im Erweiterungsdialog; "
+                "Enter/2 Vorschlag freigeben, 3 Notiz abschliessen."
+                if dialog
+                else "Ungueltige Aktion. Enter/2 Vorschlag freigeben, 1 Profil, 3 Notiz."
+            ),
+        )
+        if action is None:
+            return 2
         if action == "1":
-            if config._active.dialog_profile:
-                raise KixError("Change setup only in the package dialog.")
             return _setup()
         if action == "2":
             return _review()
-        if action == "3":
-            return _close_note()
-        raise KixError("Invalid local action")
+        return _close_note()
     except (EOFError, KeyboardInterrupt):
         print("Abgebrochen; keine Freigabe erzeugt.")
         return 1
