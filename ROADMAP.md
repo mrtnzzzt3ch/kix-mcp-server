@@ -112,7 +112,12 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
     `kix_list_asset_relations` für bestehende ConfigItem–ConfigItem-Links, technische
     Richtung und unveränderter Typname; [Entwurf](docs/superpowers/specs/2026-12-17-asset-relations-design.md),
     [Plan](docs/superpowers/plans/2026-12-17-asset-relations.md). Neu belegt: Linksuche kann
-    `link_object` ergänzen, /links/types kann `link_type` ergänzen. Kein Live-Nachweis.
+    `link_object` ergänzen, /links/types kann `link_type` ergänzen.
+  - [ ] E1 live (17.12.2026): Modul-Gating und Argumentprüfung per echtem STDIO bestätigt;
+    Linkauflösung, Filterwirkung, offset > 0, 404-Pfad und `link_object`-Nebenwirkung noch
+    nicht live geprüft (Blocker: Proxy bei `trust_env=False`, HTTP 401 mit veralteter
+    Leserkonfiguration). Offene Entscheidung zu einer standardmäßig abgeschalteten
+    Proxy-Option; [Nachweis](docs/integration-validation.md#live-test-auf-dem-betreiber-testsystem-17122026).
   - [ ] **E2:** Linktypen/Richtungsnamen und zulässige Paare nur mit eigenem Gate und
     Betreiberprüfung der belegten INSERT-Nebenwirkung von GET /links/types.
 - [ ] **F – Asset-Beziehungen schreiben (vorgeschlagen, nach E):** eigener deaktivierter
