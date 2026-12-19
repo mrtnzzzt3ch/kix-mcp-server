@@ -71,7 +71,8 @@ Runtime-Lock. Er benötigt normalerweise Netzwerk für Registry-Metadaten; bei v
 gefülltem Cache ist `scripts/build_desktop_bundle.py --offline` möglich. Die Prüfung lädt das offizielle, commit- und
 SHA-256-gepinnte MCPB-Schema, installiert nur das gesperrte Paketprojekt und prüft echte
 STDIO-Discovery sowie `server_info`. Sie ruft KIX nicht auf und installiert nicht in Claude.
-Normaler Build: `dist/kix-mcp-server-0.34.0.mcpb` samt Prüfsumme.
+Normaler Build: `dist/kix-mcp-server-<Version>.mcpb` samt Prüfsumme (z.B. `dist/kix-mcp-server-0.37.0.mcpb`).
+Build und Paketprüfung laufen auch unter Linux x86_64 (geprüft 19.12.2026 mit v0.37.0).
 Der Check startet zusätzlich einen synthetisch konfigurierten Writer im selben Paket und
 prüft den review-only Helfer über ein echtes Terminal-Pseudogerät. Er kontaktiert KIX nicht.
 Mit `--kind writer` kann der separate Legacy-Writer weiterhin gezielt gebaut/geprüft werden. Das Paket enthält das Core-Wheel,

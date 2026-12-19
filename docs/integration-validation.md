@@ -358,3 +358,48 @@ Lokal: locked Sync, Ruff, Format, 1.652 synthetische Tests und 100 Prozent State
 und Branch-Coverage; zwei bekannte Authlib-Warnungen. Core-/Adapter-Build,
 Distributionsgrenze, isoliert installierter Core mit echtem STDIO und synthetischer
 CLI-Freigabe sowie gebautes und geprüftes MCPB erfolgreich. Keine Live-KIX-Prüfung.
+
+## Linux-Betreiberabnahme L2 (19.12.2026)
+
+Stufe L2 aus dem [Plan](superpowers/plans/2026-12-17-linux-abnahme.md): eigene Wegwerf-VM
+(Ubuntu 24.04 LTS Cloud-Image, x86_64, 2 vCPU, 4 GB RAM), Release-Tag **v0.37.0**
+(`9e832343d4084e828dc4740c4aed02839adf4b0a`), Betreiber-Testsystem wie am 17.12.2026.
+Hostname, Konten und Objektkennungen werden wie in den übrigen Einträgen nicht aufgeführt.
+
+- **Installation ohne Dev-Paket:** uv 0.14.0 per offiziellem Installer, Python 3.13 von uv,
+  `git clone --depth 1 --branch v0.37.0`, `uv sync --locked --no-dev` ohne Befund.
+- **Lesekonfiguration:** private `.env` (Ordner 700, Datei 600), Passwort verdeckt per
+  `read -s` erfasst. `kix-cmdb check-setup --live` aus dem Konfigurationsordner:
+  - zunächst `possible_http_gateway_denial` – korrekt erkannt: Der vorgeschaltete Reverse-Proxy
+    beschränkte den API-Namen per IP-Zugriffsliste an der Location auf eine andere Quelladresse
+    (Proxy-Protokoll `access forbidden by rule`). Nach befristeter Zulassung der Test-VM:
+  - `read_blocked` / Anmeldung abgelehnt – Tippfehler beim langen Passwort an der seriellen
+    Konsole (kein Einfügen möglich). Nach erneuter Eingabe per SSH (Einfügen) **authenticated true**.
+- **STDIO-Discovery** mit realem Prozess (`fastmcp`-Client, `StdioTransport`, Arbeitsordner =
+  Konfigurationsordner, `KIX_MCP_MODULES` ungesetzt): **47 Werkzeuge**, `server_info`
+  0.37.0 ready/stdio, `kix_check_connection` ok und authentifiziert (fünf Endpunkte HTTP 200).
+- **Lesewerkzeuge live:** `kix_list_tickets` (5), `kix_list_assets` (2),
+  `kix_list_ticket_asset_links` für fünf Tickets ohne Fehler, jeweils 0 Verknüpfungen. Gegenprobe
+  über Desktop 0.36.0 (`kix_list_asset_ticket_links`): Das Testsystem enthält derzeit keine
+  Ticket–Asset-Verknüpfung; der Positivfall bleibt offen. Das opt-in-Modul `asset_links`
+  (`kix_list_asset_relations`, E1) war nicht aktiviert und wurde hier **nicht** geprüft.
+- **Schreiben mit unabhängiger CLI-Freigabe:** vorhandene private `.env.write` des Betreibers
+  per `scp` übertragen (nur Ticketanlage konfiguriert). `KIX_WRITE_ENABLED` stand auf `false`
+  und wurde nur für den Test auf der VM eingeschaltet. `kix_prepare_ticket` → Vorschau
+  geprüft (Testsystem, eigenes Schreibkonto, interne Notiz, `CustomerVisible` 0,
+  `DoNotSendEmail` 1, `NoAgentNotify` 1) → Betreiber: `kix-write approve --plan-id … --sha256 …`
+  (`approved: true`) → `kix_create_ticket`: neue Ticket-ID, `replayed false`. Rücklesen über
+  `kix_get_ticket`: Titel, Queue, Status, Priorität und Typ wie geplant.
+- **MCPB unter Linux:** `scripts/build_desktop_bundle.py` und `scripts/check_desktop_bundle.py`
+  laufen auch unter Linux x86_64 erfolgreich (Schema, Allowlist, gesperrte Laufzeit, echtes
+  STDIO, synthetischer Writer-Helfer). Linux-Build: 194.108 Byte, SHA-256
+  `4e4f2bfe109db780353f1f8add11d1ee1a55a62cc006976ec689048c5eedb3b1`.
+
+Doku-Befunde aus der Abnahme sind in [Native Einrichtung](native-installation.md)
+eingearbeitet: Variablenname `KIX_BASE_URL`, dotenv relativ zum Arbeitsverzeichnis,
+verdeckte Passworteingabe und SSH statt Konsole, Gateway-Block durch Proxy-Zugriffslisten,
+Schreib-Hauptschalter und Pflichtwerte der Ticketanlage, `kix-write approve` ohne
+zusätzliche **ja**-Abfrage.
+
+Offen: L3 (realer MCP-Client unter Linux), E1 `asset_links` live, Positivfall für
+Ticket–Asset-Verknüpfungen, Notiz- und Asset-Schreiben unter Linux.

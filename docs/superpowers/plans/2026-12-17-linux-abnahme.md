@@ -1,5 +1,11 @@
 # Plan: Linux-Betreiberabnahme (Entwurf 17.12.2026)
 
+**Stand 19.12.2026:** L2 abgeschlossen
+([Nachweis](../../integration-validation.md#linux-betreiberabnahme-l2-19122026));
+Entscheidung 1: neue Wegwerf-VM. L1 entfällt als eigener Lauf (durch L2 abgedeckt).
+Abweichungen: Passwort per SSH eingefügt statt an der seriellen Konsole getippt;
+`kix-write approve` statt **ja**-Abfrage. L3 offen.
+
 Ziel aus der [Roadmap](../../../ROADMAP.md): Erstinstallation ohne Dev-Paket, echte
 STDIO-Discovery und Tool-Aufrufe sowie eine unabhängige CLI-Freigabe unter **Linux**
 praktisch nachweisen, getrennt von der vorhandenen Ubuntu-CI. Die Bedienung übernimmt
