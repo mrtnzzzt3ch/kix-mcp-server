@@ -14,7 +14,7 @@ class ModuleConfigurationError(ValueError):
 
 class ModuleSettings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
-    modules: tuple[ModuleName, ...] = Field(default=DEFAULT_MODULES, max_length=16)
+    modules: tuple[ModuleName, ...] = Field(default=DEFAULT_MODULES, max_length=17)
 
     @field_validator("modules")
     @classmethod

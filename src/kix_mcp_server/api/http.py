@@ -56,7 +56,7 @@ async def request_json(
                         "KIX resource not found or not visible to this user.", response.status_code
                     )
                 raise KixError(f"Unexpected KIX HTTP status: {response.status_code}.")
-            if expected == 204:
+            if response.status_code == 204:
                 return {}
             encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
             if encoding not in ("", "identity"):

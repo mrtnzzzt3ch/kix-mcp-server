@@ -24,6 +24,7 @@ kix-workbench = "kix_mcp_server.workbench_review:run_review"
 kix-seed = "kix_mcp_server.seed.cli:main"
 kix-write = "kix_mcp_server.writes.cli:main"
 kix-asset-write = "kix_mcp_server.writes.asset_cli:main"
+kix-link-write = "kix_mcp_server.writes.link_cli:main"
 kix-cmdb = "kix_mcp_server.cmdb_intake:main"
 
 [dependency-groups]

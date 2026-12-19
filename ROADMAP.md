@@ -10,6 +10,10 @@ nur gelesen. Reihenfolge:
 
 1. [ ] **Verknüpfungen schreiben (F, mit E2 soweit nötig):** Ticket–Asset und Asset–Asset
    anlegen und lösen, gebunden an Quelle, Ziel, Typ und Richtung; vorher E1 live prüfen.
+   - [x] F1 implementiert (opt-in `link_writes`, [Bedienung](docs/link-writes.md)),
+     synthetisch getestet, 100 % Coverage.
+   - [ ] F1 live auf dem Testsystem: anlegen, Duplikat, entfernen; danach Release.
+   - [ ] Workbench-Helfer und Desktop-Paket für F1.
 2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben (Entwurf PR #4 auf main
    neu aufsetzen; offene Betreiberentscheidungen dort).
 3. [ ] **Ticketfelder ändern:** Queue, Priorität, Typ, Verantwortlicher/Besitzer – eigener

@@ -151,7 +151,15 @@ MODULE_TOOLS = {
     "asset_create": ["kix_validate_asset", "kix_prepare_asset", "kix_create_asset"],
     "asset_update": ["kix_validate_asset_update", "kix_prepare_asset_update", "kix_update_asset"],
 }
-OPT_IN_MODULE_TOOLS = {"asset_links": ["kix_list_asset_relations"]}
+OPT_IN_MODULE_TOOLS = {
+    "asset_links": ["kix_list_asset_relations"],
+    "link_writes": [
+        "kix_prepare_link",
+        "kix_create_link",
+        "kix_prepare_link_removal",
+        "kix_remove_link",
+    ],
+}
 
 
 async def test_opt_in_modules_only_with_explicit_selection():
@@ -160,7 +168,7 @@ async def test_opt_in_modules_only_with_explicit_selection():
         assert not set(tools) & set(defaults)
         assert await names(modules=(module,)) == ["server_info", *tools]
     every = tuple(MODULE_TOOLS) + tuple(OPT_IN_MODULE_TOOLS)
-    assert len(every) == 16 and len(await names(modules=every)) == len(defaults) + 1
+    assert len(every) == 17 and len(await names(modules=every)) == len(defaults) + 5
 
 
 @pytest.mark.parametrize("module", MODULE_TOOLS)
@@ -205,7 +213,7 @@ def test_registry_is_complete_and_settings_are_frozen():
     assert {g.name for g in TOOL_GROUPS} == set(DEFAULT_MODULES) | set(OPT_IN_MODULE_TOOLS)
     assert not set(DEFAULT_MODULES) & set(OPT_IN_MODULE_TOOLS)
     all_tools = [name for group in TOOL_GROUPS for name in group.tools]
-    assert len(all_tools) == len(set(all_tools)) == 47
+    assert len(all_tools) == len(set(all_tools)) == 51
     defaults = [name for g in TOOL_GROUPS if g.name in DEFAULT_MODULES for name in g.tools]
     assert len(defaults) == 46
     with pytest.raises(ValidationError):
