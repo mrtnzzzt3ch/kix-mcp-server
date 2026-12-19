@@ -420,3 +420,21 @@ DELETE). Ohne READ auf `/links` scheiterte die Vorschau erwartungsgemäß mit Re
 - Live bestätigt: `POST /links` liefert `LinkID`; `DELETE /links/{LinkID}` erfolgreich.
   Nur synthetisch: Asset–Asset, veraltete LinkID, unklarer Ausgang.
 
+
+## D2b Kontaktreferenzen schreiben live (19.12.2026)
+
+Testsystem wie oben, Linux-Client über STDIO, Schreibkonto mit zusätzlichem READ auf
+`/contacts`. Ziel: Standardfeld „Assigned Contact“ (`SectionOwner.OwnerContact`) der Klasse
+Computer, CountMax 25, im Testasset bisher leer.
+
+- Erster Versuch ohne Katalogprofil: Vorschau blockiert („not approved in the bound catalog
+  policy“), weil das Update den erhaltenen Katalogwert „Type“ mitsendet und D1 auch erhaltene
+  Werte prüft. Nach Eintrag genau dieses Werts in `KIX_WRITE_ASSET_CHOICE_FIELDS` lief die
+  Vorschau. Betreiberhinweis: Für Updates braucht jedes gesetzte Katalogfeld des Assets ein
+  Writer-Profil, auch wenn es nicht geändert wird.
+- `kix_prepare_asset_update` mit `{"contact_ids": [2, 3]}`: `contact_changes` vorher
+  `missing`, nachher beide Kontakte mit ValidID 1; lokale Freigabe mit `kix-asset-write
+  approve`; `kix_update_asset`: neue Version, `replayed false`, Rückprüfung bestanden.
+- Live bestätigt: mehrwertiges Contact-Feld als Liste schreiben, Kontaktprüfung per
+  `GET /contacts/{id}` im Writer-Konto. Nur synthetisch: ungültige, nicht lesbare oder nicht
+  freigegebene Kontakte, Drift zwischen Vorschau und POST, 40-Referenzen-Grenze.

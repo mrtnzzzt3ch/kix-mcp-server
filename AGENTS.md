@@ -666,7 +666,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   dem Request; Rücklesen; unklarer Ausgang sperrt ohne Wiederholung.
 - Workbench/Desktop-Paket noch nicht unterstützt (Settings lehnen aktive Workbench ab).
 
-## Kontaktreferenzen schreiben D2b (verdrahtet, Release nach Live-Test)
+## Kontaktreferenzen schreiben D2b (live getestet 19.12.2026)
 
 - Contact-Blätter ohne Sub unter einfachen Dummy-Gruppen, CountMax 1 ({contact_id}) oder
   2–25 ({contact_ids}, vollständige eindeutige Liste, ersetzt); max. 40 Referenzen je Asset.
