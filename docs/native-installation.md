@@ -54,11 +54,30 @@ mkdir -p "$HOME/.config/kix-mcp-server"
 chmod 700 "$HOME/.config/kix-mcp-server"
 ```
 
-Im privaten Konfigurationsordner `.env` mit HTTPS-Adresse bis `/api/v1`,
+Im privaten Konfigurationsordner `.env` mit `KIX_BASE_URL` (HTTPS-Adresse bis `/api/v1`),
 `KIX_USERNAME` und `KIX_PASSWORD` lokal erstellen; vorhandene Dateien nicht überschreiben.
 `chmod 600 .env` im richtigen Ordner ausführen. Keine Secrets in Chat, Shellargumenten
 oder Git. TLS-Verifikation bleibt aktiv; bei privaten Zertifikaten die Vertrauenskette
 korrekt einrichten, keine Verifikation abschalten.
+
+`.env` und `.env.write` werden **relativ zum aktuellen Arbeitsverzeichnis** gelesen.
+Befehle wie `kix-cmdb check-setup` und die Freigabe-CLIs deshalb aus dem privaten
+Konfigurationsordner starten (`cd "$HOME/.config/kix-mcp-server"`), sonst fehlt die
+Konfiguration. Das Passwort lässt sich ohne Shellargument und ohne Verlaufseintrag
+verdeckt abfragen:
+
+```sh
+cd "$HOME/.config/kix-mcp-server"
+read -rp 'KIX-Leser Benutzername: ' U && read -rsp 'KIX-Leser Passwort: ' P && echo
+printf 'KIX_BASE_URL=https://kix.example.invalid/api/v1\nKIX_USERNAME=%s\nKIX_PASSWORD=%s\n' "$U" "$P" > .env
+unset U P; chmod 600 .env
+```
+
+Lange Passwörter nicht an einer seriellen oder Web-Konsole einer VM blind abtippen, wenn
+dort kein Einfügen möglich ist: Tippfehler zeigen sich erst als Anmeldefehler. Besser per
+SSH vom eigenen Rechner auf die Maschine gehen und das Passwort an der verdeckten Abfrage
+einfügen. Eine vorhandene private `.env.write` kann per `scp` übertragen werden, ohne dass
+Werte angezeigt werden.
 
 Einen privaten Launcher `start-kix.sh` mit **eigenen absoluten Pfaden** erstellen:
 
@@ -95,11 +114,23 @@ feste Endpunkte. Erfolg beweist keine Writer-/Einzelobjektrechte.
 [Fehlerhilfe](connection-diagnostics.md): absolute Pfade, Ausführbarkeit, Arbeitsverzeichnis,
 DNS, Zertifikate und redigierte Fehlermeldung prüfen, keine Rohlogs mit Secrets teilen.
 
+Meldet `check-setup --live` `possible_http_gateway_denial`, liegt der Block meist vor KIX:
+Ein Reverse-Proxy (z.B. nginx auf der Firewall) kann den API-Namen per IP-Zugriffsliste
+auf bestimmte Quelladressen beschränken – auch an einer einzelnen Location statt am Server.
+Das Proxy-Fehlerprotokoll zeigt dann `access forbidden by rule` mit der Quelladresse. Neue
+Rechner müssen dort gezielt (und bei Testmaschinen befristet) zugelassen werden.
+
 ## 4. Optionaler Writer und unabhängige Freigabe
 
 [CLI-Writer](write-setup.md) mit separater privater `.env.write` im festen Arbeitsordner
 konfigurieren. Nur konkret benötigte Operationen und geprüfte Klassen/Felder/Status erlauben.
 Schreibfähige Prozesse nicht mit dem rein lesenden `KIX_MCP_CONTEXT_DIR` kombinieren.
+Der Hauptschalter `KIX_WRITE_ENABLED` steht standardmäßig auf `false`; ohne `true` meldet
+`kix_prepare_ticket` „MCP ticket writing is disabled locally.“ Nach einem Test wieder auf
+`false` setzen. Neben Zugangsdaten verlangt die Ticketanlage
+`KIX_WRITE_NOTE_CHANNEL_ID`, `KIX_WRITE_AGENT_SENDER_TYPE_ID` sowie die Zulassungslisten
+`KIX_WRITE_ALLOWED_QUEUE_IDS`, `…_STATE_IDS`, `…_PRIORITY_IDS` und `…_TYPE_IDS`
+([Einrichtung](write-setup.md)).
 
 Assetvorschläge außerhalb des MCP-Clients im Terminal mit dem installierten CLI prüfen:
 
@@ -111,7 +142,9 @@ cd /home/USER/.config/kix-mcp-server
 
 Die CLI-Syntax und tatsächliche vollständige Vorschau prüfen; Freigabe bleibt eine
 unabhängige menschliche Einzelentscheidung. Erst danach das passende MCP-Ausführungstool.
-Für Tickets analog `kix-write`. Kein automatisches Freigeben und kein macOS-`.command`
+Für Tickets analog `kix-write`. `kix-write approve` fragt nicht zusätzlich nach **ja**:
+Die Freigabe ist das bewusste Ausführen des Befehls mit Plan-ID und SHA-256 nach `show`.
+Pläne verfallen nach 15 Minuten. Kein automatisches Freigeben und kein macOS-`.command`
 erforderlich. Private Pläne/Freigaben/Pending behalten; unklare Ergebnisse nicht wiederholen.
 
 ## 5. Updates und Rückweg
@@ -128,6 +161,10 @@ Automatisierte Ubuntu-/macOS-Prüfungen sind getrennt von nativer Erstinstallati
 realem MCP-Client, GUI und KIX zu betrachten. Der lokale Entwicklungsrechner ist macOS;
 kein erreichbarer Linux-Docker-Daemon für einen zusätzlichen lokalen Erstinstallationslauf.
 Tatsächliche CI-Ergebnisse siehe [Integrationsnachweis](integration-validation.md).
+Native Erstinstallation, Live-Lesen und eine freigegebene Ticketanlage unter Ubuntu 24.04
+wurden am 19.12.2026 mit v0.37.0 nachgewiesen
+([Linux-Abnahme L2](integration-validation.md#linux-betreiberabnahme-l2-19122026));
+ein realer MCP-Client unter Linux (L3) steht noch aus.
 
 
 Für0.31 ist die automatisierte installierte Core-Runtime ohne Dev-Paket auf Ubuntu und

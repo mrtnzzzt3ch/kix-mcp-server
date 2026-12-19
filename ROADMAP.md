@@ -1,5 +1,16 @@
 # Roadmap
 
+## Linux-Betreiberabnahme L2 (19.12.2026)
+
+- [x] Native Erstinstallation v0.37.0 ohne Dev-Paket auf eigener Ubuntu-24.04-VM,
+  `check-setup --live`, echte STDIO-Discovery (47 Werkzeuge), Lesewerkzeuge live und eine
+  freigegebene Ticketanlage über `kix-write approve`;
+  [Nachweis](docs/integration-validation.md#linux-betreiberabnahme-l2-19122026).
+- [x] Doku-Befunde in die [native Einrichtung](docs/native-installation.md) übernommen.
+- [ ] L3: Abruf aus einem realen MCP-Client unter Linux.
+- [ ] E1 `asset_links` live und Positivfall Ticket–Asset-Verknüpfung (Testsystem hat
+  derzeit keine Verknüpfungen).
+
 ## Einfachere lokale Freigabe und Asset-Beziehungen E1 0.37 (17.12.2026)
 
 - [x] Helfer findet offene Ticket- und Asset-Vorschläge des aktiven Profils selbst;
@@ -78,7 +89,8 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
   Entwicklungsabhängigkeiten, private Konfiguration, absolute Startpfade/Arbeitsverzeichnis,
   generischen STDIO-Client, Modulauswahl, Diagnose, Updates und unabhängige Freigabe-CLI.
   Einstieg aus README und Installationsanleitung verlinken.
-- [ ] Native Erstinstallation und STDIO-Discovery/Tool-Aufrufe auf Linux nachweisen;
+- [x] Native Erstinstallation und STDIO-Discovery/Tool-Aufrufe auf Linux nachweisen
+  (L2 am 19.12.2026, realer Client L3 offen);
   lokale Diagnose ohne KIX und synthetische CLI-Freigaben einschließen.
   Ubuntu-CI, native Erstinstallation, GUI-Integration und Live-KIX separat ausweisen.
 - [x] **A – CMDB-Struktur entdecken (0.31 implementiert):** Klassen und Deployment-/Incident-
