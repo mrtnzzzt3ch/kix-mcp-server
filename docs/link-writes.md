@@ -52,8 +52,19 @@ Desktop-Paket unterstützen F1 noch nicht.
   (`.kix-mcp-writes/links/pair-*.pending.json`); keine automatische Wiederholung.
 - Richtung ist die technische Quelle/Ziel-Orientierung, keine fachliche Bedeutung.
 
-## Nachweisgrenze
+## Rechte des Schreibkontos
 
-Synthetisch getestet (MockTransport). Antwortform von `POST /links` (`LinkID`) und
-DELETE-Statuscode (200/204) sind aus dem Backend-Quelltext abgeleitet und noch nicht live
-geprüft; der Live-Test auf dem Testsystem steht aus.
+Zusätzlich zu den Leserechten auf Tickets und CMDB braucht das Schreibkonto auf der
+Ressource `/links` **READ** (Vorschau, Duplikatprüfung, Rücklesen), **CREATE** und
+**DELETE**. Am einfachsten als eigene Rolle nur für das Schreibkonto (siehe
+[KIX vorbereiten](kix-account-setup.md)); ohne READ scheitert bereits die Vorschau mit
+„authentication failed or permission was denied“.
+
+## Nachweis
+
+- Synthetisch: MockTransport, 100 % Coverage.
+- Live auf einem Testsystem (KIX 18.38, Linux-Client über STDIO, 19.12.2026): Vorschau
+  Ticket→ConfigItem mit Typ `Normal`, lokale Freigabe, `POST /links` liefert `LinkID`,
+  Rücklesen über `kix_list_ticket_asset_links` zeigt die Verknüpfung; erneute Vorschau wird
+  als Duplikat abgelehnt; Entfernen mit Freigabe, `DELETE` erfolgreich, Rücklesen leer.
+  Asset–Asset und veraltete LinkID nur synthetisch.

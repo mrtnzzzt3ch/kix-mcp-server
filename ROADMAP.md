@@ -12,7 +12,8 @@ nur gelesen. Reihenfolge:
    anlegen und lösen, gebunden an Quelle, Ziel, Typ und Richtung; vorher E1 live prüfen.
    - [x] F1 implementiert (opt-in `link_writes`, [Bedienung](docs/link-writes.md)),
      synthetisch getestet, 100 % Coverage.
-   - [ ] F1 live auf dem Testsystem: anlegen, Duplikat, entfernen; danach Release.
+   - [x] F1 live auf dem Testsystem (19.12.2026): anlegen, Duplikat, entfernen.
+   - [ ] Release mit F1.
    - [ ] Workbench-Helfer und Desktop-Paket für F1.
 2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben (Entwurf PR #4 auf main
    neu aufsetzen; offene Betreiberentscheidungen dort).
