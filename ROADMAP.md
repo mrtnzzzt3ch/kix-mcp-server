@@ -23,6 +23,9 @@ nur gelesen. Reihenfolge:
    - [ ] Workbench-Helfer und Desktop-Paket für D2b.
 3. [ ] **Ticketfelder ändern:** Queue, Priorität, Typ, Verantwortlicher/Besitzer – eigener
    Vorschau-/Freigabeablauf wie bei Statusänderungen.
+   - [x] Entwurf mit Backend-Belegen und offenen Entscheidungen
+     ([Entwurf](docs/superpowers/specs/2026-12-20-ticket-field-writes-design.md)).
+   - [ ] Schritt 0 auf dem Testsystem (Stammdaten, Rechte, Statusänderung 0.9 live).
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
    zuerst belegen).
 5. [ ] **Use-Case-Abnahme „Bestandsübernahme“:** eine kleine IT-Umgebung (Server, VMs,
