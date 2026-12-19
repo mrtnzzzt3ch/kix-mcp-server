@@ -45,7 +45,7 @@
 - Transport STDIO. Lesender Ticketkern seit 0.2–0.5: server_info, kix_list_tickets,
   kix_get_ticket, kix_search_tickets, kix_list_ticket_articles, kix_list_ticket_history
   und kix_get_ticket_timeline. Spätere Werkzeuge regeln die Versionsabschnitte unten;
-  Stand 0.38: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
+  Stand 0.39: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
@@ -666,7 +666,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   dem Request; Rücklesen; unklarer Ausgang sperrt ohne Wiederholung.
 - Workbench/Desktop-Paket noch nicht unterstützt (Settings lehnen aktive Workbench ab).
 
-## Kontaktreferenzen schreiben D2b (live getestet 19.12.2026)
+## Kontaktreferenzen schreiben D2b / 0.39
 
 - Contact-Blätter ohne Sub unter einfachen Dummy-Gruppen, CountMax 1 ({contact_id}) oder
   2–25 ({contact_ids}, vollständige eindeutige Liste, ersetzt); max. 40 Referenzen je Asset.

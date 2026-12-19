@@ -18,7 +18,9 @@ nur gelesen. Reihenfolge:
 2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben.
    - [x] Betreiberentscheidungen (19.12.2026), auf main neu aufgesetzt und vollständig
      verdrahtet ([Bedienung](docs/asset-contact-references.md#schreiben-d2b)).
-   - [ ] Live-Test auf dem Testsystem, danach Release.
+   - [x] Live-Test auf dem Testsystem (19.12.2026): mehrwertiges Feld „Assigned Contact“.
+   - [x] Release 0.39.0 mit D2b.
+   - [ ] Workbench-Helfer und Desktop-Paket für D2b.
 3. [ ] **Ticketfelder ändern:** Queue, Priorität, Typ, Verantwortlicher/Besitzer – eigener
    Vorschau-/Freigabeablauf wie bei Statusänderungen.
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen

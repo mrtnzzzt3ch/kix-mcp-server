@@ -30,8 +30,8 @@ Bearbeitung der Claude-JSON-Datei nötig. Die JSON-Klammern dürfen heute zu Hau
 **Vor der Installation:** [Lesekonto und optionales Schreibkonto in KIX anlegen und Rollen
 zuordnen](docs/kix-account-setup.md). Ein persönliches Administratorkonto ist dafür kein Ersatz.
 
-1. Das Paket `kix-mcp-server-0.38.0.mcpb` von der
-   [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.38.0)
+1. Das Paket `kix-mcp-server-0.39.0.mcpb` von der
+   [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.39.0)
    herunterladen. Gibt es inzwischen eine neuere Version, steht sie auf der
    [Seite des neuesten Releases](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/latest).
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen → Erweiterte
@@ -59,7 +59,7 @@ Der Pilot nutzt die bestehende Core-Installation; ein eigenständiger Installer 
 | Wissensbasis | FAQ-Kategorien lesen; Artikel separat und mit Aktivierungsprüfung |
 | Kontrolliertes Schreiben | Ticketanlage, interne Notizen, Statuswechsel und Asset-Versionen über getrennte Vorschau-/Freigabeabläufe |
 
-Das **gemeinsame Desktop-Paket 0.38 bietet 44 Tools**. Recherche ist der Standard.
+Das **gemeinsame Desktop-Paket 0.39 bietet 44 Tools**. Recherche ist der Standard.
 Ein gemeinsames [CMDB-Profil](docs/cmdb-profile.md) ist optional.
 Schreiboperationen werden einzeln im Dialog aktiviert und benötigen zusätzlich die lokale
 Freigabe jedes Vorschlags. FAQ-Artikel und Anhangsmetadaten bleiben im Paket gesperrt.
