@@ -9,6 +9,7 @@ from kix_mcp_server.models.asset_contact_writes import (
     ContactGuard,
     contact_display,
     contact_id,
+    contact_ids,
     contact_valid,
 )
 from kix_mcp_server.models.asset_schema import fingerprint, flat_data
@@ -31,8 +32,15 @@ def check_policy(guard, config):
 
 
 async def _before(client, value, cache):
-    if value in (None, ""):
-        return ContactDisplay(status="missing")
+    if value in (None, "", []):
+        return [ContactDisplay(status="missing")]
+    displays = []
+    for item in value if isinstance(value, list) else [value]:
+        displays.append(await _before_one(client, item, cache))
+    return displays
+
+
+async def _before_one(client, value, cache):
     try:
         ref_id = contact_id(value)
     except ContactError:
@@ -50,36 +58,45 @@ async def _before(client, value, cache):
 async def bind_contacts(client, config, schema, payload, old, selected):
     values = flat_data(payload.Data, schema)
     fields = {f.path for f in schema.fields if f.input_type == "Contact" and f.supported}
-    paths = [path for path in values if path in fields]
+    paths = [path for path in values if path in fields and values[path] not in ("", [])]
     if not paths:
         return None
     if len(paths) > 20:
         raise ContactError("Asset payload exceeds the twenty contact-field limit.")
+    ids = {path: contact_ids(values[path]) for path in paths}
+    if sum(len(v) for v in ids.values()) > 40:
+        raise ContactError("Asset payload exceeds the forty contact-reference limit.")
     policies = config.asset_contact_fields.get(str(schema.class_id), {})
     for path in paths:
         policy = policies.get(path)
-        if policy is None or contact_id(values[path]) not in policy.contact_ids:
+        if policy is None or not set(ids[path]) <= set(policy.contact_ids):
             raise ContactError("Contact reference is not approved in the local contact policy.")
     try:
         async with asyncio.timeout(CONTACT_BUDGET):
             after, before, cache = {}, {}, {}
             for path in paths:
-                ref_id = contact_id(values[path])
-                if ref_id not in cache:
-                    try:
-                        cache[ref_id] = await client.get_contact_ref(ref_id)
-                    except KixHTTPError as error:
-                        if error.status_code in (403, 404):
-                            raise ContactError(
-                                "Contact reference is not readable for the writer."
-                            ) from None
-                        raise
-                if not contact_valid(cache[ref_id]):
-                    raise ContactError("Payload contains an invalid contact reference.")
-                after[path] = cache[ref_id]
+                refs = []
+                for ref_id in ids[path]:
+                    if ref_id not in cache:
+                        try:
+                            cache[ref_id] = await client.get_contact_ref(ref_id)
+                        except KixHTTPError as error:
+                            if error.status_code in (403, 404):
+                                raise ContactError(
+                                    "Contact reference is not readable for the writer."
+                                ) from None
+                            raise
+                    if not contact_valid(cache[ref_id]):
+                        raise ContactError("Payload contains an invalid contact reference.")
+                    refs.append(cache[ref_id])
+                after[path] = refs
                 if path in selected:
                     previous = old.get(path)
-                    if previous not in (None, "") and contact_id(previous) == ref_id:
+                    try:
+                        unchanged = contact_ids(previous) == ids[path]
+                    except ContactError:
+                        unchanged = False
+                    if unchanged:
                         continue
                     before[path] = await _before(client, previous, cache)
             if await client.get_schema(schema.class_id) != schema:
@@ -100,9 +117,12 @@ def preview_changes(proposal):
         return {}
     return {
         path: {
-            "before": guard.before.get(path, ContactDisplay(status="missing")).model_dump(),
-            "after": contact_display(ref).model_dump(),
+            "before": [
+                item.model_dump()
+                for item in guard.before.get(path, [ContactDisplay(status="missing")])
+            ],
+            "after": [contact_display(ref).model_dump() for ref in refs],
         }
-        for path, ref in guard.after.items()
+        for path, refs in guard.after.items()
         if path in proposal.changes
     }

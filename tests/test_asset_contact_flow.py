@@ -54,8 +54,8 @@ async def test_update_contact_preview_approve_execute_and_replay(contacts):
         plan = await prepare(c)
         assert plan["changes"]["General.Owner"] == {"before": "5", "after": 6}
         assert plan["contact_changes"]["General.Owner"] == {
-            "before": {"contact_id": 5, "valid_id": 1, "status": "available"},
-            "after": {"contact_id": 6, "valid_id": 1, "status": "available"},
+            "before": [{"contact_id": 5, "valid_id": 1, "status": "available"}],
+            "after": [{"contact_id": 6, "valid_id": 1, "status": "available"}],
         }
         assert contacts["post_count"] == 0
         approve_asset_plan(**ids(plan))
@@ -80,7 +80,7 @@ async def test_create_with_contact_and_string_readback(contacts):
     )
     async with Client(create_server()) as c:
         plan = await prepare(c, "kix_prepare_asset", **args)
-        assert plan["contact_changes"]["General.Owner"]["before"]["status"] == "missing"
+        assert plan["contact_changes"]["General.Owner"]["before"][0]["status"] == "missing"
         approve_asset_plan(**ids(plan))
         contacts["data_after"] = {}
         original = contacts["data"]
@@ -215,12 +215,12 @@ async def test_previous_value_displays(contacts):
             return ContactRef(contact_id=contact_id, valid_id=2)
 
     fake = Fake()
-    assert (await _before(fake, "", {})).status == "missing"
-    assert (await _before(fake, "x", {})).status == "invalid"
-    assert (await _before(fake, 8, {})).status == "unavailable"
-    assert (await _before(fake, 3, {})).status == "invalid"
+    assert (await _before(fake, "", {}))[0].status == "missing"
+    assert (await _before(fake, "x", {}))[0].status == "invalid"
+    assert (await _before(fake, 8, {}))[0].status == "unavailable"
+    assert (await _before(fake, 3, {}))[0].status == "invalid"
     cached = {4: ContactRef(contact_id=4, valid_id=1)}
-    assert (await _before(fake, "4", cached)).status == "available"
+    assert [d.status for d in await _before(fake, ["4", 3], cached)] == ["available", "invalid"]
     with pytest.raises(KixHTTPError):
         await _before(fake, 9, {})
 
@@ -271,7 +271,9 @@ def test_contact_field_limit_and_guard_helpers():
 
     with pytest.raises(ContactError, match="twenty"):
         asyncio.run(asset_contacts.bind_contacts(None, None, schema, Payload, {}, {}))
-    guard = ContactGuard(policy_sha256="0" * 64, after={"C0": ContactRef(contact_id=1, valid_id=1)})
+    guard = ContactGuard(
+        policy_sha256="0" * 64, after={"C0": [ContactRef(contact_id=1, valid_id=1)]}
+    )
     with pytest.raises(ContactError):
         asset_contacts.same_guard(guard, None)
 
@@ -330,8 +332,8 @@ def test_writable_contacts_only_for_simple_profiled_leaves():
     paths = ["G.One", "G.Many", "G.Parent", "G.Text", "Multi.Deep"]
     view = writable_contacts(schema, {"4": {p: None for p in paths}})
     supported = {f.path for f in view.fields if f.supported}
-    assert "G.One" in supported and "G.Text" in supported
-    assert not {"G.Many", "G.Parent", "Multi.Deep"} & supported
+    assert {"G.One", "G.Many", "G.Text"} <= supported
+    assert not {"G.Parent", "Multi.Deep"} & supported
     assert not next(f for f in schema.fields if f.path == "G.One").supported
 
 
@@ -382,3 +384,177 @@ async def test_same_contact_is_no_change_and_shared_lookup(contacts, monkeypatch
             )
         ).structured_content
         assert plan["operation"] == "update_asset" and contacts["contact_calls"] == [5]
+
+
+@pytest.fixture
+def multi(contacts, monkeypatch):
+    team = {**OWNER, "Key": "Team", "Name": "Team", "CountMax": 3}
+    contacts["definition"][0]["Sub"].append(team)
+    contacts["data"]["General"]["Team"] = ["5"]
+    paths = [*FIELDS, "General.Owner", "General.Team"]
+    policy = {
+        "4": {"General.Owner": {"contact_ids": [5, 6]}, "General.Team": {"contact_ids": [5, 6, 7]}}
+    }
+    monkeypatch.setenv("KIX_WRITE_ASSET_FIELDS", json.dumps({"4": paths}))
+    monkeypatch.setenv("KIX_WRITE_ASSET_CONTACT_FIELDS", json.dumps(policy))
+    return contacts
+
+
+def team(*ids):
+    return {"General.Team": {"contact_ids": list(ids)}}
+
+
+async def test_multi_contact_update_executes_and_verifies(multi):
+    async with Client(create_server()) as c:
+        plan = await prepare(c, asset_id=1, attributes=team(5, 6))
+        assert plan["contact_changes"]["General.Team"]["before"] == [
+            {"contact_id": 5, "valid_id": 1, "status": "available"}
+        ]
+        after = plan["contact_changes"]["General.Team"]["after"]
+        assert [x["contact_id"] for x in after] == [5, 6]
+        approve_asset_plan(**ids(plan))
+        receipt = (await c.call_tool("kix_update_asset", ids(plan))).structured_content
+    assert multi["post_payload"]["ConfigItemVersion"]["Data"]["General"]["Team"] == [5, 6]
+    assert not receipt["replayed"]
+
+
+@pytest.mark.parametrize("attributes", [team(5, 5), {"General.Team": {"contact_ids": []}}])
+async def test_multi_contact_shape_rejected(multi, attributes):
+    async with Client(create_server()) as c:
+        r = await c.call_tool(
+            "kix_validate_asset_update",
+            {"asset_id": 1, "attributes": attributes},
+            raise_on_error=False,
+        )
+    assert r.is_error and multi["post_count"] == 0
+
+
+@pytest.mark.parametrize(
+    "attributes, text",
+    [
+        ({"General.Team": {"contact_ids": [5, 6, 7, 1]}}, "invalid value count"),
+        ({"General.Team": {"contact_id": 5}}, "contact_ids selection"),
+        (team(5, 9), "not approved"),
+    ],
+)
+async def test_multi_contact_rejections(multi, attributes, text):
+    async with Client(create_server()) as c:
+        report = (
+            await c.call_tool(
+                "kix_validate_asset_update", {"asset_id": 1, "attributes": attributes}
+            )
+        ).structured_content
+    assert any(text in i["message"] for i in report["issues"]), report
+    assert multi["post_count"] == 0
+
+
+async def test_multi_value_unchanged_list_is_no_change(multi):
+    async with Client(create_server()) as c:
+        r = await c.call_tool(
+            "kix_prepare_asset_update",
+            {"asset_id": 1, "attributes": {**team(5), "General.Vendor": "Changed"}},
+        )
+    assert "contact_changes" not in r.structured_content
+
+
+def test_multi_value_schema_helpers():
+    from kix_mcp_server.models.asset_contact_writes import contact_ids
+    from kix_mcp_server.models.asset_schema import (
+        AssetField,
+        AssetSchema,
+        equivalent_data,
+        validate_value,
+    )
+
+    field = AssetField(
+        path="G.T",
+        label="t",
+        input_type="Contact",
+        required=True,
+        minimum=1,
+        maximum=3,
+        supported=True,
+    )
+    schema = AssetSchema(
+        class_id=4, definition_id=1, definition_version=1, fingerprint="0" * 64, fields=[field]
+    )
+    assert equivalent_data({"G.T": [5, 6]}, {"G.T": ["5", "6"]}, schema)
+    assert not equivalent_data({"G.T": [5, 6]}, {"G.T": ["6", "5"]}, schema)
+    assert validate_value(field, [5]) == [5]
+    for bad in ("5", [], [1, 2, 3, 4], [5, "5"]):
+        with pytest.raises(KixError):
+            validate_value(field, bad)
+    assert contact_ids(None) == [] and contact_ids("7") == [7]
+
+
+def _contact_schema(maximum, count=1):
+    from kix_mcp_server.models.asset_schema import AssetField, AssetSchema
+
+    group = AssetField(
+        path="G",
+        label="g",
+        input_type="Dummy",
+        required=False,
+        minimum=0,
+        maximum=1,
+        supported=False,
+    )
+    fields = [
+        AssetField(
+            path=f"G.C{i}",
+            label="c",
+            input_type="Contact",
+            required=False,
+            minimum=0,
+            maximum=maximum,
+            supported=True,
+        )
+        for i in range(count)
+    ]
+    return AssetSchema(
+        class_id=4,
+        definition_id=1,
+        definition_version=1,
+        fingerprint="0" * 64,
+        fields=[group, *fields],
+    )
+
+
+def test_reference_limit():
+    import asyncio
+
+    from kix_mcp_server.models.asset_contact_writes import ContactError
+    from kix_mcp_server.writes import asset_contacts
+
+    class Payload:
+        Data = {"G": {"C0": list(range(1, 22)), "C1": list(range(30, 51))}}
+
+    with pytest.raises(ContactError, match="forty"):
+        asyncio.run(
+            asset_contacts.bind_contacts(None, None, _contact_schema(25, 2), Payload, {}, {})
+        )
+
+
+async def test_invalid_previous_value_shows_as_changed():
+    from types import SimpleNamespace
+
+    from kix_mcp_server.models.asset_contact_writes import ContactFieldPolicy
+    from kix_mcp_server.writes.asset_contacts import bind_contacts
+
+    schema = _contact_schema(3)
+
+    class Fake:
+        async def get_contact_ref(self, contact_id):
+            return ContactRef(contact_id=contact_id, valid_id=1)
+
+        async def get_schema(self, class_id):
+            return schema
+
+    class Payload:
+        Data = {"G": {"C0": [5]}}
+
+    config = SimpleNamespace(
+        asset_contact_fields={"4": {"G.C0": ContactFieldPolicy(contact_ids=[5])}}
+    )
+    guard = await bind_contacts(Fake(), config, schema, Payload, {"G.C0": "bad"}, {"G.C0": 1})
+    assert guard.before["G.C0"][0].status == "invalid"

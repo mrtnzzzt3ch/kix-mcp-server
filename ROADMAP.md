@@ -174,7 +174,8 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
     Route, keine Namensauflösung, kein Writer. [Entwurf](docs/superpowers/specs/2026-12-17-asset-contact-references-design.md),
     [Plan](docs/superpowers/plans/2026-12-17-asset-contact-references.md). Kein Live-Nachweis.
   - [ ] **D2b (verdrahtet 19.12.2026, Live-Test ausstehend; Entwurf vom 17.12.2026):** Kontaktreferenzen
-    schreiben über `KIX_WRITE_ASSET_CONTACT_FIELDS` mit expliziten `contact_ids`, frischer
+    schreiben (CountMax 1 bis 25, mehrwertig als vollständige Liste) über
+    `KIX_WRITE_ASSET_CONTACT_FIELDS` mit expliziten `contact_ids`, frischer
     GET /contacts/{id}-Prüfung (ID/ValidID) vor POST, `contact_guard` und Rückprüfung.
     [Entwurf](docs/superpowers/specs/2026-12-17-asset-contact-writes-design.md),
     [Plan](docs/superpowers/plans/2026-12-17-asset-contact-writes.md). Verdrahtet an allen fünf

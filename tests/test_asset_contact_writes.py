@@ -87,29 +87,29 @@ def test_display_status_from_bound_reference():
 
 
 def test_guard_bounds_and_digest_relevant_dump():
-    after = {f"G.C{i}": ContactRef(contact_id=i + 1, valid_id=1) for i in range(20)}
+    after = {f"G.C{i}": [ContactRef(contact_id=i + 1, valid_id=1)] for i in range(20)}
     guard = ContactGuard(policy_sha256=SHA, after=after)
     assert guard.before == {}
-    assert guard.model_dump(mode="json")["after"]["G.C0"] == {"contact_id": 1, "valid_id": 1}
+    assert guard.model_dump(mode="json")["after"]["G.C0"] == [{"contact_id": 1, "valid_id": 1}]
     with pytest.raises(pydantic.ValidationError):
         ContactGuard(policy_sha256=SHA, after={})
     with pytest.raises(pydantic.ValidationError):
         ContactGuard(
             policy_sha256=SHA,
-            after={**after, "G.X": ContactRef(contact_id=99, valid_id=1)},
+            after={**after, "G.X": [ContactRef(contact_id=99, valid_id=1)]},
         )
     with pytest.raises(pydantic.ValidationError):
-        ContactGuard(policy_sha256="A" * 64, after={"G.C": ContactRef(contact_id=1, valid_id=1)})
+        ContactGuard(policy_sha256="A" * 64, after={"G.C": [ContactRef(contact_id=1, valid_id=1)]})
     with pytest.raises(pydantic.ValidationError):
         ContactGuard(
             policy_sha256=SHA,
-            after={"G.C": ContactRef(contact_id=1, valid_id=1)},
-            before={f"G.B{i}": ContactDisplay(status="missing") for i in range(21)},
+            after={"G.C": [ContactRef(contact_id=1, valid_id=1)]},
+            before={f"G.B{i}": [ContactDisplay(status="missing")] for i in range(21)},
         )
 
 
 def test_guard_is_immutable():
-    guard = ContactGuard(policy_sha256=SHA, after={"G.C": ContactRef(contact_id=1, valid_id=1)})
+    guard = ContactGuard(policy_sha256=SHA, after={"G.C": [ContactRef(contact_id=1, valid_id=1)]})
     with pytest.raises(pydantic.ValidationError):
         guard.policy_sha256 = "b" * 64
 

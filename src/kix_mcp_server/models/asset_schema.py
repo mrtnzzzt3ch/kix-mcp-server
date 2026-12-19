@@ -9,7 +9,7 @@ from pydantic import Field
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.asset_choices import catalog_name, choice_id
-from kix_mcp_server.models.asset_contact_writes import contact_id
+from kix_mcp_server.models.asset_contact_writes import contact_id, contact_ids
 from kix_mcp_server.models.base import StrictModel
 
 SIMPLE = {"Text", "TextArea", "Date", "DateTime"}
@@ -152,7 +152,7 @@ def writable_contacts(schema: AssetSchema, policies: dict) -> AssetSchema:
     """Writer-only view: mark explicitly profiled single Contact leaves as supported (D2b).
 
     Readers, identification and reconciliation never call this, so their Contact fields stay
-    unsupported. Only CountMax 1 leaves without children under single Dummy groups qualify.
+    unsupported. Only leaves with CountMax ≤ 25, without children, under single Dummy groups.
     """
     paths = set(policies.get(str(schema.class_id), {}))
     if not paths:
@@ -164,7 +164,7 @@ def writable_contacts(schema: AssetSchema, policies: dict) -> AssetSchema:
         if (
             f.path in paths
             and f.input_type == "Contact"
-            and f.maximum == 1
+            and f.maximum <= 25
             and not any(other.startswith(f.path + ".") for other in fields)
             and all(
                 fields[".".join(parts[:i])].input_type == "Dummy"
@@ -186,6 +186,15 @@ def validate_paths(schema: AssetSchema, paths: tuple[str, ...]) -> dict[str, Ass
 
 def validate_value(field: AssetField, value: object) -> str | list[str]:
     if field.input_type == "Contact":
+        if field.maximum > 1:
+            if not isinstance(value, list) or len(value) > field.maximum:
+                raise KixError("Asset contact field has an invalid value count.")
+            if field.required and len(value) < max(field.minimum, 1):
+                raise KixError("Asset contact field has an invalid value count.")
+            ids = contact_ids(value)
+            if len(set(ids)) != len(ids):
+                raise KixError("Asset contact field contains duplicate contact IDs.")
+            return value
         if value == "" and not field.required:
             return value
         contact_id(value)
@@ -313,7 +322,7 @@ def equivalent_data(expected, observed, schema):
         if kind == "GeneralCatalog":
             return choice_id(value) == choice_id(observed[path])
         if kind == "Contact":
-            return contact_id(value) == contact_id(observed[path])
+            return contact_ids(value) == contact_ids(observed[path])
         return value == observed[path]
 
     return all(same(path, value) for path, value in expected.items())

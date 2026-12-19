@@ -19,6 +19,19 @@ class ContactSelection(StrictModel):
     contact_id: ContactID
 
 
+class ContactSelections(StrictModel):
+    """Complete new value of a multi-valued Contact field (CountMax > 1), in order."""
+
+    contact_ids: list[ContactID] = Field(min_length=1, max_length=25)
+
+    @field_validator("contact_ids")
+    @classmethod
+    def unique_ids(cls, values):
+        if len(set(values)) != len(values):
+            raise ValueError("Duplicate contact IDs")
+        return values
+
+
 class ContactFieldPolicy(StrictModel):
     contact_ids: list[ContactID] = Field(min_length=1, max_length=100)
 
@@ -43,8 +56,16 @@ class ContactDisplay(StrictModel):
 
 class ContactGuard(StrictModel):
     policy_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    after: dict[str, ContactRef] = Field(min_length=1, max_length=20)
-    before: dict[str, ContactDisplay] = Field(default_factory=dict, max_length=20)
+    after: dict[str, list[ContactRef]] = Field(min_length=1, max_length=20)
+    before: dict[str, list[ContactDisplay]] = Field(default_factory=dict, max_length=20)
+
+
+def contact_ids(value):
+    """Normalize a stored single or multi Contact value to a list of IDs ([] when empty)."""
+    if value in (None, "", []):
+        return []
+    values = value if isinstance(value, list) else [value]
+    return [contact_id(item) for item in values]
 
 
 def contact_id(value):

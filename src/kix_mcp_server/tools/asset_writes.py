@@ -6,7 +6,7 @@ from pydantic import Field, ValidationError
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.asset_choices import CatalogSelection
-from kix_mcp_server.models.asset_contact_writes import ContactSelection
+from kix_mcp_server.models.asset_contact_writes import ContactSelection, ContactSelections
 from kix_mcp_server.models.asset_writes import AssetReceipt
 from kix_mcp_server.tools.creation import _safe_error
 from kix_mcp_server.writes import asset_ops
@@ -15,7 +15,11 @@ Text = Annotated[str, Field(strict=True, max_length=2000)]
 Attributes = Annotated[
     dict[
         str,
-        Text | Annotated[list[Text], Field(max_length=16)] | CatalogSelection | ContactSelection,
+        Text
+        | Annotated[list[Text], Field(max_length=16)]
+        | CatalogSelection
+        | ContactSelection
+        | ContactSelections,
     ],
     Field(max_length=20),
 ]

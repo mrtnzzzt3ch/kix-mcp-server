@@ -658,7 +658,9 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 
 ## Kontaktreferenzen schreiben D2b (verdrahtet, Release nach Live-Test)
 
-- Nur einzelne Contact-Blätter wie D2a; Schreiben ausschließlich über bestehende Asset-POSTs,
+- Contact-Blätter ohne Sub unter einfachen Dummy-Gruppen, CountMax 1 ({contact_id}) oder
+  2–25 ({contact_ids}, vollständige eindeutige Liste, ersetzt); max. 40 Referenzen je Asset.
+  Schreiben ausschließlich über bestehende Asset-POSTs,
   Kontaktprüfung nur GET /contacts/{id} mit Contact.ID/Contact.ValidID im Writer-Konto.
   Keine Namens-/E-Mail-/Loginauflösung, kein Leeren, keine neue Route.
 - Writerprofil KIX_WRITE_ASSET_CONTACT_FIELDS standardmäßig leer mit expliziten
