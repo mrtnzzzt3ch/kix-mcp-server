@@ -63,7 +63,7 @@ gelesen, nicht live verifiziert).
 2. Ticket–Asset-Link anlegen, Duplikat abgewiesen, Rücklesen über beide Lesewerkzeuge.
 3. Asset–Asset-Link anlegen und wieder entfernen, inklusive veralteter LinkID (Abbruch).
 
-## Offene Entscheidungen
+## Entscheidungen (Nutzer, 19.12.2026)
 
-1. Entfernen schon in F1 oder erst später (Empfehlung: in F1, sonst bleiben Testlinks hängen).
-2. Allowlist der Typnamen je Paar statt freier Typwahl (Empfehlung: Allowlist).
+1. Entfernen gehört zu F1.
+2. Typnamen nur per Allowlist je Objektpaar, keine freie Typwahl.
