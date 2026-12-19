@@ -100,6 +100,16 @@
 - Testergebnisse, Warnungen und nicht ausführbare Prüfungen ehrlich berichten.
   Coverage ergänzt Verhaltensprüfungen und ersetzt sie nicht.
 
+## Keine Arbeit umsonst
+
+- Vor Entwurf und Implementierung jeder neuen Schreib- oder Lesefunktion die realen
+  Felddefinitionen (Typ, CountMin/CountMax, Unterfelder, Rechte) auf einem ausdrücklich
+  benannten Testsystem ansehen und den Befund im Entwurf festhalten. Erst danach bauen;
+  Annahmen über Felder ohne Testsystem-Befund nicht als Grundlage verwenden.
+- Offene Pull Requests regelmäßig sichten (mindestens wöchentlich). Kein Entwurf bleibt ohne
+  Entscheidung liegen: weiterführen, durch einen benannten Nachfolger ersetzen und schließen,
+  oder mit Begründung schließen. Offene Betreiberentscheidungen sofort erfragen.
+
 ## Advocatus-Diaboli-Prinzip
 
 Bei Einschätzungen, Entscheidungen, Strategien, Planungen und komplexen Problemlösungen
@@ -655,3 +665,22 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Vor jedem Schreiben frische Objekt-, Duplikat- bzw. Linkprüfung; Pending je Objektpaar vor
   dem Request; Rücklesen; unklarer Ausgang sperrt ohne Wiederholung.
 - Workbench/Desktop-Paket noch nicht unterstützt (Settings lehnen aktive Workbench ab).
+
+## Kontaktreferenzen schreiben D2b (live getestet 19.12.2026)
+
+- Contact-Blätter ohne Sub unter einfachen Dummy-Gruppen, CountMax 1 ({contact_id}) oder
+  2–25 ({contact_ids}, vollständige eindeutige Liste, ersetzt); max. 40 Referenzen je Asset.
+  Schreiben ausschließlich über bestehende Asset-POSTs,
+  Kontaktprüfung nur GET /contacts/{id} mit Contact.ID/Contact.ValidID im Writer-Konto.
+  Keine Namens-/E-Mail-/Loginauflösung, kein Leeren, keine neue Route.
+- Writerprofil KIX_WRITE_ASSET_CONTACT_FIELDS standardmäßig leer mit expliziten
+  contact_ids; Pfad zusätzlich in KIX_WRITE_ASSET_FIELDS. Kein Leser-/Kontaktkonto-Fallback.
+  Betreiberentscheidungen 19.12.2026: Writer darf Kontakte lesen, erhaltene Kontakte werden
+  mitgeprüft, ValidID 1 = gültig.
+- Backend-Versionsupdate validiert Contact-Werte laut Quelltext nicht; Clientprüfung aller
+  nichtleeren Contact-Werte (neu und erhalten) vor POST, nur ValidID 1 gültig, 403/404
+  blockieren, 401/sonstige Fehler abbrechen. Keine atomare Garantie behaupten.
+- parse_schema lässt Contact unsupported; nur die Writer-Sicht (AssetDetailClient mit
+  asset_contact_fields, writable_contacts) markiert profilierte einfache Contact-Blätter als
+  supported. Leser-/Identifikations-/Abgleichspfade unverändert. Optionaler contact_guard nur bei Bedarf, None ausgelassen, alte Digests/
+  Freigaben/Pending unverändert. Kontaktleserechte des Writers nicht automatisch vergeben.
