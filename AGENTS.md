@@ -45,7 +45,7 @@
 - Transport STDIO. Lesender Ticketkern seit 0.2–0.5: server_info, kix_list_tickets,
   kix_get_ticket, kix_search_tickets, kix_list_ticket_articles, kix_list_ticket_history
   und kix_get_ticket_timeline. Spätere Werkzeuge regeln die Versionsabschnitte unten;
-  Stand 0.37: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
+  Stand 0.38: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
@@ -644,7 +644,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Contact bleibt für KIX_ASSET_FIELDS, Identifikation, Abgleich und Writer nicht unterstützt.
   CMDB-Profil liefert leeres Kontaktprofil; Desktopdialog ohne Feld. Schreiben nur in D2b.
 
-## Verknüpfungen schreiben F1 (opt-in, Release nach Live-Test)
+## Verknüpfungen schreiben F1 / 0.38 (opt-in)
 
 - Modul `link_writes`, nicht im Standard: kix_prepare_link/kix_create_link und
   kix_prepare_link_removal/kix_remove_link. Nur Ticket–ConfigItem und ConfigItem–ConfigItem.

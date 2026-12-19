@@ -403,3 +403,20 @@ zusätzliche **ja**-Abfrage.
 
 Offen: L3 (realer MCP-Client unter Linux), E1 `asset_links` live, Positivfall für
 Ticket–Asset-Verknüpfungen, Notiz- und Asset-Schreiben unter Linux.
+
+## F1 Verknüpfungen schreiben live (19.12.2026, 0.38)
+
+Testsystem wie oben, Linux-Client über STDIO (`KIX_MCP_MODULES` mit `ticket_asset_links` und
+`link_writes`), eigenes Schreibkonto mit zusätzlicher Rolle nur für `/links` (READ, CREATE,
+DELETE). Ohne READ auf `/links` scheiterte die Vorschau erwartungsgemäß mit Rechtefehler.
+
+- `kix_prepare_link` Ticket→ConfigItem, Typ `Normal`: Vorschau mit Nummern und Namen beider
+  Objekte; lokale Freigabe mit `kix-link-write approve`; `kix_create_link`: neue `LinkID`,
+  `replayed false`. Rücklesen mit `kix_list_ticket_asset_links`: eine aufgelöste Verknüpfung
+  (damit auch erster Positivfall dieses Lesewerkzeugs).
+- Erneute Vorschau derselben Verknüpfung: abgelehnt („already exists“), kein Schreiben.
+- `kix_prepare_link_removal` bindet LinkID, Quelle, Ziel und Typ; nach Freigabe
+  `kix_remove_link` erfolgreich, Rücklesen leer. Testsystem danach im Ausgangszustand.
+- Live bestätigt: `POST /links` liefert `LinkID`; `DELETE /links/{LinkID}` erfolgreich.
+  Nur synthetisch: Asset–Asset, veraltete LinkID, unklarer Ausgang.
+
