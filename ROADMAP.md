@@ -13,7 +13,7 @@ nur gelesen. Reihenfolge:
    - [x] F1 implementiert (opt-in `link_writes`, [Bedienung](docs/link-writes.md)),
      synthetisch getestet, 100 % Coverage.
    - [x] F1 live auf dem Testsystem (19.12.2026): anlegen, Duplikat, entfernen.
-   - [ ] Release mit F1.
+   - [x] Release 0.38.0 mit F1.
    - [ ] Workbench-Helfer und Desktop-Paket für F1.
 2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben (Entwurf PR #4 auf main
    neu aufsetzen; offene Betreiberentscheidungen dort).
