@@ -643,3 +643,15 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   invalid ohne Rohwert. ID ist kein Existenz-/Gültigkeits-/Sichtbarkeitsnachweis.
 - Contact bleibt für KIX_ASSET_FIELDS, Identifikation, Abgleich und Writer nicht unterstützt.
   CMDB-Profil liefert leeres Kontaktprofil; Desktopdialog ohne Feld. Schreiben nur in D2b.
+
+## Verknüpfungen schreiben F1 (opt-in, Release nach Live-Test)
+
+- Modul `link_writes`, nicht im Standard: kix_prepare_link/kix_create_link und
+  kix_prepare_link_removal/kix_remove_link. Nur Ticket–ConfigItem und ConfigItem–ConfigItem.
+- Routen: GET /links (feste Object/ObjectID-Bindung, nie Type als Suchfeld), POST /links,
+  GET und DELETE /links/{LinkID}. Nie GET /links/types.
+- Eigener Schalter KIX_WRITE_LINKS_ENABLED und Typ-Allowlist KIX_WRITE_LINK_TYPES je
+  technischem Paar; eigener Store `.kix-mcp-writes/links`, CLI `kix-link-write`.
+- Vor jedem Schreiben frische Objekt-, Duplikat- bzw. Linkprüfung; Pending je Objektpaar vor
+  dem Request; Rücklesen; unklarer Ausgang sperrt ohne Wiederholung.
+- Workbench/Desktop-Paket noch nicht unterstützt (Settings lehnen aktive Workbench ab).

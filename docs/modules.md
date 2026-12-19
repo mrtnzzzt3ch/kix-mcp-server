@@ -44,7 +44,7 @@ ersetzen. Das ist noch kein fertiger Konfigurationsdialog/MCPB-Installer.
 Die interne Python-Komposition unterstützt create_server(modules=("tickets", "assets"));
 diese explizite Auswahl hat Vorrang vor der Prozessvariable, auch wenn deren Inhalt ungültig ist.
 
-Unbekannte/duplizierte Namen, Nicht-Strings, mehr als16 Einträge, CSV, Wildcards, null,
+Unbekannte/duplizierte Namen, Nicht-Strings, mehr als17 Einträge, CSV, Wildcards, null,
 fehlerhaftes oder übermäßig verschachteltes JSON führen zu kontrolliertem Startabbruch.
 Kein Rückfall auf alle Module. main meldet nur einen bereinigten Fehler auf STDERR,
 endet mit Code2 und startet keinen STDIO-Transport. Rohwerte werden nicht ausgegeben.
@@ -73,10 +73,11 @@ server_info ist keinem optionalen Modul zugeordnet und bleibt immer vorhanden.
 | asset_create | 3 | Assetvorschau und genehmigte Anlage |
 | asset_update | 3 | Änderungsvorschau und genehmigte Aktualisierung |
 | asset_links (opt-in) | 1 | [Asset–Asset-Verknüpfungen](asset-relations.md); nicht im Standard |
+| link_writes (opt-in) | 4 | [Verknüpfungen anlegen/entfernen](link-writes.md) (F1); nicht im Standard |
 
 Opt-in-Module gehören nicht zur Standardauswahl und erscheinen nur, wenn sie in
 KIX_MCP_MODULES bzw. der Python-Auswahl ausdrücklich genannt sind. Der Standardumfang
-bleibt dadurch unverändert. Höchstens 16 Einträge sind zulässig.
+bleibt dadurch unverändert. Höchstens 17 Einträge sind zulässig.
 
 ## Sicherheits- und Funktionsgrenzen
 

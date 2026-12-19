@@ -53,6 +53,7 @@ Zielinstanz bleiben wirksam. Keine unten genannten Platzhalter wörtlich eintrag
 | Nur FAQ-Kategorien lesen | Ressource | `/system/faq` sowie `/system/faq/categories` | jeweils READ |
 | Optional: Bearbeiter-Logins in Historien auflösen | Ressource | `/system/users` | READ; im belegten Stand bereits über `Agent User` vorhanden, vor Ergänzung prüfen |
 | Optional: Ticket–Asset-Verknüpfungen lesen | Ressource | `/links` | READ |
+| Optional, nur Schreibkonto: Verknüpfungen anlegen/entfernen (F1) | Ressource | `/links` | READ, CREATE, DELETE – eigene Rolle nur für das Schreibkonto |
 | Optional: Asset-Schema/Attribute lesen | Ressource | `/system/cmdb` sowie `/system/cmdb/classes` | jeweils READ |
 
 READ auf einer Ressource kann auf Unterressourcen vererbt werden. Vorhandene speziellere
