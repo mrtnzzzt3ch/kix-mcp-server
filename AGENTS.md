@@ -100,6 +100,16 @@
 - Testergebnisse, Warnungen und nicht ausführbare Prüfungen ehrlich berichten.
   Coverage ergänzt Verhaltensprüfungen und ersetzt sie nicht.
 
+## Keine Arbeit umsonst
+
+- Vor Entwurf und Implementierung jeder neuen Schreib- oder Lesefunktion die realen
+  Felddefinitionen (Typ, CountMin/CountMax, Unterfelder, Rechte) auf einem ausdrücklich
+  benannten Testsystem ansehen und den Befund im Entwurf festhalten. Erst danach bauen;
+  Annahmen über Felder ohne Testsystem-Befund nicht als Grundlage verwenden.
+- Offene Pull Requests regelmäßig sichten (mindestens wöchentlich). Kein Entwurf bleibt ohne
+  Entscheidung liegen: weiterführen, durch einen benannten Nachfolger ersetzen und schließen,
+  oder mit Begründung schließen. Offene Betreiberentscheidungen sofort erfragen.
+
 ## Advocatus-Diaboli-Prinzip
 
 Bei Einschätzungen, Entscheidungen, Strategien, Planungen und komplexen Problemlösungen
