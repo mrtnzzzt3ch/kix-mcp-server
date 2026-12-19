@@ -31,6 +31,14 @@
   Folgecommit mit erneutem main-Push und CI. Dafür keinen Release-Tag umschreiben.
 - Diese Dauerfreigabe umfasst keine KIX-Geschäftsschreiboperationen, Rechteänderungen,
   Secrets, neue Repositories, Lizenzentscheidung, Force-Pushes oder Historienumschreibung.
+- Schreiben auf dem Testsystem (Nutzerentscheidung vom 19.12.2026): Lese- und
+  Schreibfunktionen werden gleichrangig entwickelt. Auf einem vom Betreiber ausdrücklich
+  als Testsystem benannten KIX sind Live-Schreibtests im Rahmen der konfigurierten
+  Allowlists normaler Teil der Entwicklung; der Schreibschalter darf dort dauerhaft aktiv
+  sein. Jeder einzelne Plan bleibt an die unabhängige lokale Freigabe durch den Betreiber
+  gebunden; MCP-Tools, Agenten oder Automatik geben nie selbst frei. Auf allen anderen
+  Systemen gilt unverändert die operationsbezogene Einzelfreigabe. Im Produkt bleiben
+  Schreibschalter standardmäßig aus und die Freigabe je Plan unverzichtbar.
 - Python 3.13, uv und src-Layout beibehalten. Abhängigkeiten in pyproject.toml und uv.lock pflegen.
 - MCP-Komposition: server.py; Tools: tools/; HTTPX-Client: api/;
   Authentifizierung: auth/; Konfiguration: config.py; Pydantic-Modelle: models/.
@@ -49,7 +57,9 @@
   Zeitfenster: KIX-Serverzeit ohne Zeitzonenumrechnung, inklusive Start/exklusives Ende.
   Besitzer/Verantwortlicher sind aktuelle Zuordnungen, keine historischen Bearbeiter.
   Zusätzliche Einzelabruf-Felder: Owner/OwnerID, Responsible/ResponsibleID, Type/TypeID,
-  Lock/LockID, Created/Changed. Fehlende Werte nicht ergänzen oder aus IDs erraten. Keine Ticket-Schreiboperationen.
+  Lock/LockID, Created/Changed. Fehlende Werte nicht ergänzen oder aus IDs erraten. Dieser
+  lesende Kern schreibt nicht; Schreiboperationen nur über die gesonderten Schreibabläufe
+  unten (eigene Konfiguration, Schalter und lokale Freigabe).
 - Für die gesondert beauftragte Rechteprüfung sind außerdem lesende GET-Abfragen auf
   /session/user/roleids, /system/roles/{roleId}/permissions und /watchers erlaubt. Keine zusätzlichen
   Administratorrechte vergeben, um die Prüfung zu ermöglichen.

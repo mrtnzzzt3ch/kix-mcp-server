@@ -1,5 +1,36 @@
 # Roadmap
 
+## Schwerpunkt ab 19.12.2026: Schreibfunktionen aufholen
+
+Bestandsaufnahme: 35 der 47 Core-Werkzeuge lesen; die übrigen bilden fünf
+Schreibvorgänge ab (Ticket anlegen, interne Notiz, Status, Asset anlegen, Asset ändern).
+Seit 0.11 kam kein neuer Schreibvorgang hinzu, nur zusätzliche Feldtypen (D1). Ziel ist ein
+MCP, mit dem KIX als führendes System für Tickets und CMDB **gepflegt** werden kann, nicht
+nur gelesen. Reihenfolge:
+
+1. [ ] **Verknüpfungen schreiben (F, mit E2 soweit nötig):** Ticket–Asset und Asset–Asset
+   anlegen und lösen, gebunden an Quelle, Ziel, Typ und Richtung; vorher E1 live prüfen.
+2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben (Entwurf PR #4 auf main
+   neu aufsetzen; offene Betreiberentscheidungen dort).
+3. [ ] **Ticketfelder ändern:** Queue, Priorität, Typ, Verantwortlicher/Besitzer – eigener
+   Vorschau-/Freigabeablauf wie bei Statusänderungen.
+4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
+   zuerst belegen).
+5. [ ] **Use-Case-Abnahme „Bestandsübernahme“:** eine kleine IT-Umgebung (Server, VMs,
+   Dienste, zugehörige Tickets und Verknüpfungen) ausschließlich über den MCP in ein
+   Testsystem übernehmen. Allgemeines Szenario im Sinne der
+   [Produktgrenze](docs/project-boundaries.md), keine Produktvorgabe; konkrete Daten und
+   Anwenderdetails bleiben außerhalb des Repos, hier steht nur ein bereinigter Nachweis.
+
+Arbeitsweise:
+
+- Live-Schreibtests auf dem Testsystem sind Teil jedes Schritts (siehe AGENTS.md
+  „Schreiben auf dem Testsystem“); Freigabe je Plan bleibt beim Betreiber.
+- Verpackung, Installer, Profile und Diagnose nur noch, wenn sie einen Schritt oben
+  blockieren. Weitere Lesefunktionen nur, wenn ein Schreibschritt sie braucht.
+- Ein Release je fertiger Funktion statt je Teilschritt; Qualitätsgrenze (Tests,
+  Coverage, Review) unverändert.
+
 ## Linux-Betreiberabnahme L2 (19.12.2026)
 
 - [x] Native Erstinstallation v0.37.0 ohne Dev-Paket auf eigener Ubuntu-24.04-VM,
@@ -431,7 +462,7 @@ Konkreter Umfang und API-Verträge werden jeweils gesondert festgelegt.
 - [x] Größere deterministische Mock-Bestände: 1001 Tickets, 1001 Historieneinträge,
   241 Artikel und maximaler 20-Ticket-Seed mit Wiederaufnahme geprüft.
 - [ ] Bei Bedarf Artikel-Volltextsuche und Anhänge gesondert entwickeln.
-- [ ] Schreibende Tools nur mit Sicherheitskonzept und expliziter Freigabe.
+- [ ] Schreibende Tools nur mit Sicherheitskonzept und expliziter Freigabe (seit 19.12.2026 Schwerpunkt, siehe oben).
 - [ ] Weitere MCP-Transporte nur nach eigener Authentifizierungs-/Expositionsanalyse.
 - [x] Lizenzentscheidung am 30.11.2026: Apache-2.0; öffentliche Sichtbarkeit separat abschließen.
 
