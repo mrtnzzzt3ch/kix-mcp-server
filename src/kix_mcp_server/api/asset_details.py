@@ -1,10 +1,11 @@
 """Schema/version GETs; raw values stay internal and are never exposed directly by tools."""
 
 from kix_mcp_server.api.asset_choices import ChoiceCatalogMixin
+from kix_mcp_server.api.asset_contact_refs import ContactReferenceMixin
 from kix_mcp_server.api.assets import AssetClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
-from kix_mcp_server.models.asset_schema import canonical, parse_schema
+from kix_mcp_server.models.asset_schema import canonical, parse_schema, writable_contacts
 
 DEFINITION_FIELDS = ",".join(
     "ConfigItemClassDefinition." + key
@@ -12,7 +13,10 @@ DEFINITION_FIELDS = ",".join(
 )
 
 
-class AssetDetailClient(AssetClient, ChoiceCatalogMixin):
+class AssetDetailClient(AssetClient, ChoiceCatalogMixin, ContactReferenceMixin):
+    def _writer_view(self, schema):
+        return writable_contacts(schema, getattr(self._settings, "asset_contact_fields", {}))
+
     async def get_schema(self, class_id: int):
         if type(class_id) is not int or class_id < 1:
             raise KixError("Expected a positive asset class ID.")
@@ -35,7 +39,7 @@ class AssetDetailClient(AssetClient, ChoiceCatalogMixin):
             {s.definition_id for s in schemas}
         ) != len(schemas):
             raise KixError("Asset definitions have ambiguous identifiers.")
-        return max(schemas, key=lambda s: s.definition_version)
+        return self._writer_view(max(schemas, key=lambda s: s.definition_version))
 
     async def get_version(self, asset_id: int, version_id: int, class_id: int):
         if any(type(x) is not int or x < 1 for x in (asset_id, version_id, class_id)):
@@ -83,7 +87,7 @@ class AssetDetailClient(AssetClient, ChoiceCatalogMixin):
         data = v.get("Data")
         if not isinstance(data, dict) or len(canonical(data).encode()) > 16000:
             raise KixError("Asset attribute data is invalid or exceeds the local limit.")
-        schema = parse_schema(v.get("Definition"), class_id)
+        schema = self._writer_view(parse_schema(v.get("Definition"), class_id))
         return v, schema
 
     async def create_asset(self, class_id, payload):

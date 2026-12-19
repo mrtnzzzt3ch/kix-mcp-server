@@ -87,9 +87,11 @@ def check(stored: StoredAssetPlan, sha256: str, config: AssetWriteSettings) -> N
     p = stored.proposal
     from kix_mcp_server import workbench_config
     from kix_mcp_server.write_storage import validate_plan_binding
+    from kix_mcp_server.writes import asset_contacts
     from kix_mcp_server.writes.asset_choices import check_policy
 
     check_policy(p.choice_guard, config)
+    asset_contacts.check_policy(p.contact_guard, config)
     validate_plan_binding(p.local_binding, p.operation)
     if workbench_config._active is None:
         fresh = settings(p.operation)
@@ -137,6 +139,11 @@ def preview(stored: StoredAssetPlan) -> dict:
     choices = preview_changes(p)
     if choices:
         result["choice_changes"] = choices
+    from kix_mcp_server.writes.asset_contacts import preview_changes as contact_changes
+
+    contacts = contact_changes(p)
+    if contacts:
+        result["contact_changes"] = contacts
     if p.local_binding is not None:
         result["local_binding"] = p.local_binding.model_dump()
     if p.intake is not None:

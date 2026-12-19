@@ -114,12 +114,12 @@ def test_guard_is_immutable():
         guard.policy_sha256 = "b" * 64
 
 
-def test_step_one_is_not_wired_into_plans_or_settings():
+def test_wired_fields_default_empty_and_excluded():
     from kix_mcp_server.asset_config import AssetWriteSettings
     from kix_mcp_server.models.asset_writes import AssetProposal
 
-    assert "contact_guard" not in AssetProposal.model_fields
-    assert "asset_contact_fields" not in AssetWriteSettings.model_fields
+    assert AssetProposal.model_fields["contact_guard"].default is None
+    assert AssetWriteSettings.model_fields["asset_contact_fields"].default_factory() == {}
 
 
 # --- step 2: fixed writer-side contact check, GET contacts/{id} with ID/ValidID only ---

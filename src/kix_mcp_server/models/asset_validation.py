@@ -6,6 +6,7 @@ from pydantic import ConfigDict, Field
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.asset_choices import CatalogSelection, choice_id
+from kix_mcp_server.models.asset_contact_writes import ContactSelection, contact_id
 from kix_mcp_server.models.asset_schema import (
     build_data,
     canonical,
@@ -101,11 +102,22 @@ def assess_version(schema, paths, *, old, attributes, name, deployment_state_id,
                 value = selection.catalog_item_id
                 if path in old and old[path] != "" and choice_id(old[path]) == value:
                     value = old[path]
+            elif allowed[path].input_type == "Contact":
+                contact = (
+                    value
+                    if isinstance(value, ContactSelection)
+                    else ContactSelection.model_validate(value)
+                )
+                value = contact.contact_id
+                if path in old and old[path] != "" and contact_id(old[path]) == value:
+                    value = old[path]
             values[path] = validate_value(allowed[path], value)
         except (KixError, ValueError) as error:
             message = (
                 str(error)
                 if isinstance(error, KixError)
+                else "A typed contact_id selection is required."
+                if allowed[path].input_type == "Contact"
                 else "A typed catalog_item_id selection is required."
             )
             issues.append(issue("invalid_value", path, message))

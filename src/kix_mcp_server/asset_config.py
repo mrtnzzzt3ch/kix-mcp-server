@@ -3,13 +3,14 @@
 import re
 from typing import Annotated
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import SettingsConfigDict
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.config import KixSettings
 from kix_mcp_server.context_config import ContextSettings
 from kix_mcp_server.models.asset_choices import ChoiceFieldPolicy, catalog_name
+from kix_mcp_server.models.asset_contact_writes import ContactFieldPolicy
 from kix_mcp_server.models.asset_schema import PATH
 
 
@@ -126,6 +127,10 @@ class AssetWriteSettings(KixSettings):
     asset_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     asset_choice_fields: dict[str, dict[str, ChoiceFieldPolicy]] = Field(default_factory=dict)
     _choices = field_validator("asset_choice_fields")(validate_choice_profiles)
+    # D2b: single Contact attributes, explicit contact ID allowlist; path must also be in
+    # asset_fields. Empty by default; no name/e-mail lookup and no reader fallback.
+    asset_contact_fields: dict[str, dict[str, ContactFieldPolicy]] = Field(default_factory=dict)
+    _contacts = field_validator("asset_contact_fields")(validate_choice_profiles)
     asset_deployment_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
     asset_incident_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
     _profiles = field_validator("asset_fields")(validate_profiles)
@@ -136,6 +141,13 @@ class AssetWriteSettings(KixSettings):
         if len(values) > 100:
             raise ValueError("Invalid local asset status allowlist")
         return values
+
+    @model_validator(mode="after")
+    def contact_paths_also_writable(self):
+        for cls, fields in self.asset_contact_fields.items():
+            if not set(fields) <= set(self.asset_fields.get(cls, ())):
+                raise ValueError("Contact write paths must also be in KIX_WRITE_ASSET_FIELDS")
+        return self
 
     def paths(self, class_id: int) -> tuple[str, ...]:
         if type(class_id) is not int or str(class_id) not in self.asset_fields:

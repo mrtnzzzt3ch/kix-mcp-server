@@ -9,6 +9,7 @@ from pydantic import Field
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.asset_choices import catalog_name, choice_id
+from kix_mcp_server.models.asset_contact_writes import contact_id
 from kix_mcp_server.models.base import StrictModel
 
 SIMPLE = {"Text", "TextArea", "Date", "DateTime"}
@@ -147,6 +148,35 @@ def parse_schema(raw: object, class_id: int) -> AssetSchema:
     )
 
 
+def writable_contacts(schema: AssetSchema, policies: dict) -> AssetSchema:
+    """Writer-only view: mark explicitly profiled single Contact leaves as supported (D2b).
+
+    Readers, identification and reconciliation never call this, so their Contact fields stay
+    unsupported. Only CountMax 1 leaves without children under single Dummy groups qualify.
+    """
+    paths = set(policies.get(str(schema.class_id), {}))
+    if not paths:
+        return schema
+    fields = {f.path: f for f in schema.fields}
+    updated = []
+    for f in schema.fields:
+        parts = f.path.split(".")
+        if (
+            f.path in paths
+            and f.input_type == "Contact"
+            and f.maximum == 1
+            and not any(other.startswith(f.path + ".") for other in fields)
+            and all(
+                fields[".".join(parts[:i])].input_type == "Dummy"
+                and fields[".".join(parts[:i])].maximum == 1
+                for i in range(1, len(parts))
+            )
+        ):
+            f = f.model_copy(update={"supported": True})
+        updated.append(f)
+    return schema.model_copy(update={"fields": updated})
+
+
 def validate_paths(schema: AssetSchema, paths: tuple[str, ...]) -> dict[str, AssetField]:
     fields = {f.path: f for f in schema.fields}
     if not paths or any(path not in fields or not fields[path].supported for path in paths):
@@ -155,6 +185,11 @@ def validate_paths(schema: AssetSchema, paths: tuple[str, ...]) -> dict[str, Ass
 
 
 def validate_value(field: AssetField, value: object) -> str | list[str]:
+    if field.input_type == "Contact":
+        if value == "" and not field.required:
+            return value
+        contact_id(value)
+        return value
     if field.input_type == "GeneralCatalog":
         if value == "" and not field.required:
             return value
@@ -272,9 +307,13 @@ def equivalent_data(expected, observed, schema):
     if expected.keys() != observed.keys():
         return False
     fields = {f.path: f for f in schema.fields}
-    return all(
-        choice_id(value) == choice_id(observed[path])
-        if fields[path].input_type == "GeneralCatalog"
-        else value == observed[path]
-        for path, value in expected.items()
-    )
+
+    def same(path, value):
+        kind = fields[path].input_type
+        if kind == "GeneralCatalog":
+            return choice_id(value) == choice_id(observed[path])
+        if kind == "Contact":
+            return contact_id(value) == contact_id(observed[path])
+        return value == observed[path]
+
+    return all(same(path, value) for path, value in expected.items())

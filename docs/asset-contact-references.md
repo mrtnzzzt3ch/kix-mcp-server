@@ -34,11 +34,35 @@ Eine ID beweist weder, dass der Kontakt existiert, gültig ist, noch dass der Le
 darf – KIX prüft Kontakte nur beim Schreiben. Details bei Bedarf gesondert über
 `kix_get_contact` abrufen (eigene Rechteprüfung, minimale Projektion). Ist die Klasse nur im
 Kontaktprofil eingetragen, bleibt `attributes` leer. Contact-Felder bleiben für
-`KIX_ASSET_FIELDS`, Identifikation, Abgleich und alle Schreibabläufe nicht unterstützt;
-vorhandene nicht leere Kontaktwerte blockieren Asset-Updates weiterhin.
+`KIX_ASSET_FIELDS`, Identifikation und Abgleich nicht unterstützt. Ohne Writer-Kontaktprofil
+blockieren vorhandene nicht leere Kontaktwerte Asset-Updates weiterhin.
 
-## Schreiben (D2b, Entwurf)
+## Schreiben (D2b)
 
-Noch nicht verfügbar. Entwurf und Belege: [D2b-Entwurf](superpowers/specs/2026-12-17-asset-contact-writes-design.md),
-[API-Analyse](kix-api-analysis.md). Eine Variable `KIX_WRITE_ASSET_CONTACT_FIELDS` existiert
-noch nicht und wird bis zur vollständigen Umsetzung nicht ausgewertet.
+Kontaktreferenzen werden über die bestehenden Asset-Werkzeuge geschrieben
+(`kix_validate_asset*`, `kix_prepare_asset*`, `kix_create_asset`, `kix_update_asset`), mit
+derselben Vorschau und lokalen Freigabe. Argument je Contact-Feld: `{"contact_id": 42}`.
+Keine Namens-, E-Mail- oder Loginauflösung und kein Leeren.
+
+Writer-Profil in der privaten `.env.write`, standardmäßig leer; jeder Pfad muss zusätzlich in
+`KIX_WRITE_ASSET_FIELDS` stehen:
+
+```sh
+KIX_WRITE_ASSET_FIELDS={"4":["General.Vendor","General.Owner"]}
+KIX_WRITE_ASSET_CONTACT_FIELDS={"4":{"General.Owner":{"contact_ids":[42,43]}}}
+```
+
+- Vor dem Plan und erneut vor dem POST prüft der Writer **jeden nicht leeren** Contact-Wert
+  des Assets – neu gesetzte und unverändert erhaltene – gegen die `contact_ids` und per
+  `GET /contacts/{id}` (nur `Contact.ID`, `Contact.ValidID`) auf **ValidID 1**. 403/404 und
+  ungültige Kontakte blockieren ohne Schreiben; 401 und andere Fehler brechen ab.
+- Grund: Laut Backend-Quelltext validiert KIX Contact-Werte beim Versions-Update nicht; die
+  Prüfung im Client ist dann die einzige.
+- Die Vorschau zeigt unter `contact_changes` vorher/nachher nur ID, ValidID und Status.
+  Rückprüfung nach dem POST vergleicht die ID logisch (Zahl oder Dezimalstring).
+- Unterstützt wie beim Lesen: genau ein Wert ohne Unterfelder unter einfachen Dummy-Gruppen.
+- Das Schreibkonto braucht Leserecht auf `/contacts` ([KIX vorbereiten](kix-account-setup.md)).
+- Workbench/Desktop-Paket bieten D2b noch nicht an (Profil dort leer).
+
+Entwurf und Belege: [D2b-Entwurf](superpowers/specs/2026-12-17-asset-contact-writes-design.md),
+[API-Analyse](kix-api-analysis.md).

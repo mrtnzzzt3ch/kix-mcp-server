@@ -22,6 +22,7 @@ from kix_mcp_server.models.asset_writes import (
 from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
 from kix_mcp_server.models.provenance import ChangeProvenance
 from kix_mcp_server.models.write_plans import PlanApproval
+from kix_mcp_server.writes import asset_contacts
 from kix_mcp_server.writes import asset_store as store
 from kix_mcp_server.writes.asset_choices import bind_choices, check_policy, same_guard
 
@@ -68,6 +69,9 @@ async def prepare_asset(
                 incident_state_id=incident_state_id,
             )
             choice_guard = await bind_choices(client, config, schema, payload, {}, attributes)
+            contact_guard = await asset_contacts.bind_contacts(
+                client, config, schema, payload, {}, attributes
+            )
         normalized = flat_data(payload.Data, schema)
         changes = {
             key: {"before": None, "after": normalized.get(key, value)}
@@ -97,8 +101,10 @@ async def prepare_asset(
             payload=payload,
             changes=changes,
             choice_guard=choice_guard,
+            contact_guard=contact_guard,
         )
         check_policy(p.choice_guard, store.settings(p.operation))
+        asset_contacts.check_policy(p.contact_guard, store.settings(p.operation))
         store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
         return store.persist(p)
 
@@ -186,6 +192,9 @@ async def prepare_update(
             choice_guard = await bind_choices(
                 client, config, schema, payload, old, attributes or {}
             )
+            contact_guard = await asset_contacts.bind_contacts(
+                client, config, schema, payload, old, attributes or {}
+            )
         normalized = flat_data(payload.Data, schema)
         changes = {
             k: {"before": old.get(k), "after": normalized.get(k, v)}
@@ -217,6 +226,7 @@ async def prepare_update(
             allowed_fields=paths,
             asset_id=asset_id,
             choice_guard=choice_guard,
+            contact_guard=contact_guard,
             before_state=asset.model_dump(mode="json"),
             before_data_hash=fingerprint(old),
             payload=payload,
@@ -225,6 +235,7 @@ async def prepare_update(
             provenance=provenance,
         )
         check_policy(p.choice_guard, store.settings(p.operation))
+        asset_contacts.check_policy(p.contact_guard, store.settings(p.operation))
         store.check(StoredAssetPlan(proposal=p), fingerprint(p.model_dump(mode="json")), config)
         return store.persist(p)
 
@@ -297,6 +308,12 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                     p.choice_guard,
                     await bind_choices(client, config, schema, p.payload, before_values, p.changes),
                 )
+                asset_contacts.same_guard(
+                    p.contact_guard,
+                    await asset_contacts.bind_contacts(
+                        client, config, schema, p.payload, before_values, p.changes
+                    ),
+                )
                 # Re-load all opt-ins, policies and credentials after network preflight.
                 fresh = store.settings(operation)
                 store.check(stored, sha256, fresh)
@@ -339,6 +356,12 @@ async def execute_asset(plan_id: str, sha256: str, operation: str) -> AssetRecei
                 same_guard(
                     p.choice_guard,
                     await bind_choices(client, config, schema, p.payload, before_values, p.changes),
+                )
+                asset_contacts.same_guard(
+                    p.contact_guard,
+                    await asset_contacts.bind_contacts(
+                        client, config, schema, p.payload, before_values, p.changes
+                    ),
                 )
                 receipt = AssetReceipt(
                     operation=operation,
@@ -499,11 +522,19 @@ async def validate_asset_draft(
                 )
         if not report.issues:
             from kix_mcp_server.models.asset_choices import ChoiceError
+            from kix_mcp_server.models.asset_contact_writes import ContactError
 
             try:
                 guard = await bind_choices(client, config, schema, payload, old, attributes or {})
                 check_policy(guard, store.settings(operation))
             except ChoiceError as error:
                 report.issues.append(issue("choice_blocked", "@attributes", str(error)))
+            try:
+                contacts = await asset_contacts.bind_contacts(
+                    client, config, schema, payload, old, attributes or {}
+                )
+                asset_contacts.check_policy(contacts, store.settings(operation))
+            except ContactError as error:
+                report.issues.append(issue("contact_blocked", "@attributes", str(error)))
     report.ready_for_prepare = not report.issues
     return report

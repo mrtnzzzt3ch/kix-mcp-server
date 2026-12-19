@@ -15,8 +15,10 @@ nur gelesen. Reihenfolge:
    - [x] F1 live auf dem Testsystem (19.12.2026): anlegen, Duplikat, entfernen.
    - [x] Release 0.38.0 mit F1.
    - [ ] Workbench-Helfer und Desktop-Paket für F1.
-2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben (Entwurf PR #4 auf main
-   neu aufsetzen; offene Betreiberentscheidungen dort).
+2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben.
+   - [x] Betreiberentscheidungen (19.12.2026), auf main neu aufgesetzt und vollständig
+     verdrahtet ([Bedienung](docs/asset-contact-references.md#schreiben-d2b)).
+   - [ ] Live-Test auf dem Testsystem, danach Release.
 3. [ ] **Ticketfelder ändern:** Queue, Priorität, Typ, Verantwortlicher/Besitzer – eigener
    Vorschau-/Freigabeablauf wie bei Statusänderungen.
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
@@ -171,12 +173,12 @@ Nachweise bleiben getrennt. Dies ist ein Ziel, kein bereits vollständiger Suppo
     gespeicherte Kontakt-ID über eigenes leeres Profil `KIX_ASSET_CONTACT_FIELDS`; keine neue
     Route, keine Namensauflösung, kein Writer. [Entwurf](docs/superpowers/specs/2026-12-17-asset-contact-references-design.md),
     [Plan](docs/superpowers/plans/2026-12-17-asset-contact-references.md). Kein Live-Nachweis.
-  - [ ] **D2b (Entwurfs-PR, Abendlauf 17.12.2026, baut auf D2a auf):** Kontaktreferenzen
+  - [ ] **D2b (verdrahtet 19.12.2026, Live-Test ausstehend; Entwurf vom 17.12.2026):** Kontaktreferenzen
     schreiben über `KIX_WRITE_ASSET_CONTACT_FIELDS` mit expliziten `contact_ids`, frischer
     GET /contacts/{id}-Prüfung (ID/ValidID) vor POST, `contact_guard` und Rückprüfung.
     [Entwurf](docs/superpowers/specs/2026-12-17-asset-contact-writes-design.md),
-    [Plan](docs/superpowers/plans/2026-12-17-asset-contact-writes.md). Umgesetzt nur Belege,
-    neutrale Modelle und Writer-Client-Kontaktprüfung (unverdrahtet). Quelltextbefund:
+    [Plan](docs/superpowers/plans/2026-12-17-asset-contact-writes.md). Verdrahtet an allen fünf
+    Stellen (Validierung, Vorbereitung und Ausführung für Anlage/Update). Quelltextbefund:
     Versions-Update validiert Contact-Werte im Backend nicht. Organisation hat kein
     Backend-ValidateValue. Kein Live-Nachweis.
 - [ ] **E – Asset-Beziehungen lesen (vorgeschlagen):** Typen, fachliche Richtung und
