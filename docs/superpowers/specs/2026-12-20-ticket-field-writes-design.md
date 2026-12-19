@@ -1,0 +1,73 @@
+# Ticketfelder ändern (Roadmap Schritt 3)
+
+Entwurf vom 19.12.2026 zur Fortsetzung am 20.12.2026. Noch kein Code. Belege aus
+kix-backend `b048c26` (Quelltext gelesen, nicht live verifiziert). Nach der Regel „Keine
+Arbeit umsonst“ (AGENTS.md) wird vor dem Bauen das Testsystem angesehen (Schritt 0 unten).
+
+## Ziel
+
+Queue, Priorität, Typ, Besitzer (Owner) und Verantwortlicher (Responsible) eines
+vorhandenen Tickets über das bestehende Muster ändern: Vorschau → lokale Freigabe →
+Ausführung → Rückprüfung, 15-Minuten-TTL, Pending vor dem Request, keine automatischen
+Wiederholungen. Vorbild ist die Statusänderung (0.9), die dieselbe Route nutzt.
+
+## Belege aus dem Backend
+
+- [TicketPatchRequest](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketPatchRequest.json):
+  `PATCH /tickets/{TicketID}` mit `Ticket.QueueID`, `PriorityID`, `TypeID`, `OwnerID`,
+  `ResponsibleID` (Ganzzahlen). Name-Varianten (`Queue`, `Owner` …) werden nicht gesendet.
+- [TicketUpdate](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/TicketUpdate.pm):
+  - `_CheckTicket` prüft nur Titel, Artikel, dynamische Felder und PendingTime – **keine**
+    Gültigkeit von Queue, Typ, Priorität oder Benutzer. Die Prüfung der Ziel-IDs liegt also
+    beim Client (wie bei D2b).
+  - Ohne `StateID` im Request setzt das Backend intern die aktuelle `StateID` ein. Dadurch
+    gilt die Statuslogik auch für reine Feldänderungen: Ist das Ticket in einem
+    `close*`-Status, wird es **entsperrt**; ist es `pending*` ohne gespeicherte PendingTime,
+    schlägt das Update fehl.
+  - Felder werden **nacheinander** gesetzt (Titel, Queue, Typ, Status, Kontakt, Priorität,
+    Owner, Responsible, Lock). Ein Fehler mittendrin hinterlässt Teiländerungen; jede
+    Änderung ist ein eigener Historieneintrag.
+  - Gleicher Wert wie vorher → kein Aufruf für dieses Feld.
+- [Ticket.pm](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/System/Ticket.pm):
+  - `TicketQueueSet` löst `NotificationMove` aus (nicht bei geschlossenen Tickets),
+    `TicketOwnerSet` `NotificationOwnerUpdate`, `TicketResponsibleSet`
+    `NotificationResponsibleUpdate`. Über die API lässt sich das nicht unterdrücken
+    (`SendNoNotification` ist kein API-Feld). **Benachrichtigungen an Agenten sind möglich.**
+  - `TicketPrioritySet`/`TicketTypeSet` lösen nur Update-Events aus (Automationen/Jobs der
+    Installation können darauf reagieren).
+  - Owner/Responsible: nur `UserLookup` (Benutzer existiert); weder Gültigkeit noch
+    Agentenkontext noch Queue-Recht werden geprüft. Owner 1 erzwingt Entsperren.
+- Lesbare Stammdaten: `GET /system/ticket/queues/{id}`, `/system/ticket/priorities/{id}`,
+  `/system/ticket/types/{id}`, `/system/users/{id}` (Einzel-GET, ID/Name/ValidID).
+
+## Vorschlag Umfang
+
+- Neue Operation `set_fields` mit Werkzeugen `kix_prepare_ticket_fields` /
+  `kix_set_ticket_fields`, eigener Schalter `KIX_WRITE_TICKET_FIELDS_ENABLED` (Standard aus)
+  und je Feld eine Allowlist von Ziel-IDs (`KIX_WRITE_ALLOWED_QUEUE_IDS`, `…_PRIORITY_IDS`,
+  `…_TYPE_IDS`, `…_OWNER_IDS`, `…_RESPONSIBLE_IDS`, Standard leer = Feld gesperrt).
+- Vorschau: Ticket frisch lesen (wie Statusänderung), jedes Ziel per Einzel-GET prüfen
+  (existiert, ValidID 1; Benutzer zusätzlich gültig), vorher/nachher mit Namen anzeigen,
+  ausdrücklicher Hinweis auf mögliche Benachrichtigungen (Queue/Owner/Responsible) und
+  auf Entsperren bei geschlossenem Ticket.
+- Ausführung: erneute Prüfung unter Plansperre, genau ein PATCH nur mit den geänderten
+  Feldern, Rückprüfung aller gebundenen Felder (geänderte = Ziel, übrige unverändert,
+  Lock nach obiger Regel); Abweichung = unklarer Ausgang, keine Wiederholung.
+- Tickets im Status `pending*` und Merge-/Entfernt-Status: keine Feldänderung.
+
+## Offene Betreiberentscheidungen
+
+1. Mehrere Felder in einem Plan oder genau ein Feld je Plan? (Mehrere = weniger Freigaben,
+   aber Teiländerungen bei Fehlern möglich.)
+2. Owner/Responsible/Queue trotz möglicher Benachrichtigungen im ersten Schritt, oder
+   zuerst nur Priorität und Typ?
+3. Geschlossene Tickets ändern (mit Entsperren-Hinweis) oder ablehnen?
+
+## Schritt 0 (vor dem Bauen, auf dem Testsystem)
+
+- Reale Stammdaten lesen: Queues, Prioritäten, Typen, Agenten mit IDs und Gültigkeit.
+- Rechte des Schreibkontos prüfen: `PATCH /tickets/{id}` (UPDATE auf `/tickets` bzw.
+  `Base::Ticket`) und Leserechte auf die Stammdaten-Routen.
+- Die vorhandene Statusänderung (0.9) einmal live testen – sie nutzt denselben PATCH und
+  ist bisher nur synthetisch belegt.
+- Prüfen, ob im Testsystem Benachrichtigungen per Mail aktiv sind.
