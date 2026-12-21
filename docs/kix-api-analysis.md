@@ -1038,6 +1038,14 @@ Quellenbasis: `kix-service-software/kix-backend`, Commit
 `Queue` (QueueID, Fullname, ValidID), `TicketState`, `Priority`, `TicketType` (ID, Name, ValidID).
 `Queue.Name` ist nur das letzte Pfadsegment, deshalb wird Fullname verwendet.
 
-**Verifikationsstatus:** nur Quelltext und Mocks. Nicht live geprüft: Verhalten von
-`fields`/`sort`/`limit`, Datentypen der IDs und erforderliche Leserrechte. 403/404 erscheinen
-je Liste als `unavailable`.
+403/404 erscheinen je Liste als `unavailable`; bei 403 nennt `missing_right` das Recht.
+
+**Live geprüft am 21.12.2026** auf dem Testsystem (KIX 18.38.0, nur lesend):
+
+- IDs (`QueueID` bzw. `ID`) und `ValidID` kommen als JSON-Zahlen, `Fullname`/`Name` als
+  Zeichenketten. Ohne die oben genannten Rechte werden alle vier Listen abgelehnt.
+- Alle vier Listen wurden mit der festen Projektion gelesen; `offset` verschiebt die Seite.
+- Bei sechs Tickets passten Queue, Status und Priorität in ID und Name zu den Listen; der
+  Typ wurde nicht gegengeprüft.
+- Nicht belegt: mehr als eine volle Seite (höchstens sieben Einträge je Liste) und andere
+  Versionen oder Editionen.

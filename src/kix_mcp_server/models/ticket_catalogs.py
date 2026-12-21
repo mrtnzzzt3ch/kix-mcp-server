@@ -15,6 +15,7 @@ class TicketCatalog(BaseModel):
     status: Literal["ok", "unavailable"]
     entries: list[TicketCatalogEntry]
     has_more: bool
+    missing_right: str | None = None
 
 
 class TicketCatalogs(BaseModel):

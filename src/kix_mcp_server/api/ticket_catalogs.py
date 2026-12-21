@@ -35,8 +35,17 @@ class TicketCatalogClient(SessionClient):
                 if error.status_code not in (403, 404):
                     raise
                 denied = error
-                pages[key] = TicketCatalog(status="unavailable", entries=[], has_more=False)
+                right = f"READ on /{CATALOGS[key][0]}" if error.status_code == 403 else None
+                pages[key] = TicketCatalog(
+                    status="unavailable", entries=[], has_more=False, missing_right=right
+                )
         if denied and all(page.status == "unavailable" for page in pages.values()):
+            if all(page.missing_right for page in pages.values()):
+                routes = ", ".join(f"/{route}" for route, *_ in CATALOGS.values())
+                raise KixError(
+                    "KIX denied all ticket catalogs. The reader account needs "
+                    f"READ on /system/ticket, {routes} (docs/kix-account-setup.md)."
+                )
             raise denied
         return TicketCatalogs(**pages, offset=offset)
 

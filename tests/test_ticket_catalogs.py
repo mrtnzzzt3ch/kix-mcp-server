@@ -94,18 +94,33 @@ async def test_more_than_one_page_is_marked_and_offset_is_forwarded(catalog):
     assert {r.url.params["offset"] for r in gets(catalog)} == {"100"}
 
 
-@pytest.mark.parametrize("status", [403, 404])
-async def test_denied_catalog_is_unavailable_and_the_others_remain(catalog, status):
+@pytest.mark.parametrize(("status", "right"), [(403, "READ on /system/ticket/types"), (404, None)])
+async def test_denied_catalog_is_unavailable_and_the_others_remain(catalog, status, right):
     catalog["status"]["types"] = status
     data = (await call()).structured_content
-    assert data["types"] == {"status": "unavailable", "entries": [], "has_more": False}
-    assert data["queues"]["status"] == "ok"
+    assert data["types"] == {
+        "status": "unavailable",
+        "entries": [],
+        "has_more": False,
+        "missing_right": right,
+    }
+    assert data["queues"]["status"] == "ok" and data["queues"]["missing_right"] is None
 
 
-async def test_all_catalogs_denied_is_an_error(catalog):
+async def test_all_catalogs_forbidden_names_the_missing_rights(catalog):
     catalog["status"] = dict.fromkeys(ROUTES, 403)
     result = await call()
-    assert result.is_error and "permission" in result.content[0].text.lower()
+    assert result.is_error
+    text = result.content[0].text
+    assert "READ on /system/ticket," in text
+    for kind in ROUTES:
+        assert f"/system/ticket/{kind}" in text
+
+
+async def test_all_catalogs_missing_keeps_the_http_error(catalog):
+    catalog["status"] = dict.fromkeys(ROUTES, 404)
+    result = await call()
+    assert result.is_error and "READ on" not in result.content[0].text
 
 
 @pytest.mark.parametrize("status", [401, 500])

@@ -45,7 +45,8 @@ Zielinstanz bleiben wirksam. Keine unten genannten Platzhalter wörtlich eintrag
 | --- | --- | --- | --- |
 | Tickets, Artikel und Historie lesen | Ressource | `/tickets` | READ |
 | Ticketzugriff in ausgewählten Teams | Base::Ticket | tatsächlich freigegebene Team-/Queue-ID; je Team ein Eintrag | READ |
-| Queue-/Status-/Prioritätsnamen auflösen | Ressource | `/system/ticket` sowie `/system/ticket/queues`, `/system/ticket/states`, `/system/ticket/priorities` | jeweils READ |
+| Queue-/Status-/Prioritäts-/Typnamen auflösen | Ressource | `/system/ticket` sowie `/system/ticket/queues`, `/system/ticket/states`, `/system/ticket/priorities`, `/system/ticket/types` | jeweils READ |
+| Vererbung dabei begrenzen | Ressource | `/system/ticket/*` | keines (leerer Eintrag) |
 | Assets auflisten, suchen und einzeln lesen | Ressource | `/cmdb` sowie `/cmdb/configitems` | jeweils READ |
 | Asset-Basiszugriff | Base::Asset | freigegebener Klassenumfang nach lokaler Rechtekonfiguration | READ |
 | Kontakte lesen | Ressource | `/contacts` | READ |
@@ -60,7 +61,9 @@ Zielinstanz bleiben wirksam. Keine unten genannten Platzhalter wörtlich eintrag
 READ auf einer Ressource kann auf Unterressourcen vererbt werden. Vorhandene speziellere
 Regeln können den Zugriff verändern. Die expliziten Zwischenebenen unter `/system` sind
 wichtig: Ein Recht nur auf einem tiefen Pfad kann bei fehlenden Elternrechten wirkungslos
-bleiben. `Agent User` liefert im geprüften Auslieferungsstand READ auf `/system`, aber
+bleiben. Ohne den leeren Eintrag `/system/ticket/*` erbt das Konto das READ von
+`/system/ticket` auf alle weiteren Unterressourcen; die KIX-Standardrollen begrenzen das genauso.
+`Agent User` liefert im geprüften Auslieferungsstand READ auf `/system`, aber
 keinen pauschalen Zugriff auf `/system/*`.
 
 **Umfang bewusst festlegen:** `Base::Ticket` mit Ziel `*` bedeutet alle Teams und ist keine
