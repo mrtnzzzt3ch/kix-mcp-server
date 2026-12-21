@@ -47,6 +47,7 @@ TOOL_GROUPS = (
         "tickets",
         ("kix_list_tickets", "kix_get_ticket", "kix_search_tickets", "kix_list_ticket_articles"),
     ),
+    ToolGroup("tickets", "ticket_catalogs", ("kix_list_ticket_catalogs",)),
     ToolGroup("ticket_attachments", "attachments", ("kix_list_ticket_article_attachments",)),
     ToolGroup("ticket_history", "history", ("kix_list_ticket_history", "kix_get_ticket_timeline")),
     ToolGroup("assets", "assets", ("kix_list_assets", "kix_search_assets", "kix_get_asset")),

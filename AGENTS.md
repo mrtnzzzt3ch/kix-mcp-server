@@ -45,12 +45,14 @@
 - Transport STDIO. Lesender Ticketkern seit 0.2–0.5: server_info, kix_list_tickets,
   kix_get_ticket, kix_search_tickets, kix_list_ticket_articles, kix_list_ticket_history
   und kix_get_ticket_timeline. Spätere Werkzeuge regeln die Versionsabschnitte unten;
-  Stand 0.39: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES.
+  Stand 0.39: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES;
+  unveröffentlicht auf main: 48 mit kix_list_ticket_catalogs.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
   (nur UserID/UserLogin zur Bearbeiterauflösung) und die belegten
-  /system/ticket/queues, /system/ticket/states, /system/ticket/priorities.
+  /system/ticket/queues, /system/ticket/states, /system/ticket/priorities, /system/ticket/types
+  (kix_list_ticket_catalogs: nur ID, Name bzw. Queue-Fullname und ValidID).
   Suchparameter ausschließlich aus validierten Tool-Argumenten erzeugen.
   Erlaubte zusätzliche Suchfelder: TicketNumber (EQ), Owner/OwnerID und
   Responsible/ResponsibleID (EQ), CreateTime/LastChangeTime (GTE/LT).

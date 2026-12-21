@@ -4,6 +4,9 @@ Die Modulauswahl legt beim Start fest, welche MCP-Werkzeuge angeboten und aufruf
 Nur gewählte Toolmodule werden importiert. Namen, Argumente, Antwortmodelle und Annotationen
 bestehender Werkzeuge bleiben erhalten; die Modulauswahl selbst ergänzt keine KIX-Endpunkte.
 
+Nach 0.39 (noch ohne Release) kommt im Modul `tickets` das Werkzeug `kix_list_ticket_catalogs`
+hinzu: 48 statt 47 Werkzeuge.
+
 Ohne Einstellung bleibt der Umfang von47 Werkzeugen ab0.34 (0.33:46;0.32:45;0.31:44; zuvor39) erhalten; Opt-in-Module zählen nicht dazu. Eine explizite
 Liste bietet genau diese Module, zusätzlich immer server_info. Eine leere Liste bietet
 nur die lokale Diagnose. Nicht ausgewählte Werkzeuge fehlen sowohl in Discovery als auch

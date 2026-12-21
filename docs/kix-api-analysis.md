@@ -1028,3 +1028,24 @@ Nicht implementiert, kein Live-Test, keine Schreiboperation.
 
 Stand: Quellenanalyse, **nicht live verifiziert**, keine Implementierung. Start/Pro-Editionen,
 Rollen- und Valid-Konfiguration realer Installationen offen.
+
+## Ticket-Kataloge lesen (kix_list_ticket_catalogs)
+
+Quellenbasis: `kix-service-software/kix-backend`, Commit
+`b048c26e3e569bcbecd35b221663ff79c83506ef`, Routen in
+[API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+`GET /system/ticket/queues`, `/states`, `/priorities`, `/types`. Antwortfelder laut Schemas
+`Queue` (QueueID, Fullname, ValidID), `TicketState`, `Priority`, `TicketType` (ID, Name, ValidID).
+`Queue.Name` ist nur das letzte Pfadsegment, deshalb wird Fullname verwendet.
+
+403/404 erscheinen je Liste als `unavailable`; bei 403 nennt `missing_right` das Recht.
+
+**Live geprüft am 21.12.2026** auf dem Testsystem (KIX 18.38.0, nur lesend):
+
+- IDs (`QueueID` bzw. `ID`) und `ValidID` kommen als JSON-Zahlen, `Fullname`/`Name` als
+  Zeichenketten. Ohne die oben genannten Rechte werden alle vier Listen abgelehnt.
+- Alle vier Listen wurden mit der festen Projektion gelesen; `offset` verschiebt die Seite.
+- Bei sechs Tickets passten Queue, Status und Priorität in ID und Name zu den Listen; der
+  Typ wurde nicht gegengeprüft.
+- Nicht belegt: mehr als eine volle Seite (höchstens sieben Einträge je Liste) und andere
+  Versionen oder Editionen.
