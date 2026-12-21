@@ -32,6 +32,7 @@ async def test_read_profile_does_not_add_writes_or_extra_domains():
         "kix_get_ticket",
         "kix_search_tickets",
         "kix_list_ticket_articles",
+        "kix_list_ticket_catalogs",
         "kix_list_assets",
         "kix_search_assets",
         "kix_get_asset",
@@ -114,6 +115,7 @@ MODULE_TOOLS = {
         "kix_get_ticket",
         "kix_search_tickets",
         "kix_list_ticket_articles",
+        "kix_list_ticket_catalogs",
     ],
     "ticket_attachments": ["kix_list_ticket_article_attachments"],
     "ticket_history": ["kix_list_ticket_history", "kix_get_ticket_timeline"],
@@ -187,7 +189,7 @@ async def test_each_module_has_only_its_documented_tools_and_keeps_contract(modu
 async def test_configuration_does_not_read_dotenv_or_reader_credentials(tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("KIX_MCP_MODULES=PRIVATE\nKIX_PASSWORD=PRIVATE\n")
     monkeypatch.setattr("kix_mcp_server.config.KixSettings", lambda: pytest.fail("No credentials"))
-    assert len(await names()) == 47
+    assert len(await names()) == 48
     monkeypatch.setenv("KIX_MCP_MODULES", "PRIVATE")
     assert await names(modules=()) == ["server_info"]
 
@@ -213,9 +215,9 @@ def test_registry_is_complete_and_settings_are_frozen():
     assert {g.name for g in TOOL_GROUPS} == set(DEFAULT_MODULES) | set(OPT_IN_MODULE_TOOLS)
     assert not set(DEFAULT_MODULES) & set(OPT_IN_MODULE_TOOLS)
     all_tools = [name for group in TOOL_GROUPS for name in group.tools]
-    assert len(all_tools) == len(set(all_tools)) == 51
+    assert len(all_tools) == len(set(all_tools)) == 52
     defaults = [name for g in TOOL_GROUPS if g.name in DEFAULT_MODULES for name in g.tools]
-    assert len(defaults) == 46
+    assert len(defaults) == 47
     with pytest.raises(ValidationError):
         ModuleSettings().modules = ()
 

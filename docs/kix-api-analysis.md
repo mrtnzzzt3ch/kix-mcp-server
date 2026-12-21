@@ -1028,3 +1028,16 @@ Nicht implementiert, kein Live-Test, keine Schreiboperation.
 
 Stand: Quellenanalyse, **nicht live verifiziert**, keine Implementierung. Start/Pro-Editionen,
 Rollen- und Valid-Konfiguration realer Installationen offen.
+
+## Ticket-Kataloge lesen (kix_list_ticket_catalogs)
+
+Quellenbasis: `kix-service-software/kix-backend`, Commit
+`b048c26e3e569bcbecd35b221663ff79c83506ef`, Routen in
+[API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+`GET /system/ticket/queues`, `/states`, `/priorities`, `/types`. Antwortfelder laut Schemas
+`Queue` (QueueID, Fullname, ValidID), `TicketState`, `Priority`, `TicketType` (ID, Name, ValidID).
+`Queue.Name` ist nur das letzte Pfadsegment, deshalb wird Fullname verwendet.
+
+**Verifikationsstatus:** nur Quelltext und Mocks. Nicht live geprüft: Verhalten von
+`fields`/`sort`/`limit`, Datentypen der IDs und erforderliche Leserrechte. 403/404 erscheinen
+je Liste als `unavailable`.

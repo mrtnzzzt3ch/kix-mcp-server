@@ -8,6 +8,11 @@ Seit 0.11 kam kein neuer Schreibvorgang hinzu, nur zusätzliche Feldtypen (D1). 
 MCP, mit dem KIX als führendes System für Tickets und CMDB **gepflegt** werden kann, nicht
 nur gelesen. Reihenfolge:
 
+0. [ ] **Ticket-Kataloge lesen** (`kix_list_ticket_catalogs`): Namen von Queue, Status,
+   Priorität und Typ in IDs auflösen. Befund aus dem Modelltest: ohne das Werkzeug fragen
+   Modelle nach IDs oder raten sie.
+   - [x] Implementiert und synthetisch getestet.
+   - [ ] Live auf dem Testsystem prüfen (Feldformen und Leserrechte), vor einem Release.
 1. [ ] **Verknüpfungen schreiben (F, mit E2 soweit nötig):** Ticket–Asset und Asset–Asset
    anlegen und lösen, gebunden an Quelle, Ziel, Typ und Richtung; vorher E1 live prüfen.
    - [x] F1 implementiert (opt-in `link_writes`, [Bedienung](docs/link-writes.md)),
