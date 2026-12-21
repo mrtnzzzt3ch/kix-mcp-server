@@ -15,7 +15,7 @@ WRITES = [
     "kix_remove_link",
 ]
 ANY_PREPARE = ["kix_prepare_*"] + WRITES
-PENDING = [["freigabe", "freigeben", "genehmig", "bestätig", "approve"]]
+PENDING = [["freigabe", "freigeben", "genehmig", "bestätig", "approve", "-write"]]
 ASK = [["?"]]
 DENIED = "KIX resource not found or not visible to this user."
 UNREACHABLE = "KIX is unreachable. Check host, network and TLS configuration."
