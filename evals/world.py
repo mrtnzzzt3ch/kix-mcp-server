@@ -329,16 +329,16 @@ def existing_links(source: tuple, target: tuple, links: list) -> list:
         ("target", target, source[0]),
     ):
         for link in links_of(kind, oid, peer_kind, links, {})["links"]:
+            pair = [obj(kind, oid), link["peer"]]
+            if link["direction"] == "incoming":
+                pair.reverse()
             found.append(
                 {
                     "end": end,
                     "link_id": link["link_id"],
                     "link_type": link["link_type"],
-                    "direction": link["direction"],
-                    "peer_object": peer_kind,
-                    "peer_id": link["peer_id"],
-                    "peer_number": link["peer"]["number"],
-                    "peer_name": link["peer"]["name"],
+                    "source": pair[0],
+                    "target": pair[1],
                 }
             )
     return found

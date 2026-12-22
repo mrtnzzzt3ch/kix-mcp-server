@@ -567,6 +567,10 @@ HOSTED = {
 }
 
 
+def _end(object_id, number, name):
+    return dict(object_type="ConfigItem", object_id=object_id, number=number, name=name)
+
+
 def _assets(kix, *ids):
     for i in ids:
         kix["objects"][("ConfigItem", i)] = {
@@ -590,25 +594,22 @@ async def test_preview_shows_what_both_ends_are_already_linked_to(kix):
                 end="source",
                 link_id=3,
                 link_type="DependsOn",
-                direction="outgoing",
-                peer_object="ConfigItem",
-                peer_id=3,
-                peer_number="A-3",
-                peer_name="asset-3",
+                source=_end(1, "A-1", "Server"),
+                target=_end(3, "A-3", "asset-3"),
             ),
             dict(
                 end="target",
                 link_id=4,
                 link_type="DependsOn",
-                direction="incoming",
-                peer_object="ConfigItem",
-                peer_id=4,
-                peer_number="A-4",
-                peer_name="asset-4",
+                source=_end(4, "A-4", "asset-4"),
+                target=_end(2, "A-2", "Storage"),
             ),
         ]
         shown = link_store.inspect_link_plan(plan["plan_id"])
-        assert [e.peer_name for e in shown.existing] == ["asset-3", "asset-4"]
+        assert [(e.source.name, e.target.name) for e in shown.existing] == [
+            ("Server", "asset-3"),
+            ("asset-4", "Storage"),
+        ]
         removal = await call(c, "kix_prepare_link_removal", {"link_id": 3})
         assert removal["existing"] == [] and removal["existing_complete"] is None
 
@@ -618,7 +619,8 @@ async def test_preview_marks_an_unreadable_peer_instead_of_failing(kix):
     async with Client(create_server(modules=MODULES)) as c:
         plan = await call(c, "kix_prepare_link", HOSTED)
         (entry,) = plan["existing"]
-        assert entry["peer_id"] == 9 and entry["peer_name"] is None
+        assert entry["source"]["name"] == "Server"
+        assert entry["target"] == _end(9, None, None)
         assert plan["existing_complete"] is True
 
 
