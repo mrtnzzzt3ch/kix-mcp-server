@@ -196,7 +196,12 @@ def policy_settings(operation):
         asset_choice_fields=p.asset.choice_fields,
         asset_deployment_state_ids=p.asset.deployment_state_ids,
         asset_incident_state_ids=p.asset.incident_state_ids,
+        link_types=p.link.link_types,
     )
+
+    def require_type(source_object, target_object, link_type):
+        if link_type not in p.link.link_types.get(f"{source_object}-{target_object}", ()):
+            raise KixError("Link pair or type is not in the local allowlist.")
 
     # Same paths() validator behavior without manufacturing a credential for offline approval.
     def paths(class_id):
@@ -204,7 +209,7 @@ def policy_settings(operation):
             raise KixError("Asset class is not approved in the workbench profile.")
         return p.asset.fields[str(class_id)]
 
-    return SimpleNamespace(**values, paths=paths)
+    return SimpleNamespace(**values, paths=paths, require_type=require_type)
 
 
 def settings_values(settings_cls):
@@ -213,9 +218,14 @@ def settings_values(settings_cls):
         "WriteSettings",
         "AssetWriteSwitch",
         "AssetWriteSettings",
+        "LinkWriteSwitch",
+        "LinkWriteSettings",
     ):
         raise KixError("This settings source is disabled in workbench mode.")
     p = get_profile()
+    if settings_cls.__name__ == "LinkWriteSwitch":
+        linked = bool({"create_link", "remove_link"} & set(p.operations))
+        return dict(enabled=bool(p.operations), links_enabled=linked)
     if settings_cls.__name__.endswith("Switch"):
         return (
             dict(
@@ -229,7 +239,9 @@ def settings_values(settings_cls):
     if _active.password is None or not _active.password.get_secret_value():
         raise KixError("Missing workbench password; configure it locally and restart.")
     values = dict(base_url=p.base_url, username=p.writer_login, password=_active.password)
-    if settings_cls.__name__ == "WriteSettings":
+    if settings_cls.__name__ == "LinkWriteSettings":
+        values |= dict(link_types=p.link.link_types)
+    elif settings_cls.__name__ == "WriteSettings":
         values |= p.ticket.model_dump() | dict(
             notes_enabled="add_note" in p.operations,
             state_change_enabled="set_state" in p.operations,

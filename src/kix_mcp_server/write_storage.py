@@ -14,6 +14,10 @@ def asset_directory(fallback=Path(".kix-mcp-writes/assets")):
     return fallback if config._active is None else config._active.root / "writes/assets"
 
 
+def link_directory(fallback=Path(".kix-mcp-writes/links")):
+    return fallback if config._active is None else config._active.root / "writes/links"
+
+
 def validate_plan_binding(binding, operation):
     if binding != config.current_binding(operation):
         raise KixError("Local plan binding changed or is missing; no cross-workspace execution.")

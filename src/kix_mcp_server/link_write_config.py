@@ -21,6 +21,16 @@ CONFIG = SettingsConfigDict(
 )
 
 
+def check_link_types(value):
+    for names in value.values():
+        if not names or len(names) > 20 or len(set(names)) != len(names):
+            raise ValueError("Expected 1..20 distinct link type names per pair")
+        for name in names:
+            if name != name.strip() or not name.isprintable():
+                raise ValueError("Expected printable link type names")
+    return value
+
+
 class LinkWriteSwitch(ContextSettings):
     model_config = CONFIG
     enabled: bool = False
@@ -31,16 +41,7 @@ class LinkWriteSettings(KixSettings):
     model_config = CONFIG
     link_types: dict[LinkPair, tuple[TypeName, ...]] = Field(default_factory=dict)
 
-    @field_validator("link_types")
-    @classmethod
-    def printable_types(cls, value):
-        for names in value.values():
-            if not names or len(names) > 20 or len(set(names)) != len(names):
-                raise ValueError("Expected 1..20 distinct link type names per pair")
-            for name in names:
-                if name != name.strip() or not name.isprintable():
-                    raise ValueError("Expected printable link type names")
-        return value
+    _types = field_validator("link_types")(check_link_types)
 
     def require_type(self, source_object: str, target_object: str, link_type: str) -> None:
         pair = f"{source_object}-{target_object}"

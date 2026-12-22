@@ -53,7 +53,10 @@
         "KIX_PACKAGE_ASSET_IDENTITY_FIELDS": "${user_config.asset_identity_fields}",
         "KIX_PACKAGE_ASSET_READER_FIELDS": "${user_config.asset_reader_fields}",
         "KIX_PACKAGE_ASSET_READER_CHOICES": "${user_config.asset_reader_choices}",
-        "KIX_PACKAGE_ASSET_CHOICE_FIELDS": "${user_config.asset_choice_fields}"
+        "KIX_PACKAGE_ASSET_CHOICE_FIELDS": "${user_config.asset_choice_fields}",
+        "KIX_PACKAGE_CREATE_LINK": "${user_config.create_link}",
+        "KIX_PACKAGE_REMOVE_LINK": "${user_config.remove_link}",
+        "KIX_PACKAGE_LINK_TYPES": "${user_config.link_types}"
       }
     }
   },
@@ -149,6 +152,20 @@
       "required": false,
       "default": false
     },
+    "create_link": {
+      "type": "boolean",
+      "title": "Verknüpfungen anlegen erlauben",
+      "description": "Nur mit lokaler Freigabe je Vorschlag. Erlaubte Typen unten angeben.",
+      "required": false,
+      "default": false
+    },
+    "remove_link": {
+      "type": "boolean",
+      "title": "Verknüpfungen entfernen erlauben",
+      "description": "Nur mit lokaler Freigabe je Vorschlag. Erlaubte Typen unten angeben.",
+      "required": false,
+      "default": false
+    },
     "cmdb_profile": {
       "type": "file",
       "title": "Gemeinsames CMDB-Profil",
@@ -209,6 +226,13 @@
       "type": "string",
       "title": "Erlaubte Zielstatus-IDs",
       "description": "Nur für Statusänderungen: geprüfte IDs gültiger new/open/close-Status.",
+      "required": false,
+      "default": ""
+    },
+    "link_types": {
+      "type": "string",
+      "title": "Erlaubte Verknüpfungstypen",
+      "description": "Paar und Typen wie in KIX, z. B. ConfigItem-ConfigItem:DependsOn; Ticket-ConfigItem:Normal",
       "required": false,
       "default": ""
     },

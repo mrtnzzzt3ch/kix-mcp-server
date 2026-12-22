@@ -38,8 +38,22 @@ kix-link-write approve --plan-id PLAN_ID --sha256 SHA256
 ```
 
 Pläne verfallen nach 15 Minuten. Wie bei `kix-write` ist das bewusste Ausführen von
-`approve` mit Plan-ID und SHA-256 die Freigabe. Der Writer-Workbench-Helfer und das
-Desktop-Paket unterstützen F1 noch nicht.
+`approve` mit Plan-ID und SHA-256 die Freigabe.
+
+## Im Desktop-Paket
+
+Unveröffentlicht (nach 0.40.0): Das gemeinsame Paket bringt `link_writes` und
+`kix_list_asset_relations` mit; `.env.write` und `KIX_MCP_MODULES` entfallen dort. Im Dialog
+**Änderungen aktivieren**, das Schreibkonto eintragen und einschalten:
+
+- **Verknüpfungen anlegen erlauben** und/oder **Verknüpfungen entfernen erlauben**;
+- **Erlaubte Verknüpfungstypen**, je Paar mit den Typnamen aus KIX:
+  `ConfigItem-ConfigItem:DependsOn; Ticket-ConfigItem:Normal`.
+
+Freigegeben wird im lokalen Helfer **KIX Freigabe** wie bei den anderen Vorschlägen. Die
+Kurzliste nennt nur Objektarten und IDs; die vollständige Anzeige mit Nummern, Namen und
+Bestand folgt vor der Entscheidung. Ohne die Schalter bleiben die Werkzeuge sichtbar, aber
+gesperrt. Mit dem echten Claude Desktop und KIX ist dieser Weg noch nicht geprüft.
 
 ## Bestand in der Vorschau
 

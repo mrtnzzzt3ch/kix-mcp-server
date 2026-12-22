@@ -21,7 +21,7 @@ from kix_mcp_server.local_files import reject_symlinks, save_journal, secure_dir
 from kix_mcp_server.models.asset_schema import fingerprint
 from kix_mcp_server.models.workbench import WorkbenchProfile
 from kix_mcp_server.write_storage import validate_plan_binding
-from kix_mcp_server.writes import asset_store, service
+from kix_mcp_server.writes import asset_store, link_store, service
 
 OPERATIONS = ("create_ticket", "add_note", "set_state", "create_asset", "update_asset")
 
@@ -225,11 +225,26 @@ def _asset_summary(proposal):
     return proposal.operation, f"Asset {proposal.asset_id}"
 
 
+def _link_summary(preview):
+    # IDs only: the short list must not print untrusted names.
+    source, target = preview.source, preview.target
+    ends = f"{source.object_type} {source.object_id} -> {target.object_type} {target.object_id}"
+    return preview.operation, ends
+
+
+def _stores():
+    return (
+        ("ticket", service.directory()),
+        ("asset", asset_store.directory()),
+        ("link", link_store.directory()),
+    )
+
+
 def _open_proposals():
     """Offline discovery; reuses store locks and binding checks and never changes plans."""
     now = int(time.time())
     found, unreadable = [], 0
-    for area, folder in (("ticket", service.directory()), ("asset", asset_store.directory())):
+    for area, folder in _stores():
         if not folder.is_dir() or folder.is_symlink():
             continue
         # Plans are kept as journals; scan the newest ones so old history cannot hide new work.
@@ -248,6 +263,11 @@ def _open_proposals():
                     status, binding = preview.state, preview.local_binding
                     expires_at = preview.expires_at
                     operation, target = _ticket_summary(preview)
+                elif area == "link":
+                    preview = link_store.inspect_link_plan(plan_id)
+                    status, binding = preview.state, preview.local_binding
+                    expires_at = preview.expires_at
+                    operation, target = _link_summary(preview)
                 else:
                     with asset_store.locked_plan(plan_id) as (_, stored):
                         p = stored.proposal
@@ -275,11 +295,7 @@ def _open_proposals():
 
 
 def _area_of(plan_id):
-    areas = [
-        area
-        for area, folder in (("ticket", service.directory()), ("asset", asset_store.directory()))
-        if (folder / f"{plan_id}.json").exists()
-    ]
+    areas = [area for area, folder in _stores() if (folder / f"{plan_id}.json").exists()]
     if len(areas) != 1:
         raise KixError("Plan not found or ambiguous.")
     return areas[0]
@@ -346,6 +362,11 @@ def _review():
         validate_plan_binding(preview.local_binding, operation)
         shown = preview.model_dump(mode="json", by_alias=True)
         digest = preview.sha256
+    elif area == "link":
+        preview = link_store.inspect_link_plan(plan_id)
+        validate_plan_binding(preview.local_binding, preview.operation)
+        shown = preview.model_dump(mode="json")
+        digest = preview.sha256
     else:
         with asset_store.locked_plan(plan_id) as (_, stored):
             p = stored.proposal
@@ -361,6 +382,8 @@ def _review():
     # The store re-checks binding, deadline, status and digest under the plan lock.
     if area == "ticket":
         service.approve_plan(plan_id, digest)
+    elif area == "link":
+        link_store.approve_link_plan(plan_id, digest)
     else:
         asset_store.approve_asset_plan(plan_id, digest)
     print("Genau dieser Vorschlag ist lokal freigegeben. Noch kein KIX-Geschaeftsrequest.")

@@ -26,7 +26,15 @@ def test_manifest_configuration_and_launch_contract():
         "username",
         "password",
     }
-    for name in ("create_ticket", "add_note", "set_state", "create_asset", "update_asset"):
+    for name in (
+        "create_ticket",
+        "add_note",
+        "set_state",
+        "create_asset",
+        "update_asset",
+        "create_link",
+        "remove_link",
+    ):
         assert manifest["user_config"][name]["type"] == "boolean"
         assert manifest["user_config"][name]["default"] is False
 

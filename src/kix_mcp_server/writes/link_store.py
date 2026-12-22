@@ -23,14 +23,16 @@ TTL_SECONDS = 900
 
 
 def directory() -> Path:
-    return DIRECTORY
+    from kix_mcp_server.write_storage import link_directory
+
+    return link_directory(DIRECTORY)
 
 
 def settings(operation: str) -> LinkWriteSettings:
     from kix_mcp_server import workbench_config
 
     if workbench_config._active is not None:
-        raise KixError("Link writing is not available in the workbench profile yet.")
+        workbench_config.require_operation(operation)
     switch = LinkWriteSwitch()
     if not switch.enabled or not switch.links_enabled:
         raise KixError("Link writing is disabled locally.")
@@ -147,7 +149,15 @@ def inspect_link_plan(plan_id: str) -> LinkPreview:
 
 def approve_link_plan(plan_id: str, sha256: str) -> LinkPreview:
     with locked_plan(plan_id) as (_, stored):
-        check(stored, sha256, settings(stored.proposal.operation))
+        from kix_mcp_server import workbench_config
+
+        operation = stored.proposal.operation
+        config = (
+            workbench_config.policy_settings(operation)
+            if workbench_config._active
+            else settings(operation)
+        )
+        check(stored, sha256, config)
         if stored.status != "planned":
             raise KixError("Only an unused link plan can be approved.")
         approval = PlanApproval(plan_id=plan_id, sha256=sha256)

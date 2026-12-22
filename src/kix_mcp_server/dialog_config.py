@@ -7,7 +7,10 @@ from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.workbench import WorkbenchProfile
 from kix_mcp_server.workbench_config import load_profile
 
-OPERATIONS = ("create_ticket", "add_note", "set_state", "create_asset", "update_asset")
+TICKET_OPERATIONS = ("create_ticket", "add_note", "set_state")
+ASSET_OPERATIONS = ("create_asset", "update_asset")
+LINK_OPERATIONS = ("create_link", "remove_link")
+OPERATIONS = TICKET_OPERATIONS + ASSET_OPERATIONS + LINK_OPERATIONS
 TICKET_FIELDS = dict(
     note_channel_id="NOTE_CHANNEL_ID",
     agent_sender_type_id="AGENT_SENDER_TYPE_ID",
@@ -23,6 +26,7 @@ POLICY_KEYS = (
     "ASSET_CHOICE_FIELDS",
     "DEPLOYMENT_STATE_IDS",
     "INCIDENT_STATE_IDS",
+    "LINK_TYPES",
 )
 ERROR = "Incomplete or invalid configuration for this operation; check the package dialog."
 
@@ -51,6 +55,18 @@ def asset_fields(value):
         if key in result:
             raise ValueError("Duplicate class")
         result[key] = [p.strip() for p in paths.split(",")]
+    return result
+
+
+def link_types(value):
+    """`Source-Target:Type,Type; Source-Target:Type`; the model checks pairs and names."""
+    result = {}
+    for entry in (value or "").split(";"):
+        pair, names = entry.strip().split(":", 1)
+        pair = pair.strip()
+        if pair in result:
+            raise ValueError("Duplicate pair")
+        result[pair] = [name.strip() for name in names.split(",")]
     return result
 
 
@@ -93,10 +109,10 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                     profile.asset.fields
                     or profile.asset.choice_fields
                     or (profile.asset.deployment_state_ids or profile.asset.incident_state_ids)
-                    or permitted.intersection(OPERATIONS[3:])
+                    or permitted.intersection(ASSET_OPERATIONS)
                 ):
                     raise ValueError("Conflicting CMDB policy sources")
-                permitted.update(OPERATIONS[3:])
+                permitted.update(ASSET_OPERATIONS)
             selected_allowed = [op for op in selected if op in permitted]
             errors |= {op: ERROR for op in selected if op not in permitted}
             selected = selected_allowed
@@ -111,7 +127,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
         for operation in selected:
             try:
                 candidate = data.copy()
-                if operation in OPERATIONS[:3]:
+                if operation in TICKET_OPERATIONS:
                     if source is None:
                         ticket = {}
                         for key, field in TICKET_FIELDS.items():
@@ -124,6 +140,9 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                                 else parsed
                             )
                         candidate["ticket"] = ticket
+                elif operation in LINK_OPERATIONS:
+                    if source is None:
+                        candidate["link"] = dict(link_types=link_types(values.get("LINK_TYPES")))
                 elif cmdb_asset is not None:
                     candidate["asset"] = cmdb_asset.model_dump(mode="json")
                 elif source is None:
@@ -135,8 +154,10 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                     )
                 candidate["operations"] = [operation]
                 parsed = WorkbenchProfile.model_validate_json(json.dumps(candidate))
-                if operation in OPERATIONS[:3]:
+                if operation in TICKET_OPERATIONS:
                     data["ticket"] = parsed.ticket.model_dump(mode="json")
+                elif operation in LINK_OPERATIONS:
+                    data["link"] = parsed.link.model_dump(mode="json")
                 else:
                     data["asset"] = parsed.asset.model_dump(mode="json")
                 valid.append(operation)
@@ -145,7 +166,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
         if not valid:
             return None, errors, source
         data["operations"] = valid
-        if cmdb_source is not None and set(valid).intersection(OPERATIONS[3:]):
+        if cmdb_source is not None and set(valid).intersection(ASSET_OPERATIONS):
             data["cmdb_profile_path"] = str(cmdb_source)
         return WorkbenchProfile.model_validate_json(json.dumps(data)), errors, source
     except (ValueError, OSError, RecursionError, KixError):
