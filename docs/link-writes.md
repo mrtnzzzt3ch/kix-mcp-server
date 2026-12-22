@@ -44,7 +44,8 @@ Desktop-Paket unterstützen F1 noch nicht.
 ## Bestand in der Vorschau
 
 `existing` nennt, womit Quelle (`end: source`) und Ziel (`end: target`) schon verknüpft sind,
-jeweils mit Objekten der Art des Gegenübers, samt Richtung, Typ, Nummer und Name. So fällt
+jeweils mit Objekten der Art des Gegenübers. Jeder Eintrag nennt Typ sowie Quelle (`source`)
+und Ziel (`target`) mit Nummer und Name. So fällt
 auf, wenn ein Server einen zweiten Host bekäme. Höchstens 20 Einträge je Ende (also bis zu 40
 zusätzliche GETs); `existing_complete: false` heißt, dass es mehr gibt oder das Ziel mehr als
 200 Verknüpfungen hat. Nicht lesbare Gegenstücke erscheinen ohne Nummer und Name. Die Angabe

@@ -59,11 +59,8 @@ class ExistingLink(StrictModel):
     end: Literal["source", "target"]
     link_id: int = Field(gt=0)
     link_type: str = Field(min_length=1, max_length=256)
-    direction: Literal["incoming", "outgoing"]
-    peer_object: WritableObject
-    peer_id: int = Field(gt=0)
-    peer_number: str | None = Field(default=None, max_length=256)
-    peer_name: str | None = Field(default=None, max_length=4096)
+    source: LinkEnd
+    target: LinkEnd
 
 
 class StoredLinkPlan(StrictModel):

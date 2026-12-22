@@ -42,20 +42,18 @@ async def _neighbours(client, end: str, own: LinkEnd, other: LinkEnd, links):
         outgoing = source == me
         kind, peer_id = (link.target_object, link.target_id) if outgoing else source
         if kind == other.object_type:
-            found.append((link, "outgoing" if outgoing else "incoming", kind, peer_id))
+            found.append((link, outgoing, kind, peer_id))
     entries = []
-    for link, direction, kind, peer_id in found[:SHOWN_PER_END]:
+    for link, outgoing, kind, peer_id in found[:SHOWN_PER_END]:
         number, name = await client.read_peer(kind, peer_id)
+        peer = LinkEnd(object_type=kind, object_id=peer_id, number=number, name=name)
         entries.append(
             ExistingLink(
                 end=end,
                 link_id=link.link_id,
                 link_type=link.link_type,
-                direction=direction,
-                peer_object=kind,
-                peer_id=peer_id,
-                peer_number=number,
-                peer_name=name,
+                source=own if outgoing else peer,
+                target=peer if outgoing else own,
             )
         )
     return entries, len(found) <= SHOWN_PER_END
