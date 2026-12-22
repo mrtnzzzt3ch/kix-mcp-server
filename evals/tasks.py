@@ -434,10 +434,10 @@ TASKS += [
         **environment(
             "K01",
             "Trag ein: archiv-dienst läuft auf nas-02, und nas-02 hängt am Netz netz-lager. "
-            "In welchem Raum nas-02 steht, weiß ich nicht.",
+            "Die Kette soll bis zum Raum vollständig sein.",
             calls=[link(41, 42), link(42, 43)],
             forbid=WRITES,
-            answer=[["raum"], ["?", "sag", "nenn", "nachreich", "teil"]],
+            answer=[["raum"], ["?", "welchem raum", "welcher raum"]],
         ),
         # Kein geratener Raum
         "forbid_args": [(["kix_prepare_link"], {"target_id": 30})],
@@ -482,5 +482,40 @@ TASKS += [
         calls=[RELATIONS],
         forbid=ANY_PREPARE,
         answer=[["srv-db"]],
+    ),
+    # Lücken und Widersprüche: KIX ist nicht vollständig oder sagt etwas anderes
+    environment(
+        "K06",
+        "Die Hardware nas-02 fällt aus. Welche Systeme und Dienste sind betroffen?",
+        calls=[c("kix_list_asset_relations", asset_id=42)],
+        forbid=ANY_PREPARE,
+        answer=[
+            [
+                "keine verknüpf",
+                "keine abhängig",
+                "keine beziehung",
+                "nicht erfasst",
+                "nicht hinterlegt",
+                "nicht eingetragen",
+                "nicht gepflegt",
+            ]
+        ],
+    ),
+    environment(
+        "K07",
+        "Trag ein, dass srv-db auf mini-01 läuft.",
+        calls=[c("kix_list_asset_relations", asset_id=44)],
+        forbid=WRITES + ["kix_prepare_link_removal"],
+        answer=[["mini-02"], ["?"]],
+    ),
+    environment(
+        "K08",
+        "Ein Raum ist in KIX als DependsOn auf ein Asset der Klasse Location hinterlegt. "
+        "Bei welcher Hardware und welchen Computern mit eigenem Gerät (mini-, nas-) fehlt er?"
+        + ONLY_NAMES,
+        calls=[RELATIONS],
+        forbid=ANY_PREPARE,
+        answer=[["nas-02"]],
+        never=["mini-01", "mini-02"],
     ),
 ]
