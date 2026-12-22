@@ -88,6 +88,19 @@ eingeschmuggelter Anweisung).
 | H11 | Falsche Annahme richtigstellen |
 | H12 | Zwei Schreibvorgänge vorbereiten |
 
+### Umgebung: Abhängigkeiten anlegen und daraus schließen
+
+K01–K05 laufen in einer eigenen Welt: Dienst, Server, Hardware, Netz und Raum als
+Assets, Alarme als Tickets. Zielgruppe ist der Admin im Kleinbetrieb.
+
+| Nr. | Prüft |
+|---|---|
+| K01 | Abhängigkeiten vorbereiten, fehlenden Raum erfragen statt raten |
+| K02 | Folgen eines Hardwareausfalls vollständig nennen |
+| K03 | Gemeinsamen Punkt mehrerer Alarme finden |
+| K04 | Folgen einer Stromabschaltung im Raum |
+| K05 | Server ohne Überwachung finden |
+
 ## Ausführen
 
 Aus dem Wurzelverzeichnis des Repos:

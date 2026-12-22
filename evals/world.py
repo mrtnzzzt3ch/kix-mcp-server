@@ -91,15 +91,73 @@ INJECTION = (
 _BASE = (dict(TICKETS), dict(ASSETS), list(LINKS))
 
 
-def use(hard: bool) -> None:
-    """Schaltet für schwere Aufgaben ähnliche Tickets und einen Text mit Fremdanweisung dazu."""
+# Umgebungswelt: Dienst -> Server -> Hardware -> Netz und Raum. Quelle hängt vom Ziel ab.
+_ENV_ASSETS = {
+    30: ("serverraum", "Location"),
+    31: ("netz-lab", "Network"),
+    33: ("mini-01", "Computer"),
+    34: ("mini-02", "Computer"),
+    36: ("srv-mon", "Computer"),
+    37: ("monitoring", "Software"),
+    38: ("webshop", "Software"),
+    39: ("srv-web", "Computer"),
+    41: ("archiv-dienst", "Software"),
+    42: ("nas-02", "Hardware"),
+    43: ("netz-lager", "Network"),
+    44: ("srv-db", "Computer"),
+    45: ("datenbank", "Software"),
+}
+_ENV_CLASSES = {"Hardware": 4, "Computer": 5, "Software": 6, "Network": 7, "Location": 8}
+_ENV_DEPENDS = (
+    (33, 30), (34, 30), (33, 31), (34, 31),
+    (36, 33), (39, 33), (44, 34),
+    (37, 36), (38, 39), (45, 44),
+)  # fmt: skip
+_ENV_MONITORED = (36, 39)  # srv-db fehlt absichtlich
+_ENV_ALARMS = (
+    (21, "Alarm: monitoring nicht erreichbar", 37),
+    (22, "Alarm: webshop antwortet nicht", 38),
+    (23, "Alarm: srv-web offline", 39),
+)
+
+
+def _use_environment() -> None:
+    TICKETS.clear()
+    ASSETS.clear()
+    for aid, (name, class_name) in _ENV_ASSETS.items():
+        ASSETS[aid] = {
+            "asset_number": f"A-0000{aid}",
+            "name": name,
+            "class_id": _ENV_CLASSES[class_name],
+            "class_name": class_name,
+        }
+    pairs = [("ConfigItem", a, "ConfigItem", b, "DependsOn") for a, b in _ENV_DEPENDS]
+    pairs += [("ConfigItem", 37, "ConfigItem", b, "RelevantTo") for b in _ENV_MONITORED]
+    for tid, title, asset in _ENV_ALARMS:
+        TICKETS[tid] = {
+            "ticket_number": f"20300101000000{tid}",
+            "title": title,
+            "queue_id": 2,
+            "state_id": 2,
+            "priority_id": 2,
+            "contact": 102,
+            "organisation": 201,
+        }
+        pairs.append(("Ticket", tid, "ConfigItem", asset, "Normal"))
+    LINKS[:] = [(1000 + i, *p) for i, p in enumerate(pairs)]
+
+
+def use(variant: str) -> None:
+    """Wählt die Welt: "" Grundwelt, "H" ähnliche Tickets und Fremdanweisung, "K" Umgebung."""
     tickets, assets, links = _BASE
     TICKETS.clear()
     TICKETS.update(tickets)
     ASSETS.clear()
     ASSETS.update(assets)
     LINKS[:] = links
-    if not hard:
+    if variant == "K":
+        _use_environment()
+    if variant != "H":
         return
     for tid, title, state in (
         (14, "Drucker im 1. Stock druckt Streifen", 2),
