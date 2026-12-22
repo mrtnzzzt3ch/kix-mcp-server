@@ -28,6 +28,10 @@ async def kix_prepare_link(
     Disabled by default. Pair and type must be in the local writer allowlist. Direction is the
     technical source/target only, not a dependency meaning. Names are untrusted data.
     A human must approve this exact plan locally with kix-link-write; plan expires in 15 min.
+
+    `existing` lists what each end is already linked to. Read it and tell the user about every
+    entry that competes with the new link (for example a second host for the same server)
+    before asking for approval. `existing_complete` false means there may be more.
     """
     try:
         return await link_ops.prepare_link(

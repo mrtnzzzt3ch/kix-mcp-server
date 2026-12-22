@@ -6,7 +6,7 @@ Entwurf und Belege: [F1-Entwurf](superpowers/specs/2026-12-19-link-writes-design
 
 | Werkzeug | Wirkung |
 | --- | --- |
-| `kix_prepare_link` | Liest beide Objekte und die vorhandenen Links des Quellobjekts, legt einen lokalen Plan an. Kein Schreiben. |
+| `kix_prepare_link` | Liest beide Objekte und ihre vorhandenen Links, legt einen lokalen Plan an und zeigt den Bestand an. Kein Schreiben. |
 | `kix_create_link` | Nach lokaler Freigabe: frische Prüfung, `POST /links`, Rücklesen per `GET /links/{LinkID}`. |
 | `kix_prepare_link_removal` | Liest den Link und beide Objekte, bindet Quelle, Ziel, Typ und LinkID im Plan. |
 | `kix_remove_link` | Nach lokaler Freigabe: Link frisch lesen und vergleichen, `DELETE /links/{LinkID}`, Rücklesen muss 404 liefern. |
@@ -40,6 +40,15 @@ kix-link-write approve --plan-id PLAN_ID --sha256 SHA256
 Pläne verfallen nach 15 Minuten. Wie bei `kix-write` ist das bewusste Ausführen von
 `approve` mit Plan-ID und SHA-256 die Freigabe. Der Writer-Workbench-Helfer und das
 Desktop-Paket unterstützen F1 noch nicht.
+
+## Bestand in der Vorschau
+
+`existing` nennt, womit Quelle (`end: source`) und Ziel (`end: target`) schon verknüpft sind,
+jeweils mit Objekten der Art des Gegenübers, samt Richtung, Typ, Nummer und Name. So fällt
+auf, wenn ein Server einen zweiten Host bekäme. Höchstens 20 Einträge je Ende (also bis zu 40
+zusätzliche GETs); `existing_complete: false` heißt, dass es mehr gibt oder das Ziel mehr als
+200 Verknüpfungen hat. Nicht lesbare Gegenstücke erscheinen ohne Nummer und Name. Die Angabe
+ist eine Momentaufnahme zur Information und nicht Teil des SHA-256 der Freigabe.
 
 ## Schutz
 

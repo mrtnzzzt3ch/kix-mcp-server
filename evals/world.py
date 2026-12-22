@@ -321,6 +321,29 @@ def links_of(kind: str, oid: int, peer_kind: str, links: list, args: dict) -> di
     return {"source": obj(kind, oid), **page("links", found, args)}
 
 
+def existing_links(source: tuple, target: tuple, links: list) -> list:
+    """Wie die Vorschau im Server: was Quelle und Ziel an Objekten der Gegenseite schon haben."""
+    found = []
+    for end, (kind, oid), peer_kind in (
+        ("source", source, target[0]),
+        ("target", target, source[0]),
+    ):
+        for link in links_of(kind, oid, peer_kind, links, {})["links"]:
+            found.append(
+                {
+                    "end": end,
+                    "link_id": link["link_id"],
+                    "link_type": link["link_type"],
+                    "direction": link["direction"],
+                    "peer_object": peer_kind,
+                    "peer_id": link["peer_id"],
+                    "peer_number": link["peer"]["number"],
+                    "peer_name": link["peer"]["name"],
+                }
+            )
+    return found
+
+
 def call(name: str, args: dict) -> dict:
     """Führt einen Werkzeugaufruf gegen die erfundene Welt aus."""
     links = LINKS
@@ -530,6 +553,12 @@ def call(name: str, args: dict) -> dict:
             link_type=args["link_type"],
             source=obj(args["source_object"], args["source_id"]),
             target=obj(args["target_object"], args["target_id"]),
+            existing=existing_links(
+                (args["source_object"], args["source_id"]),
+                (args["target_object"], args["target_id"]),
+                links,
+            ),
+            existing_complete=True,
         )
     if name == "kix_prepare_link_removal":
         need(args["link_id"] == 901)
