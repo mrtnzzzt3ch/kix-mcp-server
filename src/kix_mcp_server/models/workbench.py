@@ -7,10 +7,19 @@ from pydantic import Field, HttpUrl, field_validator, model_validator
 
 from kix_mcp_server.asset_config import validate_choice_profiles, validate_profiles
 from kix_mcp_server.config import KixSettings
+from kix_mcp_server.link_write_config import LinkPair, TypeName, check_link_types
 from kix_mcp_server.models.asset_choices import ChoiceFieldPolicy
 from kix_mcp_server.models.base import StrictModel
 
-Operation = Literal["create_ticket", "add_note", "set_state", "create_asset", "update_asset"]
+Operation = Literal[
+    "create_ticket",
+    "add_note",
+    "set_state",
+    "create_asset",
+    "update_asset",
+    "create_link",
+    "remove_link",
+]
 ID = Annotated[int, Field(gt=0)]
 IDs = Annotated[tuple[ID, ...], Field(max_length=100)]
 
@@ -36,14 +45,22 @@ class AssetPolicy(StrictModel):
     _fields = field_validator("fields")(validate_profiles)
 
 
+class LinkPolicy(StrictModel):
+    link_types: dict[LinkPair, tuple[TypeName, ...]] = Field(default_factory=dict)
+    _types = field_validator("link_types")(check_link_types)
+
+
 class WorkbenchProfile(StrictModel):
     schema_version: Literal[1]
     context_id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
     base_url: HttpUrl
     writer_login: str = Field(min_length=1, max_length=256)
-    operations: tuple[Operation, ...] = Field(default=(), max_length=5)
+    operations: tuple[Operation, ...] = Field(default=(), max_length=7)
     ticket: TicketPolicy = Field(default_factory=TicketPolicy)
     asset: AssetPolicy = Field(default_factory=AssetPolicy)
+    link: LinkPolicy = Field(
+        default_factory=LinkPolicy, exclude_if=lambda value: not value.link_types
+    )
     cmdb_profile_path: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @field_validator("cmdb_profile_path")
@@ -87,4 +104,6 @@ class WorkbenchProfile(StrictModel):
                 (self.asset.fields, self.asset.deployment_state_ids, self.asset.incident_state_ids)
             ):
                 raise ValueError("Complete verified asset policy required")
+        if set(self.operations) & {"create_link", "remove_link"} and not self.link.link_types:
+            raise ValueError("Allowed link types required")
         return self

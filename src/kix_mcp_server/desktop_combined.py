@@ -177,7 +177,9 @@ def bootstrap():
                 op: "Private writer workspace unavailable; check local setup."
                 for op in profile.operations
             }
-    server = create_server(modules=DESKTOP_MODULES + WRITER_MODULES)
+    server = create_server(
+        modules=DESKTOP_MODULES + ("asset_links",) + WRITER_MODULES + ("link_writes",)
+    )
     server.tool(
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False

@@ -482,8 +482,7 @@ def test_cli_show_approve_and_failure(kix, capsys, monkeypatch):
     assert "no KIX connection" in capsys.readouterr().err
 
 
-def test_settings_validation_and_workbench(monkeypatch):
-    from kix_mcp_server import workbench_config
+def test_settings_validation():
     from kix_mcp_server.link_write_config import LinkWriteSettings
 
     base = dict(base_url="https://example.invalid/api/v1", username="w", password="p")
@@ -494,9 +493,6 @@ def test_settings_validation_and_workbench(monkeypatch):
     ]:
         with pytest.raises(ValueError):
             LinkWriteSettings(**base, link_types=bad)
-    monkeypatch.setattr(workbench_config, "_active", object())
-    with pytest.raises(KixError, match="workbench"):
-        link_store.settings("create_link")
 
 
 def test_models_reject_inconsistent_plans():

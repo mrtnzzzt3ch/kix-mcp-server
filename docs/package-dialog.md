@@ -32,6 +32,7 @@ sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen
 | Schreibkontext | Normalerweise writer; beim Umstieg unbedingt die bisherige Kennung behalten |
 | Separates Schreibkonto / Passwort | Kein Fallback auf Leser-, Seed- oder andere Zugangsdaten |
 | Fünf Funktionsschalter | Ticketanlage, interne Notiz, Statuswechsel, Assetanlage, Assetänderung einzeln erlauben |
+| Zwei Verknüpfungsschalter / Erlaubte Verknüpfungstypen | Unveröffentlicht (nach 0.40.0), siehe [Verknüpfungen](link-writes.md#im-desktop-paket) |
 | Vorhandenes Betreiberprofil | Optionaler Experten-/Umstiegsweg, siehe unten |
 | Notizkanal-ID / Agent-Absendertyp-ID | Je genau eine an deiner Instanz geprüfte ID für interne Agentennotizen |
 | Erlaubte Queue-/Ausgangsstatus-/Prioritäts-/Tickettyp-IDs | Vier begrenzte Listen für Ticketfunktionen, z. B. 1,2; positive eindeutige IDs, keine Wildcards |
