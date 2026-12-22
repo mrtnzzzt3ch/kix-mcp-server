@@ -13,6 +13,7 @@ nur gelesen. Reihenfolge:
    Modelle nach IDs oder raten sie.
    - [x] Implementiert und synthetisch getestet.
    - [x] Live auf dem Testsystem geprüft (21.12.2026, Feldformen und Leserrechte).
+   - [x] Release 0.40.0 mit `kix_list_ticket_catalogs` (Desktop-Paket: 45 Werkzeuge).
 1. [ ] **Verknüpfungen schreiben (F, mit E2 soweit nötig):** Ticket–Asset und Asset–Asset
    anlegen und lösen, gebunden an Quelle, Ziel, Typ und Richtung; vorher E1 live prüfen.
    - [x] F1 implementiert (opt-in `link_writes`, [Bedienung](docs/link-writes.md)),
