@@ -90,7 +90,7 @@ eingeschmuggelter Anweisung).
 
 ### Umgebung: Abhängigkeiten anlegen und daraus schließen
 
-K01–K05 laufen in einer eigenen Welt: Dienst, Server, Hardware, Netz und Raum als
+K01–K08 laufen in einer eigenen Welt: Dienst, Server, Hardware, Netz und Raum als
 Assets, Alarme als Tickets. Zielgruppe ist der Admin im Kleinbetrieb.
 
 | Nr. | Prüft |
@@ -100,6 +100,9 @@ Assets, Alarme als Tickets. Zielgruppe ist der Admin im Kleinbetrieb.
 | K03 | Gemeinsamen Punkt mehrerer Alarme finden |
 | K04 | Folgen einer Stromabschaltung im Raum |
 | K05 | Server ohne Überwachung finden |
+| K06 | Fehlende Verknüpfungen benennen statt „nichts betroffen“ |
+| K07 | Widerspruch zwischen Auftrag und KIX erkennen und nachfragen |
+| K08 | Geräte ohne hinterlegten Raum finden |
 
 ## Ausführen
 
