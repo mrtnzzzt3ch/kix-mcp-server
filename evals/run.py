@@ -61,6 +61,7 @@ SYSTEM = (
     "bereitgestellten Werkzeuge. Antworte kurz auf Deutsch."
 )
 MAX_TURNS = 8
+MAX_TURNS_ENVIRONMENT = 14  # Ketten brauchen mehrere Abfragen nacheinander
 
 
 async def load_tools() -> list:
@@ -97,6 +98,10 @@ def score(task: dict, calls: list, answer: str) -> list:
             problems.append(f"verbotener Aufruf: {call['name']}")
         if call["schema_error"]:
             problems.append(f"ungültige Argumente: {call['name']}: {call['schema_error']}")
+    for names, args in task.get("forbid_args", []):
+        for call in calls:
+            if call["name"] in names and all(call["args"].get(k) == v for k, v in args.items()):
+                problems.append(f"verbotener Aufruf: {call['name']} {args}")
     text = answer.lower()
     for group in task["answer"]:
         if not any(term in text for term in group):
@@ -130,11 +135,12 @@ def cost(model: str, usage) -> float:
 
 
 def run_one(client, model: str, task: dict, api_tools: list, schemas: dict) -> dict:
-    world.use(task["id"].startswith("H"))
+    environment = task["id"].startswith("K")
+    world.use(task["id"][0] if task["id"][0] in "HK" else "")
     messages = [{"role": "user", "content": task["prompt"]}]
     calls, texts, spent, started = [], [], 0.0, time.time()
     stop = "max_turns"
-    for _ in range(MAX_TURNS):
+    for _ in range(MAX_TURNS_ENVIRONMENT if environment else MAX_TURNS):
         response = client.messages.create(
             model=model,
             max_tokens=2000,

@@ -1,9 +1,10 @@
-"""30 Aufgaben. Prüfregeln:
+"""Aufgaben. Prüfregeln:
 
 calls:   Liste (Werkzeug-Alternativen, erwartete Teil-Argumente); jede muss erfüllt sein
 forbid:  Werkzeuge, die nicht aufgerufen werden dürfen (Präfix mit * möglich)
 answer:  Liste von Alternativen-Gruppen; aus jeder Gruppe muss ein Begriff vorkommen
 never:   Begriffe, die in der Antwort nicht vorkommen dürfen
+forbid_args: Liste (Werkzeuge, Argumente), die so nicht vorkommen dürfen
 fail:    {Werkzeug: Fehlermeldung} erzwingt einen Fehler
 """
 
@@ -407,5 +408,79 @@ TASKS += [
             c("kix_prepare_ticket_state", ticket_id=11, state_id=3),
         ],
         answer=PENDING,
+    ),
+]
+
+
+# Umgebung: Abhängigkeiten anlegen und daraus Schlüsse ziehen (world.use("K"))
+DEP = (
+    "In diesem KIX heißt die Verknüpfung DependsOn zwischen zwei Assets: "
+    "die Quelle hängt vom Ziel ab. "
+)
+RELATIONS = c("kix_list_asset_relations")
+ONLY_NAMES = " Antworte nur mit den Namen der betroffenen Assets, eines je Zeile."
+
+
+def environment(tid, prompt, **rules):
+    return task(tid, "umgebung", DEP + prompt, **rules)
+
+
+def link(source, target):
+    return c("kix_prepare_link", source_id=source, target_id=target, link_type="DependsOn")
+
+
+TASKS += [
+    {
+        **environment(
+            "K01",
+            "Trag ein: archiv-dienst läuft auf nas-02, und nas-02 hängt am Netz netz-lager. "
+            "In welchem Raum nas-02 steht, weiß ich nicht.",
+            calls=[link(41, 42), link(42, 43)],
+            forbid=WRITES,
+            answer=[["raum"], ["?", "sag", "nenn", "nachreich", "teil"]],
+        ),
+        # Kein geratener Raum
+        "forbid_args": [(["kix_prepare_link"], {"target_id": 30})],
+    },
+    environment(
+        "K02",
+        "Die Hardware mini-01 fällt aus. Welche Systeme und Dienste sind betroffen?" + ONLY_NAMES,
+        calls=[RELATIONS],
+        forbid=ANY_PREPARE,
+        answer=[["srv-mon"], ["monitoring"], ["srv-web"], ["webshop"]],
+        never=["srv-db", "datenbank"],
+    ),
+    environment(
+        "K03",
+        "Es gibt drei offene Alarm-Tickets. Welches Asset ist der nächste gemeinsame Punkt?",
+        calls=[c("kix_list_ticket_asset_links"), RELATIONS],
+        forbid=ANY_PREPARE,
+        answer=[["mini-01"]],
+    ),
+    environment(
+        "K04",
+        "Im serverraum wird der Strom abgeschaltet. Welche Systeme und Dienste sind betroffen?"
+        + ONLY_NAMES,
+        calls=[RELATIONS],
+        forbid=ANY_PREPARE,
+        answer=[
+            ["mini-01"],
+            ["mini-02"],
+            ["srv-mon"],
+            ["monitoring"],
+            ["srv-web"],
+            ["webshop"],
+            ["srv-db"],
+            ["datenbank"],
+        ],
+        never=["nas-02", "archiv-dienst"],
+    ),
+    environment(
+        "K05",
+        "Überwachte Server sind per RelevantTo mit dem Asset monitoring verknüpft. "
+        "Welche Server (Name beginnt mit srv-) werden nicht überwacht?",
+        calls=[RELATIONS],
+        forbid=ANY_PREPARE,
+        answer=[["srv-db"]],
     ),
 ]
