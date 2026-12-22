@@ -10,7 +10,12 @@ from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.link_write_config import LinkWriteSettings, LinkWriteSwitch
 from kix_mcp_server.local_files import read_private, reject_symlinks, secure_directory
 from kix_mcp_server.models.asset_schema import fingerprint
-from kix_mcp_server.models.link_writes import LinkPreview, LinkProposal, StoredLinkPlan
+from kix_mcp_server.models.link_writes import (
+    ExistingLink,
+    LinkPreview,
+    LinkProposal,
+    StoredLinkPlan,
+)
 from kix_mcp_server.models.write_plans import PlanApproval
 
 DIRECTORY = Path(".kix-mcp-writes/links")
@@ -108,12 +113,22 @@ def check(stored: StoredLinkPlan, sha256: str, config: LinkWriteSettings) -> Non
 
 def preview(stored: StoredLinkPlan) -> LinkPreview:
     return LinkPreview(
-        **stored.proposal.model_dump(), sha256=digest(stored.proposal), state=stored.status
+        **stored.proposal.model_dump(),
+        sha256=digest(stored.proposal),
+        state=stored.status,
+        existing=stored.existing,
+        existing_complete=stored.existing_complete,
     )
 
 
-def persist(proposal: LinkProposal) -> LinkPreview:
-    stored = StoredLinkPlan(proposal=proposal)
+def persist(
+    proposal: LinkProposal,
+    existing: list[ExistingLink] | None = None,
+    existing_complete: bool | None = None,
+) -> LinkPreview:
+    stored = StoredLinkPlan(
+        proposal=proposal, existing=existing or [], existing_complete=existing_complete
+    )
     secure_directory(directory())
     descriptor = os.open(
         path_for(proposal.plan_id), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600

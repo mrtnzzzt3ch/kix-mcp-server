@@ -8,7 +8,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from kix_mcp_server.api.errors import KixError
+from kix_mcp_server.api.errors import KixError, KixHTTPError
 from kix_mcp_server.api.http import request_json
 from kix_mcp_server.api.links import LINK_FIELDS, LinkClient
 from kix_mcp_server.models.link_writes import LinkEnd
@@ -22,6 +22,10 @@ class ScanLink(RawLink):
 
     source_object: str = Field(validation_alias="SourceObject", min_length=1, max_length=256)
     target_object: str = Field(validation_alias="TargetObject", min_length=1, max_length=256)
+
+
+class TooManyLinks(KixError):
+    pass
 
 
 class _Created(BaseModel):
@@ -71,7 +75,7 @@ class LinkWriteClient(LinkClient):
         except (ValidationError, ValueError):
             raise KixError("KIX returned an invalid link list.") from None
         if len(links) > SCAN_LIMIT:
-            raise KixError("Too many existing links to verify duplicates safely.")
+            raise TooManyLinks("Too many existing links to verify duplicates safely.")
         for link in links:
             if (link.source_object, link.source_id) != (kind, object_id) and (
                 link.target_object,
@@ -79,6 +83,16 @@ class LinkWriteClient(LinkClient):
             ) != (kind, object_id):
                 raise KixError("KIX returned a link not bound to the scanned object.")
         return links
+
+    async def read_peer(self, kind: str, object_id: int) -> tuple[str | None, str | None]:
+        """Number and name of a neighbour; both unknown if this account may not read it."""
+        try:
+            peer = await self._read_object(kind, object_id)
+        except KixHTTPError as error:
+            if error.status_code not in (403, 404):
+                raise
+            return None, None
+        return peer.number, peer.name
 
     async def get_link(self, value: int) -> RawLink:
         data = await request_json(

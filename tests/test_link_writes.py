@@ -68,10 +68,13 @@ def kix(monkeypatch):
             return httpx.Response(200, json={"Ticket": raw}) if raw else httpx.Response(404)
         if path.startswith("cmdb/configitems/"):
             raw = data["objects"].get(("ConfigItem", int(path.split("/")[2])))
+            if isinstance(raw, int):
+                return httpx.Response(raw)
             return httpx.Response(200, json={"ConfigItem": raw}) if raw else httpx.Response(404)
         if path == "links" and request.method == "GET":
             assert "Type" not in request.url.params["search"]
-            if data["list_override"] is not None:
+            # The override stands for the source scan; CREATE links from a Ticket.
+            if data["list_override"] is not None and '"Ticket"' in request.url.params["search"]:
                 return httpx.Response(200, json={"Link": data["list_override"]})
             search = json.loads(request.url.params["search"])["Link"]["AND"]
             kind, object_id = search[0]["Value"], int(search[1]["Value"])
@@ -543,3 +546,105 @@ async def test_client_rejects_invalid_ids_and_mismatched_link(kix):
         kix["on_request"] = redirect
         with pytest.raises(KixError, match="different link"):
             await client.get_link(3)
+
+
+def _link(source_kind, source_id, target_kind, target_id, link_type="DependsOn"):
+    return dict(
+        SourceObject=source_kind,
+        SourceKey=source_id,
+        TargetObject=target_kind,
+        TargetKey=target_id,
+        Type=link_type,
+    )
+
+
+HOSTED = {
+    "source_object": "ConfigItem",
+    "source_id": 1,
+    "target_object": "ConfigItem",
+    "target_id": 2,
+    "link_type": "DependsOn",
+}
+
+
+def _assets(kix, *ids):
+    for i in ids:
+        kix["objects"][("ConfigItem", i)] = {
+            "ConfigItemID": i,
+            "Number": f"A-{i}",
+            "Name": f"asset-{i}",
+        }
+
+
+async def test_preview_shows_what_both_ends_are_already_linked_to(kix):
+    _assets(kix, 3, 4)
+    kix["links"][3] = _link("ConfigItem", 1, "ConfigItem", 3)
+    kix["links"][4] = _link("ConfigItem", 4, "ConfigItem", 2)
+    # A ticket on the asset says nothing about a new asset relation and is left out.
+    kix["links"][5] = _link("Ticket", 5, "ConfigItem", 1, "Normal")
+    async with Client(create_server(modules=MODULES)) as c:
+        plan = await call(c, "kix_prepare_link", HOSTED)
+        assert plan["existing_complete"] is True
+        assert plan["existing"] == [
+            dict(
+                end="source",
+                link_id=3,
+                link_type="DependsOn",
+                direction="outgoing",
+                peer_object="ConfigItem",
+                peer_id=3,
+                peer_number="A-3",
+                peer_name="asset-3",
+            ),
+            dict(
+                end="target",
+                link_id=4,
+                link_type="DependsOn",
+                direction="incoming",
+                peer_object="ConfigItem",
+                peer_id=4,
+                peer_number="A-4",
+                peer_name="asset-4",
+            ),
+        ]
+        shown = link_store.inspect_link_plan(plan["plan_id"])
+        assert [e.peer_name for e in shown.existing] == ["asset-3", "asset-4"]
+        removal = await call(c, "kix_prepare_link_removal", {"link_id": 3})
+        assert removal["existing"] == [] and removal["existing_complete"] is None
+
+
+async def test_preview_marks_an_unreadable_peer_instead_of_failing(kix):
+    kix["links"][3] = _link("ConfigItem", 1, "ConfigItem", 9)
+    async with Client(create_server(modules=MODULES)) as c:
+        plan = await call(c, "kix_prepare_link", HOSTED)
+        (entry,) = plan["existing"]
+        assert entry["peer_id"] == 9 and entry["peer_name"] is None
+        assert plan["existing_complete"] is True
+
+
+async def test_preview_caps_the_list_and_says_so(kix):
+    ids = range(100, 100 + link_ops.SHOWN_PER_END + 1)
+    _assets(kix, *ids)
+    for i in ids:
+        kix["links"][i] = _link("ConfigItem", i, "ConfigItem", 2)
+    async with Client(create_server(modules=MODULES)) as c:
+        plan = await call(c, "kix_prepare_link", HOSTED)
+        assert len(plan["existing"]) == link_ops.SHOWN_PER_END
+        assert plan["existing_complete"] is False
+
+
+async def test_busy_target_does_not_block_the_new_link(kix):
+    # A room or a network may carry more links than the duplicate scan accepts.
+    for i in range(300, 300 + 201):
+        kix["links"][i] = _link("ConfigItem", i, "ConfigItem", 2)
+    async with Client(create_server(modules=MODULES)) as c:
+        plan = await call(c, "kix_prepare_link", HOSTED)
+        assert plan["existing"] == [] and plan["existing_complete"] is False
+
+
+async def test_preview_does_not_hide_a_lost_session_on_a_neighbour(kix):
+    kix["links"][3] = _link("ConfigItem", 1, "ConfigItem", 9)
+    kix["objects"][("ConfigItem", 9)] = 401
+    async with Client(create_server(modules=MODULES)) as c:
+        r = await call(c, "kix_prepare_link", HOSTED, error=True)
+        assert r.is_error

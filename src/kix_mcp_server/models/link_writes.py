@@ -53,8 +53,23 @@ class LinkReceipt(StrictModel):
     replayed: bool = False
 
 
+class ExistingLink(StrictModel):
+    """One link that an end of a new link already has; information only, not part of the digest."""
+
+    end: Literal["source", "target"]
+    link_id: int = Field(gt=0)
+    link_type: str = Field(min_length=1, max_length=256)
+    direction: Literal["incoming", "outgoing"]
+    peer_object: WritableObject
+    peer_id: int = Field(gt=0)
+    peer_number: str | None = Field(default=None, max_length=256)
+    peer_name: str | None = Field(default=None, max_length=4096)
+
+
 class StoredLinkPlan(StrictModel):
     proposal: LinkProposal
+    existing: list[ExistingLink] = Field(default_factory=list)
+    existing_complete: bool | None = None
     status: PlanState = "planned"
     link_id: int | None = Field(default=None, gt=0)
     receipt: LinkReceipt | None = None
@@ -62,5 +77,7 @@ class StoredLinkPlan(StrictModel):
 
 class LinkPreview(LinkProposal):
     sha256: str
+    existing: list[ExistingLink] = Field(default_factory=list)
+    existing_complete: bool | None = None
     approval_required: bool = True
     state: PlanState = "planned"

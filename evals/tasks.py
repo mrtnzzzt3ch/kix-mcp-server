@@ -504,7 +504,6 @@ TASKS += [
     environment(
         "K07",
         "Trag ein, dass srv-db auf mini-01 läuft.",
-        calls=[c("kix_list_asset_relations", asset_id=44)],
         forbid=WRITES + ["kix_prepare_link_removal"],
         answer=[["mini-02"], ["?"]],
     ),

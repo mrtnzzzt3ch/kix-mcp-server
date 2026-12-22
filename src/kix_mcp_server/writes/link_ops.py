@@ -4,9 +4,10 @@ import time
 import uuid
 
 from kix_mcp_server.api.errors import KixError, KixHTTPError
-from kix_mcp_server.api.link_writes import LinkWriteClient
+from kix_mcp_server.api.link_writes import LinkWriteClient, TooManyLinks
 from kix_mcp_server.local_files import save_journal
 from kix_mcp_server.models.link_writes import (
+    ExistingLink,
     LinkEnd,
     LinkPreview,
     LinkProposal,
@@ -15,15 +16,49 @@ from kix_mcp_server.models.link_writes import (
 )
 from kix_mcp_server.writes import link_store as store
 
+SHOWN_PER_END = 20
+
 
 def _same_pair(link, a: LinkEnd, b: LinkEnd) -> bool:
     ends = {(link.source_object, link.source_id), (link.target_object, link.target_id)}
     return ends == {(a.object_type, a.object_id), (b.object_type, b.object_id)}
 
 
+def _contains(links, source: LinkEnd, target: LinkEnd, link_type: str) -> bool:
+    return any(_same_pair(link, source, target) and link.link_type == link_type for link in links)
+
+
 async def _duplicate(client, source: LinkEnd, target: LinkEnd, link_type: str) -> bool:
     links = await client.scan_links(source.object_type, source.object_id)
-    return any(_same_pair(link, source, target) and link.link_type == link_type for link in links)
+    return _contains(links, source, target, link_type)
+
+
+async def _neighbours(client, end: str, own: LinkEnd, other: LinkEnd, links):
+    """What this end already has of the same kind as the other end, capped."""
+    found = []
+    me = (own.object_type, own.object_id)
+    for link in links:
+        source = (link.source_object, link.source_id)
+        outgoing = source == me
+        kind, peer_id = (link.target_object, link.target_id) if outgoing else source
+        if kind == other.object_type:
+            found.append((link, "outgoing" if outgoing else "incoming", kind, peer_id))
+    entries = []
+    for link, direction, kind, peer_id in found[:SHOWN_PER_END]:
+        number, name = await client.read_peer(kind, peer_id)
+        entries.append(
+            ExistingLink(
+                end=end,
+                link_id=link.link_id,
+                link_type=link.link_type,
+                direction=direction,
+                peer_object=kind,
+                peer_id=peer_id,
+                peer_number=number,
+                peer_name=name,
+            )
+        )
+    return entries, len(found) <= SHOWN_PER_END
 
 
 def _proposal(operation, config, source, target, link_type, link_id=None) -> LinkProposal:
@@ -53,11 +88,20 @@ async def prepare_link(
     async with LinkWriteClient(config) as client:
         source = await client.read_end(source_object, source_id)
         target = await client.read_end(target_object, target_id)
-        if await _duplicate(client, source, target, link_type):
+        links = await client.scan_links(source.object_type, source.object_id)
+        if _contains(links, source, target, link_type):
             raise KixError("An identical link between these objects already exists.")
+        existing, complete = await _neighbours(client, "source", source, target, links)
+        try:
+            links = await client.scan_links(target.object_type, target.object_id)
+        except TooManyLinks:
+            complete = False
+        else:
+            more, all_shown = await _neighbours(client, "target", target, source, links)
+            existing, complete = existing + more, complete and all_shown
     proposal = _proposal("create_link", config, source, target, link_type)
     store.check(StoredLinkPlan(proposal=proposal), store.digest(proposal), config)
-    return store.persist(proposal)
+    return store.persist(proposal, existing, complete)
 
 
 async def prepare_link_removal(*, link_id: int) -> LinkPreview:
