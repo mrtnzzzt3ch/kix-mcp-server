@@ -54,6 +54,7 @@
         "KIX_PACKAGE_ASSET_READER_FIELDS": "${user_config.asset_reader_fields}",
         "KIX_PACKAGE_ASSET_READER_CHOICES": "${user_config.asset_reader_choices}",
         "KIX_PACKAGE_ASSET_CHOICE_FIELDS": "${user_config.asset_choice_fields}",
+        "KIX_PACKAGE_ASSET_CONTACT_FIELDS": "${user_config.asset_contact_fields}",
         "KIX_PACKAGE_CREATE_LINK": "${user_config.create_link}",
         "KIX_PACKAGE_REMOVE_LINK": "${user_config.remove_link}",
         "KIX_PACKAGE_LINK_TYPES": "${user_config.link_types}"
@@ -296,6 +297,13 @@
       "type": "string",
       "title": "Auswahlwerte schreibend freigeben",
       "description": "JSON: Klassen-ID → Feldpfad → {catalog_class, item_ids}. Zusätzlich zu Asset-Schreibfeldern und lokaler Einzelfreigabe.",
+      "default": "",
+      "required": false
+    },
+    "asset_contact_fields": {
+      "type": "string",
+      "title": "Kontakte in Assets schreibend freigeben",
+      "description": "JSON: Klassen-ID → Feldpfad → {contact_ids}, z. B. {\"4\":{\"SectionGeneral.AssignedContact\":{\"contact_ids\":[12,15]}}}. Pfad zusätzlich bei den Asset-Schreibfeldern eintragen. Nicht zusammen mit einem CMDB-Profil.",
       "default": "",
       "required": false
     }

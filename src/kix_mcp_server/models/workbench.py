@@ -9,6 +9,7 @@ from kix_mcp_server.asset_config import validate_choice_profiles, validate_profi
 from kix_mcp_server.config import KixSettings
 from kix_mcp_server.link_write_config import LinkPair, TypeName, check_link_types
 from kix_mcp_server.models.asset_choices import ChoiceFieldPolicy
+from kix_mcp_server.models.asset_contact_writes import ContactFieldPolicy
 from kix_mcp_server.models.base import StrictModel
 
 Operation = Literal[
@@ -39,10 +40,22 @@ class AssetPolicy(StrictModel):
         default_factory=dict, exclude_if=lambda value: not value
     )
     _choices = field_validator("choice_fields")(validate_choice_profiles)
+    # D2b: omitted while empty so stored profiles and plan bindings keep their digests.
+    contact_fields: dict[str, dict[str, ContactFieldPolicy]] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
+    _contacts = field_validator("contact_fields")(validate_choice_profiles)
     fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     deployment_state_ids: IDs = ()
     incident_state_ids: IDs = ()
     _fields = field_validator("fields")(validate_profiles)
+
+    @model_validator(mode="after")
+    def contact_paths_also_writable(self):
+        for cls, fields in self.contact_fields.items():
+            if not set(fields) <= set(self.fields.get(cls, ())):
+                raise ValueError("Contact write paths must also be asset write fields")
+        return self
 
 
 class LinkPolicy(StrictModel):
@@ -82,6 +95,8 @@ class WorkbenchProfile(StrictModel):
 
     @model_validator(mode="after")
     def active_policies(self):
+        if self.cmdb_profile_path is not None and self.asset.contact_fields:
+            raise ValueError("CMDB profile snapshots carry no contact write policy")
         if len(set(self.operations)) != len(self.operations):
             raise ValueError("Duplicate operations")
         if set(self.operations) & {"create_ticket", "add_note", "set_state"}:

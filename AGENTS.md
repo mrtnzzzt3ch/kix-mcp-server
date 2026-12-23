@@ -686,3 +686,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   asset_contact_fields, writable_contacts) markiert profilierte einfache Contact-Blätter als
   supported. Leser-/Identifikations-/Abgleichspfade unverändert. Optionaler contact_guard nur bei Bedarf, None ausgelassen, alte Digests/
   Freigaben/Pending unverändert. Kontaktleserechte des Writers nicht automatisch vergeben.
+- Workbench/Desktop-Paket (unveröffentlicht nach 0.40.0): optionales `asset.contact_fields`
+  im Profil und Dialogfeld ASSET_CONTACT_FIELDS, leer ausgelassen (alte Profil-Digests
+  unverändert). Pfad muss Asset-Schreibfeld sein; nicht mit CMDB-Profil kombinierbar; kein
+  Leserfeld für D2a im Dialog. Freigabe unverändert nur im lokalen Helfer.
