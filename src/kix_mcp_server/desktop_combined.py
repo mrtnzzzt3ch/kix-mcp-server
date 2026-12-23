@@ -94,6 +94,7 @@ def bootstrap():
         writer_inputs = (
             "ASSET_FIELDS",
             "ASSET_CHOICE_FIELDS",
+            "ASSET_CONTACT_FIELDS",
             "DEPLOYMENT_STATE_IDS",
             "INCIDENT_STATE_IDS",
         )

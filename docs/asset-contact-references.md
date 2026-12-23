@@ -71,7 +71,30 @@ KIX_WRITE_ASSET_CONTACT_FIELDS={"4":{"General.Owner":{"contact_ids":[42,43]}}}
   Dummy-Gruppen (z. B. das Standardfeld „Assigned Contact“ der Klasse Computer mit CountMax 25).
   Das Lesen (D2a) bleibt auf einen Wert beschränkt.
 - Das Schreibkonto braucht Leserecht auf `/contacts` ([KIX vorbereiten](kix-account-setup.md)).
-- Workbench/Desktop-Paket bieten D2b noch nicht an (Profil dort leer).
+- Workbench und Desktop-Paket: unveröffentlicht (nach 0.40.0), siehe nächster Abschnitt.
+
+### Im Desktop-Paket und in der Workbench
+
+Unveröffentlicht (nach 0.40.0). Im Paketdialog **Änderungen aktivieren**, Assetanlage und/oder
+Assetänderung einschalten, das Contact-Feld bei **Assetklassen und Feldpfade** eintragen und
+zusätzlich unter **Kontakte in Assets schreibend freigeben** die erlaubten Kontakt-IDs als JSON:
+
+```json
+{"4":{"SectionGeneral.AssignedContact":{"contact_ids":[42,43]}}}
+```
+
+- Leer gelassen bleibt alles wie bisher: Contact-Felder sind dann nicht schreibbar, und
+  gespeicherte Profile behalten ihre Form.
+- Ein Pfad, der nicht auch Asset-Schreibfeld ist, eine leere oder doppelte ID-Liste oder
+  ungültiges JSON sperren nur die Assetfunktionen; Recherche und Ticketfunktionen laufen weiter.
+- Mit einem [CMDB-Profil](cmdb-profile.md) nicht kombinierbar: das Profil kennt keine
+  Kontaktfreigabe, der Dialog lehnt beides zusammen ab.
+- Ein Betreiberprofil (Expertenweg) kann dieselbe Liste unter `asset.contact_fields` tragen.
+- Freigegeben wird wie jeder Asset-Vorschlag im lokalen Helfer **KIX Freigabe**; die
+  vollständige Anzeige enthält den `contact_guard` mit IDs, ValidID und Status, keine Namen.
+- Das Feld gibt nur dem Writer etwas frei. Kontaktreferenzen **lesen** (D2a) bleibt im Paket
+  ohne Dialogfeld.
+- Mit dem echten Claude Desktop und KIX ist dieser Weg noch nicht geprüft.
 
 Entwurf und Belege: [D2b-Entwurf](superpowers/specs/2026-12-17-asset-contact-writes-design.md),
 [API-Analyse](kix-api-analysis.md).

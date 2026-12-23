@@ -24,6 +24,7 @@ POLICY_KEYS = (
     *TICKET_FIELDS.values(),
     "ASSET_FIELDS",
     "ASSET_CHOICE_FIELDS",
+    "ASSET_CONTACT_FIELDS",
     "DEPLOYMENT_STATE_IDS",
     "INCIDENT_STATE_IDS",
     "LINK_TYPES",
@@ -108,6 +109,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                 if (
                     profile.asset.fields
                     or profile.asset.choice_fields
+                    or profile.asset.contact_fields
                     or (profile.asset.deployment_state_ids or profile.asset.incident_state_ids)
                     or permitted.intersection(ASSET_OPERATIONS)
                 ):
@@ -149,6 +151,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                     candidate["asset"] = dict(
                         fields=asset_fields(values.get("ASSET_FIELDS")),
                         choice_fields=json.loads(values.get("ASSET_CHOICE_FIELDS") or "{}"),
+                        contact_fields=json.loads(values.get("ASSET_CONTACT_FIELDS") or "{}"),
                         deployment_state_ids=ids(values.get("DEPLOYMENT_STATE_IDS")),
                         incident_state_ids=ids(values.get("INCIDENT_STATE_IDS")),
                     )

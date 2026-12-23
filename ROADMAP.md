@@ -20,13 +20,18 @@ nur gelesen. Reihenfolge:
      synthetisch getestet, 100 % Coverage.
    - [x] F1 live auf dem Testsystem (19.12.2026): anlegen, Duplikat, entfernen.
    - [x] Release 0.38.0 mit F1.
-   - [ ] Workbench-Helfer und Desktop-Paket für F1.
+   - [x] Workbench-Helfer und Desktop-Paket für F1 (PR #23, unveröffentlicht nach 0.40.0;
+     Abnahme mit echtem Claude Desktop offen).
 2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben.
    - [x] Betreiberentscheidungen (19.12.2026), auf main neu aufgesetzt und vollständig
      verdrahtet ([Bedienung](docs/asset-contact-references.md#schreiben-d2b)).
    - [x] Live-Test auf dem Testsystem (19.12.2026): mehrwertiges Feld „Assigned Contact“.
    - [x] Release 0.39.0 mit D2b.
-   - [ ] Workbench-Helfer und Desktop-Paket für D2b.
+   - [x] Workbench-Helfer und Desktop-Paket für D2b: Profilfeld `asset.contact_fields` und
+     Dialogfeld „Kontakte in Assets schreibend freigeben“, synthetisch getestet
+     ([Bedienung](docs/asset-contact-references.md#im-desktop-paket-und-in-der-workbench));
+     unveröffentlicht nach 0.40.0.
+   - [ ] Abnahme mit echtem Claude Desktop und Testsystem.
 3. [ ] **Ticketfelder ändern:** Queue, Priorität, Typ, Verantwortlicher/Besitzer – eigener
    Vorschau-/Freigabeablauf wie bei Statusänderungen.
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
