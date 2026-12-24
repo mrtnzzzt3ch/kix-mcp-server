@@ -1,0 +1,130 @@
+# Ticketfelder ändern (opt-in, unveröffentlicht)
+
+Queue, Priorität, Typ, Besitzer und Verantwortlichen eines **offenen** Tickets ändern, nach
+demselben Muster wie die [Statusänderung](ticket-state-changes.md): Vorschau, unabhängige
+lokale Freigabe, genau ein PATCH, Rückprüfung.
+
+**Stand:** implementiert und synthetisch getestet (nur Mocks). **Nicht live geprüft.** Die
+Ausnahme von „erst Testsystem, dann bauen“ wurde am 24.12.2026 im Gespräch mit dem Betreiber
+gewählt, um ihm die Vorabprüfung von Hand zu ersparen; er bestätigt sie mit dem Merge. Der
+[Live-Test](#live-test-auf-dem-testsystem) steht aus. Die Entwicklung ist keine Live-Freigabe.
+
+## Werkzeuge
+
+Modul `ticket_fields`, nicht im Standard und noch nicht im Desktop-Paket:
+
+```sh
+KIX_MCP_MODULES='["tickets","ticket_fields"]'
+```
+
+- `kix_prepare_ticket_fields(ticket_id, queue_id?, priority_id?, type_id?, owner_id?,
+  responsible_id?)` liest das Ticket, seinen Status und jedes Ziel einzeln und speichert
+  einen Vorschlag. Mindestens ein Ziel; **mehrere Felder teilen sich einen Plan**
+  (Betreiberentscheidung 23.12.2026). Werte, die das Ticket schon hat, werden weggelassen.
+- `kix_set_ticket_fields(plan_id, sha256)` führt genau den freigegebenen Plan aus.
+
+Die IDs für Queue, Priorität und Typ liefert `kix_list_ticket_catalogs`. Benutzer-IDs nennt
+der Betreiber; es gibt keine Benutzersuche.
+
+## Was abgelehnt wird
+
+- Tickets, deren Status nicht vom Typ `new` oder `open` ist: geschlossene (Betreiber-
+  entscheidung 23.12.2026), wartende, zusammengeführte und entfernte.
+- Ziele außerhalb der lokalen Freigabelisten, ungültige Ziele (nur ValidID 1) und Benutzer,
+  die kein gültiger Agent sind.
+- **Benutzer 1** als Besitzer oder Verantwortlicher: Das Backend erzwingt für diesen Besitzer
+  ein Entsperren. Steht die 1 in einer Freigabeliste, wird die Anfrage trotzdem abgelehnt.
+- Ziele, die das Schreibkonto nicht lesen darf. Die Meldung nennt dann die fehlende Leseroute,
+  z. B. `GET /system/ticket/queues/{id}`.
+
+## Konfiguration
+
+Zusätzlich zur vorhandenen `.env.write` (allgemeiner Schalter, Schreibkonto, Kanal-/
+Absendertyp und die vier Listen für das Ausgangsticket):
+
+```dotenv
+KIX_WRITE_TICKET_FIELDS_ENABLED=false
+KIX_WRITE_ALLOWED_TARGET_QUEUE_IDS=[]
+KIX_WRITE_ALLOWED_TARGET_PRIORITY_IDS=[]
+KIX_WRITE_ALLOWED_TARGET_TYPE_IDS=[]
+KIX_WRITE_ALLOWED_TARGET_OWNER_IDS=[]
+KIX_WRITE_ALLOWED_TARGET_RESPONSIBLE_IDS=[]
+```
+
+Eine leere Liste sperrt das Feld. Die Listen `KIX_WRITE_ALLOWED_QUEUE_IDS`, `…_STATE_IDS`,
+`…_PRIORITY_IDS` und `…_TYPE_IDS` begrenzen weiterhin, **welche Tickets** angefasst werden
+dürfen; die Ziel-Listen begrenzen, **wohin** geändert wird. Eine Ziel-Queue muss nicht in der
+ersten Liste stehen. Dann liegt das Ticket nach dem Wechsel außerhalb des lokal erlaubten
+Bereichs und kann von hier nicht mehr geändert werden.
+
+Benötigte KIX-Rechte des Schreibkontos: Ticket lesen und ändern (wie bei der Statusänderung)
+sowie READ auf `/system/ticket/states` einschließlich `/system/ticket/states/types`, auf die Einzelrouten der betroffenen Felder
+(`/system/ticket/queues`, `/priorities`, `/types`) und bei Besitzer/Verantwortlichem auf
+`/system/users`. Rechte werden nicht automatisch vergeben.
+
+## Freigabe und Ausführung
+
+```sh
+uv run --frozen kix-write show --plan-id '<Plan-ID>'
+uv run --frozen kix-write approve --plan-id '<Plan-ID>' --sha256 '<SHA-256>'
+```
+
+Die Vorschau bindet das Ticket (IDs, Nummer, Titel, Status, Sperre, Changed und die
+gelesenen Anzeigenamen), den aktuellen Status samt Typ und jedes Ziel mit ID, Name bzw.
+Login und Gültigkeit. `may_notify` ist wahr, sobald Queue, Besitzer oder Verantwortlicher
+geändert werden.
+
+Vor dem PATCH werden Ticket, Status und alle Ziele erneut gelesen und verglichen; jede
+Abweichung bricht ohne Schreiben ab. Der einzige Geschäftsrequest enthält nur die geplanten
+Felder, zum Beispiel:
+
+```json
+{"Ticket":{"QueueID":7,"PriorityID":4,"OwnerID":8}}
+```
+
+Die Zahlen sind Beispiele. Danach wird das Ticket zurückgelesen: Die geänderten Felder müssen
+die Zielwerte tragen, die übrigen der fünf Felder sowie Nummer, Titel, Status und Sperre
+unverändert sein. Setzt eine Automation der Installation dabei selbst ein weiteres Feld
+(etwa den Verantwortlichen beim Besitzerwechsel), gilt der Ausgang als unklar.
+
+## Unklare Ergebnisse und Nebenwirkungen
+
+- **Teiländerungen sind möglich.** Das Backend setzt die Felder nacheinander (Queue, Typ,
+  Priorität, Besitzer, Verantwortlicher). Bricht es mittendrin ab, bleibt ein Teil gesetzt.
+  Jede Abweichung in der Rückprüfung gilt deshalb als unklarer Ausgang: Der Plan bleibt
+  `pending`, nichts wird wiederholt oder repariert.
+- Die lokale Zielsperre ist dieselbe wie bei Statusänderungen. Ein unklarer Ausgang sperrt
+  weitere Feld- **und** Statusänderungen an diesem Ticket, bis der Betreiber den Zustand in
+  KIX geklärt hat. Kein automatisches Entfernen des Markers, kein Ersatzplan. Wie bei der
+  Statusänderung gibt es dafür noch kein Abschlusswerkzeug; der Marker bleibt bis zur
+  manuellen Klärung durch den Betreiber in der lokalen Ablage stehen.
+- **Benachrichtigungen:** Queue-, Besitzer- und Verantwortlichenwechsel können laut
+  Backend-Quelltext Agenten benachrichtigen. Über die API lässt sich das nicht unterdrücken.
+  Prioritäts- und Typwechsel lösen Ereignisse aus, auf die Jobs der Installation reagieren
+  können. Keine Nebenwirkungsfreiheit behaupten.
+- Kein atomarer Vergleich auf dem Server: Zwischen letztem Lesen und PATCH sind fremde
+  Änderungen möglich. Die Sperre gilt nur lokal.
+- Eine bestätigte Wiederholung liefert die gespeicherte Quittung ohne Netzwerk.
+
+## Grenzen
+
+- Keine Status-, Titel-, Kontakt-, Sperr- oder dynamischen Felder; kein freier Ticket-Patch.
+- Keine Namensauflösung für Benutzer, keine Benutzersuche.
+- Die Ziel-Queue sollte für das Schreibkonto lesbar sein. Sonst scheitert das Zurücklesen
+  nach dem Wechsel, und der Ausgang gilt als unklar, obwohl KIX die Änderung ausgeführt hat.
+- Workbench und Desktop-Paket bieten die Funktion noch nicht an (Profil lehnt `set_fields` ab).
+
+## Live-Test auf dem Testsystem
+
+Offen. Der erste Lauf klärt zugleich, was „Schritt 0“ klären sollte:
+
+1. `kix_prepare_ticket_fields` an einem offenen, unkritischen Testticket. Scheitert ein
+   Einzelabruf an Rechten, nennt die Meldung die Route; weicht eine Antwortform ab, lautet
+   die Meldung „invalid … ticket field metadata“. In beiden Fällen wurde nichts geschrieben.
+2. Vorschlag lokal prüfen und freigeben, dann `kix_set_ticket_fields`.
+3. Zu notieren: ob IDs und `ValidID`/`IsAgent` als Zahl oder Zeichenkette kamen, ob die Sperre
+   nach einem Besitzerwechsel unverändert blieb (sonst meldet die Rückprüfung „uncertain“) und
+   ob Benachrichtigungen verschickt wurden.
+
+Entwurf und Belege: [Entwurf](superpowers/specs/2026-12-20-ticket-field-writes-design.md),
+[API-Analyse](kix-api-analysis.md#ticketfelder-ändern-kix_prepare_ticket_fields--kix_set_ticket_fields).

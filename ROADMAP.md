@@ -38,7 +38,12 @@ nur gelesen. Reihenfolge:
      ([Entwurf](docs/superpowers/specs/2026-12-20-ticket-field-writes-design.md)).
    - [x] Betreiberentscheidungen (23.12.2026): mehrere Felder je Plan; Queue, Besitzer und
      Verantwortlicher gleich im ersten Schritt; geschlossene Tickets ablehnen.
-   - [ ] Schritt 0 auf dem Testsystem (Stammdaten, Rechte, Statusänderung 0.9 live).
+   - [x] Implementiert als Opt-in-Modul `ticket_fields` und synthetisch getestet
+     ([Bedienung](docs/ticket-field-changes.md)); am 24.12.2026 vor Schritt 0 gebaut
+     (Ausnahme, mit dem Merge zu bestätigen), Befund kommt aus dem ersten Live-Lauf.
+   - [ ] Live-Test auf dem Testsystem (ersetzt Schritt 0: Rechte, Antwortformen, Sperre,
+     Benachrichtigungen).
+   - [ ] Workbench-Helfer und Desktop-Paket.
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
    zuerst belegen).
 5. [ ] **Use-Case-Abnahme „Bestandsübernahme“:** eine kleine IT-Umgebung (Server, VMs,

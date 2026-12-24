@@ -28,6 +28,14 @@ class WriteSettings(KixSettings):
     notes_enabled: bool = False
     state_change_enabled: bool = False
     allowed_target_state_ids: tuple[PositiveID, ...] = Field(default=(), max_length=100)
+    # Ticket field changes: own switch, one target allowlist per field, empty = field locked.
+    ticket_fields_enabled: bool = False
+    allowed_target_queue_ids: tuple[PositiveID, ...] = Field(default=(), max_length=100)
+    allowed_target_priority_ids: tuple[PositiveID, ...] = Field(default=(), max_length=100)
+    allowed_target_type_ids: tuple[PositiveID, ...] = Field(default=(), max_length=100)
+    # User 1 is refused per request, not here: a stray 1 must not disable other ticket writes.
+    allowed_target_owner_ids: tuple[PositiveID, ...] = Field(default=(), max_length=100)
+    allowed_target_responsible_ids: tuple[PositiveID, ...] = Field(default=(), max_length=100)
     note_channel_id: int = Field(gt=0)
     agent_sender_type_id: int = Field(gt=0)
     allowed_queue_ids: tuple[PositiveID, ...] = Field(min_length=1, max_length=100)
