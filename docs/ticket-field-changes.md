@@ -4,10 +4,11 @@ Queue, Priorität, Typ, Besitzer und Verantwortlichen eines **offenen** Tickets 
 demselben Muster wie die [Statusänderung](ticket-state-changes.md): Vorschau, unabhängige
 lokale Freigabe, genau ein PATCH, Rückprüfung.
 
-**Stand:** implementiert und synthetisch getestet (nur Mocks). **Nicht live geprüft.** Die
-Ausnahme von „erst Testsystem, dann bauen“ wurde am 24.12.2026 im Gespräch mit dem Betreiber
-gewählt, um ihm die Vorabprüfung von Hand zu ersparen; er bestätigt sie mit dem Merge. Der
-[Live-Test](#live-test-auf-dem-testsystem) steht aus. Die Entwicklung ist keine Live-Freigabe.
+**Stand:** implementiert und synthetisch getestet. **Live geprüft ist nur der Prioritätswechsel**
+(24.12.2026, Testsystem, Claude Desktop). Queue, Typ, Besitzer und Verantwortlicher sind
+nicht live belegt; siehe [Live-Test](#live-test-auf-dem-testsystem). Gebaut wurde vor der
+Vorabprüfung am Testsystem (Ausnahme von „erst Testsystem, dann bauen“, am 24.12.2026 mit dem
+Betreiber gewählt). Die Entwicklung ist keine Live-Freigabe.
 
 ## Werkzeuge
 
@@ -139,15 +140,23 @@ unverändert sein. Setzt eine Automation der Installation dabei selbst ein weite
 
 ## Live-Test auf dem Testsystem
 
-Offen. Der erste Lauf klärt zugleich, was „Schritt 0“ klären sollte:
+**24.12.2026, Prioritätswechsel:** Testpaket 0.40.2 in Claude Desktop (macOS), Richtlinie
+aus einem Betreiberprofil, Freigabe im Helfer **KIX Freigabe**. Ein offenes Testticket
+wurde von einer Priorität auf eine andere gestellt; Vorschau, Freigabe, PATCH und
+Rückprüfung liefen ohne Fehler, die Quittung meldet `changed_and_bound_fields`, die Sperre
+blieb unverändert (`unlock`). Damit sind für diesen Fall belegt: der Einzelabruf der
+Priorität und des Status im Schreibkonto, der PATCH mit `PriorityID` und das Zurücklesen.
 
-1. `kix_prepare_ticket_fields` an einem offenen, unkritischen Testticket. Scheitert ein
-   Einzelabruf an Rechten, nennt die Meldung die Route; weicht eine Antwortform ab, lautet
-   die Meldung „invalid … ticket field metadata“. In beiden Fällen wurde nichts geschrieben.
-2. Vorschlag lokal prüfen und freigeben, dann `kix_set_ticket_fields`.
-3. Zu notieren: ob IDs und `ValidID`/`IsAgent` als Zahl oder Zeichenkette kamen, ob die Sperre
-   nach einem Besitzerwechsel unverändert blieb (sonst meldet die Rückprüfung „uncertain“) und
-   ob Benachrichtigungen verschickt wurden.
+**Offen:**
+
+- Queue, Typ, Besitzer und Verantwortlicher (Einzelabrufe, Leserechte des Schreibkontos,
+  Antwortformen). Scheitert ein Abruf an Rechten, nennt die Meldung die Route; weicht eine
+  Antwortform ab, lautet sie „invalid … ticket field metadata“. In beiden Fällen wird nichts
+  geschrieben.
+- Ob die Sperre nach einem Besitzerwechsel unverändert bleibt (sonst meldet die Rückprüfung
+  „uncertain“) und welche Benachrichtigungen KIX bei Queue-, Besitzer- und
+  Verantwortlichenwechsel tatsächlich verschickt.
+- Mehrere Felder in einem Plan gegen das echte Backend.
 
 Entwurf und Belege: [Entwurf](superpowers/specs/2026-12-20-ticket-field-writes-design.md),
 [API-Analyse](kix-api-analysis.md#ticketfelder-ändern-kix_prepare_ticket_fields--kix_set_ticket_fields).

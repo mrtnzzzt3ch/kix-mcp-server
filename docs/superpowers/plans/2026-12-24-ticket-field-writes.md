@@ -16,10 +16,10 @@ Zum [Entwurf](../specs/2026-12-20-ticket-field-writes-design.md). Ein Thema je P
 
 ## Schritt 2: Live-Test (Betreiber, Testsystem)
 
-- [ ] Ablauf nach [Bedienung](../../ticket-field-changes.md#live-test-auf-dem-testsystem):
-  zuerst nur Priorität oder Typ (keine Benachrichtigung), dann Queue/Besitzer/Verantwortlicher.
-- [ ] Befund in API-Analyse und Integrationsnachweis eintragen; Zielprüfung oder Sperrregel
-  nur anpassen, wenn der Befund es verlangt.
+- [x] Priorität (24.12.2026, Claude Desktop): ohne Befund, in API-Analyse und
+  Integrationsnachweis eingetragen.
+- [ ] Queue, Typ, Besitzer, Verantwortlicher und mehrere Felder je Plan; Zielprüfung oder
+  Sperrregel nur anpassen, wenn der Befund es verlangt.
 
 ## Schritt 3: Workbench und Desktop-Paket (vorgezogen, gleicher Pull Request)
 

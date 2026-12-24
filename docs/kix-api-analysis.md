@@ -1076,8 +1076,13 @@ Quellenbasis: `kix-service-software/kix-backend`, Commit
 - Der Client prüft deshalb selbst: Ticket nur bei Statustyp `new`/`open`, jedes Ziel per
   Einzelabruf (ValidID 1, Benutzer zusätzlich IsAgent 1), Benutzer 1 ausgeschlossen.
 
-**Nicht live verifiziert.** Offen sind insbesondere: ob die Einzelabrufe IDs, `ValidID` und
-`IsAgent` als Zahl oder Zeichenkette liefern (der Client nimmt beides an, wie bei
-`StateType.ID`), ob ein minimal berechtigtes Schreibkonto diese Routen lesen darf, ob ein
-Besitzerwechsel die Sperre unverändert lässt und welche Benachrichtigungen tatsächlich
-versendet werden. Bedienung und Testablauf: [Ticketfelder ändern](ticket-field-changes.md).
+**Live geprüft am 24.12.2026** auf dem Testsystem, nur der Prioritätswechsel: Einzelabruf
+`/system/ticket/priorities/{id}`, Statusabruf, `PATCH /tickets/{id}` mit `PriorityID` und
+Rückprüfung liefen im Schreibkonto ohne Fehler; die Sperre blieb unverändert.
+
+**Nicht live verifiziert:** die Einzelabrufe für Queue, Typ und Benutzer (Rechte des
+Schreibkontos, IDs/`ValidID`/`IsAgent` als Zahl oder Zeichenkette; der Client nimmt beides
+an), ob ein Besitzerwechsel die Sperre unverändert lässt, welche Benachrichtigungen
+tatsächlich versendet werden und mehrere Felder in einem PATCH. In welcher Form die
+Priorität geliefert wurde, ist nicht protokolliert. Bedienung und Testablauf:
+[Ticketfelder ändern](ticket-field-changes.md).

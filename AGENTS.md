@@ -684,9 +684,10 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Backend setzt Felder nacheinander: jede Abweichung in der Rückprüfung ist ein unklarer
   Ausgang (mögliche Teiländerung), Pending ohne Wiederholung/Ersatzplan. Gemeinsame lokale
   Zielsperre mit Statusänderungen. may_notify ausweisen; keine Nebenwirkungsfreiheit behaupten.
-- Ausnahme vom 24.12.2026 (mit dem Merge bestätigt): gebaut vor Schritt 0, nicht live belegt. Antwortformen,
-  Writer-Leserechte, Sperrverhalten bei Besitzerwechsel und Benachrichtigungen erst mit dem
-  Live-Test als belegt führen.
+- Ausnahme vom 24.12.2026 (mit dem Merge bestätigt): gebaut vor Schritt 0. Live belegt ist nur
+  der Prioritätswechsel (24.12.2026). Queue/Typ/Besitzer/Verantwortlicher, Antwortformen,
+  Writer-Leserechte, Sperrverhalten bei Besitzerwechsel und Benachrichtigungen erst mit
+  eigenem Live-Test als belegt führen.
 - Workbench/Desktop-Paket: Operation `set_fields`, `ticket.allowed_target_*_ids` im Profil
   (leer ausgelassen, alte Profil-Digests unverändert), Dialogschalter SET_FIELDS und fünf
   TARGET_*_IDS-Felder; mindestens eine Ziel-Liste nötig. Ziel-Listen gehören genau einer
