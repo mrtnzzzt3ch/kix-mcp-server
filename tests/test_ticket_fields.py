@@ -563,7 +563,9 @@ def test_field_changes_need_at_least_one_target():
         FieldChanges()
 
 
-async def test_workbench_profiles_do_not_offer_field_changes_yet(fields, tmp_path, monkeypatch):
+async def test_workbench_profile_without_the_operation_refuses_field_changes(
+    fields, tmp_path, monkeypatch
+):
     from test_workbench_storage import configured
 
     configured(tmp_path, monkeypatch)

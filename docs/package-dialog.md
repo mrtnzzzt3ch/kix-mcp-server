@@ -33,6 +33,7 @@ sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen
 | Separates Schreibkonto / Passwort | Kein Fallback auf Leser-, Seed- oder andere Zugangsdaten |
 | Fünf Funktionsschalter | Ticketanlage, interne Notiz, Statuswechsel, Assetanlage, Assetänderung einzeln erlauben |
 | Zwei Verknüpfungsschalter / Erlaubte Verknüpfungstypen | Unveröffentlicht (nach 0.40.0), siehe [Verknüpfungen](link-writes.md#im-desktop-paket) |
+| Ticketfelder ändern erlauben / fünf Ziel-Listen | Unveröffentlicht (nach 0.40.0), siehe [Ticketfelder ändern](ticket-field-changes.md#im-desktop-paket) |
 | Vorhandenes Betreiberprofil | Optionaler Experten-/Umstiegsweg, siehe unten |
 | Notizkanal-ID / Agent-Absendertyp-ID | Je genau eine an deiner Instanz geprüfte ID für interne Agentennotizen |
 | Erlaubte Queue-/Ausgangsstatus-/Prioritäts-/Tickettyp-IDs | Vier begrenzte Listen für Ticketfunktionen, z. B. 1,2; positive eindeutige IDs, keine Wildcards |

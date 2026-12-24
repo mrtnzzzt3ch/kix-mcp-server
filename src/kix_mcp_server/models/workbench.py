@@ -16,6 +16,7 @@ Operation = Literal[
     "create_ticket",
     "add_note",
     "set_state",
+    "set_fields",
     "create_asset",
     "update_asset",
     "create_link",
@@ -33,6 +34,18 @@ class TicketPolicy(StrictModel):
     allowed_priority_ids: IDs = ()
     allowed_type_ids: IDs = ()
     allowed_target_state_ids: IDs = ()
+    # Ticket field changes: omitted while empty so stored profiles keep their digests.
+    allowed_target_queue_ids: IDs = Field(default=(), exclude_if=lambda value: not value)
+    allowed_target_priority_ids: IDs = Field(default=(), exclude_if=lambda value: not value)
+    allowed_target_type_ids: IDs = Field(default=(), exclude_if=lambda value: not value)
+    allowed_target_owner_ids: IDs = Field(default=(), exclude_if=lambda value: not value)
+    allowed_target_responsible_ids: IDs = Field(default=(), exclude_if=lambda value: not value)
+
+    def field_targets(self) -> dict[str, tuple[int, ...]]:
+        return {
+            f"allowed_target_{name}_ids": getattr(self, f"allowed_target_{name}_ids")
+            for name in ("queue", "priority", "type", "owner", "responsible")
+        }
 
 
 class AssetPolicy(StrictModel):
@@ -68,7 +81,7 @@ class WorkbenchProfile(StrictModel):
     context_id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
     base_url: HttpUrl
     writer_login: str = Field(min_length=1, max_length=256)
-    operations: tuple[Operation, ...] = Field(default=(), max_length=7)
+    operations: tuple[Operation, ...] = Field(default=(), max_length=8)
     ticket: TicketPolicy = Field(default_factory=TicketPolicy)
     asset: AssetPolicy = Field(default_factory=AssetPolicy)
     link: LinkPolicy = Field(
@@ -99,7 +112,7 @@ class WorkbenchProfile(StrictModel):
             raise ValueError("CMDB profile snapshots carry no contact write policy")
         if len(set(self.operations)) != len(self.operations):
             raise ValueError("Duplicate operations")
-        if set(self.operations) & {"create_ticket", "add_note", "set_state"}:
+        if set(self.operations) & {"create_ticket", "add_note", "set_state", "set_fields"}:
             t = self.ticket
             if not all(
                 (
@@ -114,6 +127,8 @@ class WorkbenchProfile(StrictModel):
                 raise ValueError("Complete verified ticket policy required")
         if "set_state" in self.operations and not self.ticket.allowed_target_state_ids:
             raise ValueError("Target states required")
+        if "set_fields" in self.operations and not any(self.ticket.field_targets().values()):
+            raise ValueError("At least one field target list required")
         if set(self.operations) & {"create_asset", "update_asset"}:
             if not all(
                 (self.asset.fields, self.asset.deployment_state_ids, self.asset.incident_state_ids)

@@ -43,7 +43,8 @@ nur gelesen. Reihenfolge:
      (Ausnahme, mit dem Merge zu bestätigen), Befund kommt aus dem ersten Live-Lauf.
    - [ ] Live-Test auf dem Testsystem (ersetzt Schritt 0: Rechte, Antwortformen, Sperre,
      Benachrichtigungen).
-   - [ ] Workbench-Helfer und Desktop-Paket.
+   - [x] Workbench-Helfer und Desktop-Paket: Operation `set_fields`, Schalter und fünf
+     Ziel-Listen im Paketdialog, synthetisch getestet; Abnahme mit echtem Claude Desktop offen.
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
    zuerst belegen).
 5. [ ] **Use-Case-Abnahme „Bestandsübernahme“:** eine kleine IT-Umgebung (Server, VMs,

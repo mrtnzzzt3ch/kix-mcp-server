@@ -179,7 +179,10 @@ def bootstrap():
                 for op in profile.operations
             }
     server = create_server(
-        modules=DESKTOP_MODULES + ("asset_links",) + WRITER_MODULES + ("link_writes",)
+        modules=DESKTOP_MODULES
+        + ("asset_links",)
+        + WRITER_MODULES
+        + ("link_writes", "ticket_fields")
     )
     server.tool(
         annotations=ToolAnnotations(

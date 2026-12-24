@@ -101,7 +101,8 @@ Abweichungen vom Vorschlag oben:
   angefasst werden dürfen).
 - **Benutzer 1** ist als Besitzer und Verantwortlicher ausgeschlossen (Entsperren).
 - **Benutzer müssen Agenten sein** (`IsAgent` 1), zusätzlich zur Gültigkeit.
-- Opt-in-Modul `ticket_fields`; Workbench und Desktop-Paket folgen in einem eigenen Schritt.
+- Opt-in-Modul `ticket_fields`; Workbench und Desktop-Paket sind im selben Pull Request
+  ergänzt (Operation `set_fields`, Schalter und fünf Ziel-Listen im Dialog).
 - Ablage und lokale Freigabe über das vorhandene `kix-write`; die Zielsperre je Ticket ist
   dieselbe wie bei Statusänderungen, damit sich beide PATCH-Arten gegenseitig ausschließen.
 - Die Sperre muss nach der Änderung unverändert sein. Ob ein Besitzerwechsel sie in KIX

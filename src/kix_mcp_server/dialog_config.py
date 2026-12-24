@@ -7,7 +7,7 @@ from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.workbench import WorkbenchProfile
 from kix_mcp_server.workbench_config import load_profile
 
-TICKET_OPERATIONS = ("create_ticket", "add_note", "set_state")
+TICKET_OPERATIONS = ("create_ticket", "add_note", "set_state", "set_fields")
 ASSET_OPERATIONS = ("create_asset", "update_asset")
 LINK_OPERATIONS = ("create_link", "remove_link")
 OPERATIONS = TICKET_OPERATIONS + ASSET_OPERATIONS + LINK_OPERATIONS
@@ -19,7 +19,18 @@ TICKET_FIELDS = dict(
     allowed_priority_ids="PRIORITY_IDS",
     allowed_type_ids="TYPE_IDS",
     allowed_target_state_ids="TARGET_STATE_IDS",
+    allowed_target_queue_ids="TARGET_QUEUE_IDS",
+    allowed_target_priority_ids="TARGET_PRIORITY_IDS",
+    allowed_target_type_ids="TARGET_TYPE_IDS",
+    allowed_target_owner_ids="TARGET_OWNER_IDS",
+    allowed_target_responsible_ids="TARGET_RESPONSIBLE_IDS",
 )
+# Target lists belong to exactly one operation; the other ticket operations never read them.
+TARGETS_OF = {"allowed_target_state_ids": "set_state"} | {
+    key: "set_fields"
+    for key in TICKET_FIELDS
+    if key.startswith("allowed_target_") and key != "allowed_target_state_ids"
+}
 POLICY_KEYS = (
     *TICKET_FIELDS.values(),
     "ASSET_FIELDS",
@@ -131,9 +142,10 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                 candidate = data.copy()
                 if operation in TICKET_OPERATIONS:
                     if source is None:
-                        ticket = {}
+                        # Keep target lists that earlier valid operations already checked.
+                        ticket = dict(data.get("ticket") or {})
                         for key, field in TICKET_FIELDS.items():
-                            if key == "allowed_target_state_ids" and operation != "set_state":
+                            if TARGETS_OF.get(key, operation) != operation:
                                 continue
                             parsed = ids(values.get(field))
                             ticket[key] = (

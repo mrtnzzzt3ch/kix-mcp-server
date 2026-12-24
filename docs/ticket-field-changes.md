@@ -11,7 +11,8 @@ gewählt, um ihm die Vorabprüfung von Hand zu ersparen; er bestätigt sie mit d
 
 ## Werkzeuge
 
-Modul `ticket_fields`, nicht im Standard und noch nicht im Desktop-Paket:
+Modul `ticket_fields`, nicht im nativen Standard; im [Desktop-Paket](#im-desktop-paket)
+enthalten, dort aber abgeschaltet, bis der Schalter gesetzt ist:
 
 ```sh
 KIX_MCP_MODULES='["tickets","ticket_fields"]'
@@ -62,7 +63,28 @@ sowie READ auf `/system/ticket/states` einschließlich `/system/ticket/states/ty
 (`/system/ticket/queues`, `/priorities`, `/types`) und bei Besitzer/Verantwortlichem auf
 `/system/users`. Rechte werden nicht automatisch vergeben.
 
+## Im Desktop-Paket
+
+Unveröffentlicht (nach 0.40.0). Das gemeinsame Paket bringt beide Werkzeuge mit; `.env.write`
+und `KIX_MCP_MODULES` entfallen dort. Im Dialog **Änderungen aktivieren**, das Schreibkonto
+eintragen und:
+
+- **Ticketfelder ändern erlauben** einschalten;
+- mindestens eine der fünf Listen **Erlaubte Ziel-Queues / -Prioritäten / -Tickettypen /
+  -Besitzer / -Verantwortliche** füllen (IDs mit Komma). Eine leere Liste sperrt das Feld;
+- wie bei den anderen Ticketfunktionen die beiden Artikel-IDs und die vier Listen für das
+  Ausgangsticket ausfüllen.
+
+Fehlt jede Ziel-Liste oder ist eine ungültig, bleibt nur diese Funktion gesperrt; Recherche,
+Notizen und Statuswechsel laufen weiter. Freigegeben wird im lokalen Helfer **KIX Freigabe**
+wie bei jedem anderen Vorschlag. Die Kurzliste nennt nur Operation und Ticket-ID; Namen,
+Logins und Zielwerte stehen erst in der vollständigen Anzeige vor der Entscheidung. Ein
+Betreiberprofil (Expertenweg) trägt dieselben Listen unter `ticket.allowed_target_*_ids`.
+Mit dem echten Claude Desktop und KIX ist dieser Weg noch nicht geprüft.
+
 ## Freigabe und Ausführung
+
+Nativ ohne Paket:
 
 ```sh
 uv run --frozen kix-write show --plan-id '<Plan-ID>'
@@ -112,7 +134,8 @@ unverändert sein. Setzt eine Automation der Installation dabei selbst ein weite
 - Keine Namensauflösung für Benutzer, keine Benutzersuche.
 - Die Ziel-Queue sollte für das Schreibkonto lesbar sein. Sonst scheitert das Zurücklesen
   nach dem Wechsel, und der Ausgang gilt als unklar, obwohl KIX die Änderung ausgeführt hat.
-- Workbench und Desktop-Paket bieten die Funktion noch nicht an (Profil lehnt `set_fields` ab).
+- Die interaktive Profilanlage des alten Helfers fragt nicht nach Ticketfeldern; dort bleibt
+  der Weg über die Profildatei.
 
 ## Live-Test auf dem Testsystem
 

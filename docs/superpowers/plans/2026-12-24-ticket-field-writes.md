@@ -2,7 +2,7 @@
 
 Zum [Entwurf](../specs/2026-12-20-ticket-field-writes-design.md). Ein Thema je Pull Request.
 
-## Schritt 1: Kern (dieser Pull Request)
+## Schritt 1: Kern
 
 - [x] Tests zuerst: `tests/test_ticket_fields.py` (Vorschau, Ablehnungen, Drift, unklare
   Ausgänge, Freigabeprüfung, Ablauf, gespeicherte Formen, CLI, Workbench-Sperre).
@@ -21,7 +21,15 @@ Zum [Entwurf](../specs/2026-12-20-ticket-field-writes-design.md). Ein Thema je P
 - [ ] Befund in API-Analyse und Integrationsnachweis eintragen; Zielprüfung oder Sperrregel
   nur anpassen, wenn der Befund es verlangt.
 
-## Schritt 3: Workbench und Desktop-Paket
+## Schritt 3: Workbench und Desktop-Paket (vorgezogen, gleicher Pull Request)
 
-- [ ] Operation `set_fields` im Workbench-Profil, Ziel-Listen im Paketdialog, Kurzanzeige
-  im Helfer. Erst nach Schritt 2, damit die Feldformen feststehen.
+Auf Wunsch des Betreibers vor den Live-Test gezogen, damit dieser aus Claude Desktop mit
+einem Auftrag und einer Freigabe im Helfer laufen kann. Preis: Zeigt der Live-Test eine
+abweichende Antwortform, ist der Client zu korrigieren; Profil und Dialog tragen nur ID-Listen
+und sind davon nicht betroffen.
+
+- [x] Tests zuerst: `tests/test_desktop_ticket_fields.py`.
+- [x] Operation `set_fields` und `ticket.allowed_target_*_ids` im Workbench-Profil.
+- [x] Schalter und fünf Ziel-Listen im Paketdialog und Manifest; Modul im Paketprozess.
+- [x] Dialog baut die Ticketrichtlinie je Operation auf, ohne Ziel-Listen anderer
+  Operationen zu verlieren.

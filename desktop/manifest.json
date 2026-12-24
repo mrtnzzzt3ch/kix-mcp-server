@@ -34,6 +34,7 @@
         "KIX_PACKAGE_CREATE_TICKET": "${user_config.create_ticket}",
         "KIX_PACKAGE_ADD_NOTE": "${user_config.add_note}",
         "KIX_PACKAGE_SET_STATE": "${user_config.set_state}",
+        "KIX_PACKAGE_SET_FIELDS": "${user_config.set_fields}",
         "KIX_PACKAGE_CREATE_ASSET": "${user_config.create_asset}",
         "KIX_PACKAGE_UPDATE_ASSET": "${user_config.update_asset}",
         "KIX_PACKAGE_CMDB_PROFILE": "${user_config.cmdb_profile}",
@@ -45,6 +46,11 @@
         "KIX_PACKAGE_PRIORITY_IDS": "${user_config.priority_ids}",
         "KIX_PACKAGE_TYPE_IDS": "${user_config.type_ids}",
         "KIX_PACKAGE_TARGET_STATE_IDS": "${user_config.target_state_ids}",
+        "KIX_PACKAGE_TARGET_QUEUE_IDS": "${user_config.target_queue_ids}",
+        "KIX_PACKAGE_TARGET_PRIORITY_IDS": "${user_config.target_priority_ids}",
+        "KIX_PACKAGE_TARGET_TYPE_IDS": "${user_config.target_type_ids}",
+        "KIX_PACKAGE_TARGET_OWNER_IDS": "${user_config.target_owner_ids}",
+        "KIX_PACKAGE_TARGET_RESPONSIBLE_IDS": "${user_config.target_responsible_ids}",
         "KIX_PACKAGE_ASSET_FIELDS": "${user_config.asset_fields}",
         "KIX_PACKAGE_DEPLOYMENT_STATE_IDS": "${user_config.deployment_state_ids}",
         "KIX_PACKAGE_INCIDENT_STATE_IDS": "${user_config.incident_state_ids}",
@@ -139,6 +145,13 @@
       "required": false,
       "default": false
     },
+    "set_fields": {
+      "type": "boolean",
+      "title": "Ticketfelder ändern erlauben",
+      "description": "Queue, Priorität, Typ, Besitzer und Verantwortlichen offener Tickets ändern. Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "required": false,
+      "default": false
+    },
     "create_asset": {
       "type": "boolean",
       "title": "Assetanlage erlauben",
@@ -227,6 +240,41 @@
       "type": "string",
       "title": "Erlaubte Zielstatus-IDs",
       "description": "Nur für Statusänderungen: geprüfte IDs gültiger new/open/close-Status.",
+      "required": false,
+      "default": ""
+    },
+    "target_queue_ids": {
+      "type": "string",
+      "title": "Erlaubte Ziel-Queues",
+      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Queue wird nicht geändert.",
+      "required": false,
+      "default": ""
+    },
+    "target_priority_ids": {
+      "type": "string",
+      "title": "Erlaubte Ziel-Prioritäten",
+      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Priorität wird nicht geändert.",
+      "required": false,
+      "default": ""
+    },
+    "target_type_ids": {
+      "type": "string",
+      "title": "Erlaubte Ziel-Tickettypen",
+      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Tickettyp wird nicht geändert.",
+      "required": false,
+      "default": ""
+    },
+    "target_owner_ids": {
+      "type": "string",
+      "title": "Erlaubte Ziel-Besitzer (Benutzer-IDs)",
+      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Besitzer wird nicht geändert. Benutzer 1 wird immer abgelehnt.",
+      "required": false,
+      "default": ""
+    },
+    "target_responsible_ids": {
+      "type": "string",
+      "title": "Erlaubte Ziel-Verantwortliche (Benutzer-IDs)",
+      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Verantwortlicher wird nicht geändert. Benutzer 1 wird immer abgelehnt.",
       "required": false,
       "default": ""
     },
