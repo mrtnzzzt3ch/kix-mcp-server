@@ -36,6 +36,8 @@ nur gelesen. Reihenfolge:
    Vorschau-/Freigabeablauf wie bei Statusänderungen.
    - [x] Entwurf mit Backend-Belegen und offenen Entscheidungen
      ([Entwurf](docs/superpowers/specs/2026-12-20-ticket-field-writes-design.md)).
+   - [x] Betreiberentscheidungen (23.12.2026): mehrere Felder je Plan; Queue, Besitzer und
+     Verantwortlicher gleich im ersten Schritt; geschlossene Tickets ablehnen.
    - [ ] Schritt 0 auf dem Testsystem (Stammdaten, Rechte, Statusänderung 0.9 live).
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
    zuerst belegen).
