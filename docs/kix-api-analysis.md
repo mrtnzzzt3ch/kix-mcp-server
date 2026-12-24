@@ -1049,3 +1049,40 @@ Quellenbasis: `kix-service-software/kix-backend`, Commit
   Typ wurde nicht gegengeprüft.
 - Nicht belegt: mehr als eine volle Seite (höchstens sieben Einträge je Liste) und andere
   Versionen oder Editionen.
+
+## Ticketfelder ändern (kix_prepare_ticket_fields / kix_set_ticket_fields)
+
+Quellenbasis: `kix-service-software/kix-backend`, Commit
+`b048c26e3e569bcbecd35b221663ff79c83506ef`, erneut gelesen am 24.12.2026.
+
+- Routen laut [API.v1](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/API.v1):
+  `GET /system/ticket/queues/:QueueID` (V1::Queue::QueueGet),
+  `GET /system/ticket/priorities/:PriorityID` (PriorityGet),
+  `GET /system/ticket/types/:TypeID` (TicketTypeGet), `GET /system/users/:UserID` (UserGet)
+  und das seit 0.9 verwendete `PATCH /tickets/:TicketID` (TicketUpdate).
+- Antwortfelder laut `doc/API/V1/schemas.src`: `Queue` (QueueID, Fullname, ValidID),
+  `Priority` und `TicketType` (ID, Name, ValidID), `User` (UserID, UserLogin, ValidID,
+  IsAgent; alle als Pflichtfelder, Ganzzahlen bzw. Zeichenkette). Feste Projektion je Abruf,
+  keine Includes.
+- [TicketPatchRequest](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketPatchRequest.json):
+  `Ticket.QueueID`, `TypeID`, `PriorityID`, `OwnerID`, `ResponsibleID` als Ganzzahlen.
+- [TicketUpdate.pm](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/Kernel/API/Operation/V1/Ticket/TicketUpdate.pm):
+  `Run` ergänzt ohne `State`/`StateID` die aktuelle `StateID`; `_TicketUpdate` entsperrt bei
+  `close*`-Statustyp und verlangt bei `pending*` eine PendingTime. Reihenfolge der Setzer:
+  Titel, Queue, Typ, Status, Kontakt/Organisation, Priorität, Besitzer, Verantwortlicher,
+  Sperre, dynamische Felder; ein Fehler liefert sofort `Object.UnableToUpdate` und lässt
+  frühere Setzer bestehen. Gleiche Werte werden übersprungen. Antwort: `TicketID` als
+  Zeichenkette.
+- Der Client prüft deshalb selbst: Ticket nur bei Statustyp `new`/`open`, jedes Ziel per
+  Einzelabruf (ValidID 1, Benutzer zusätzlich IsAgent 1), Benutzer 1 ausgeschlossen.
+
+**Live geprüft am 24.12.2026** auf dem Testsystem, nur der Prioritätswechsel: Einzelabruf
+`/system/ticket/priorities/{id}`, Statusabruf, `PATCH /tickets/{id}` mit `PriorityID` und
+Rückprüfung liefen im Schreibkonto ohne Fehler; die Sperre blieb unverändert.
+
+**Nicht live verifiziert:** die Einzelabrufe für Queue, Typ und Benutzer (Rechte des
+Schreibkontos, IDs/`ValidID`/`IsAgent` als Zahl oder Zeichenkette; der Client nimmt beides
+an), ob ein Besitzerwechsel die Sperre unverändert lässt, welche Benachrichtigungen
+tatsächlich versendet werden und mehrere Felder in einem PATCH. In welcher Form die
+Priorität geliefert wurde, ist nicht protokolliert. Bedienung und Testablauf:
+[Ticketfelder ändern](ticket-field-changes.md).

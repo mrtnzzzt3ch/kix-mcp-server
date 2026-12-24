@@ -18,7 +18,10 @@ from kix_mcp_server.local_files import (
     secure_directory,
 )
 from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
+from kix_mcp_server.models.ticket_fields import NOTIFYING, open_ticket_state
 from kix_mcp_server.models.write_plans import (
+    FieldsPreview,
+    FieldsProposal,
     NotePreview,
     NoteProposal,
     PlanApproval,
@@ -50,7 +53,7 @@ def settings_for_writing(operation="create_ticket") -> WriteSettings:
     return WriteSettings()
 
 
-def digest(proposal: TicketProposal | NoteProposal | StateProposal) -> str:
+def digest(proposal: TicketProposal | NoteProposal | StateProposal | FieldsProposal) -> str:
     raw = json.dumps(proposal.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode()).hexdigest()
 
@@ -100,12 +103,24 @@ def _check(stored: StoredTicketPlan, sha256: str, settings: WriteSettings) -> No
         raise KixError("Ticket plan, target or writer binding changed.")
     if isinstance(proposal, NoteProposal) and not settings.notes_enabled:
         raise KixError("Internal note writing is disabled locally.")
-    payload = (
-        proposal.target if isinstance(proposal, (NoteProposal, StateProposal)) else proposal.payload
-    )
+    payload = proposal.payload if isinstance(proposal, TicketProposal) else proposal.target
     for key in ("queue", "state", "priority", "type"):
         if getattr(payload, key + "_id") not in getattr(settings, "allowed_" + key + "_ids"):
             raise KixError("Ticket assignment is not in the local allowlist.")
+    if isinstance(proposal, FieldsProposal):
+        if not settings.ticket_fields_enabled:
+            raise KixError("Ticket field changes are disabled locally.")
+        changed = proposal.changes.ids()
+        for name, value in changed.items():
+            if value not in getattr(settings, f"allowed_target_{name}_ids"):
+                raise KixError("Target value is not in the local allowlist.")
+        if proposal.may_notify != bool(NOTIFYING & set(changed)) or not open_ticket_state(
+            proposal.current_state
+        ):
+            raise KixError("Field plan side-effect or state binding is invalid.")
+        if stored.status != "confirmed" and proposal.expires_at <= int(time.time()):
+            raise KixError("Ticket plan expired; do not retry an uncertain write with a new plan.")
+        return
     if isinstance(proposal, StateProposal):
         if not settings.state_change_enabled:
             raise KixError("Ticket state changes are disabled locally.")
@@ -173,9 +188,13 @@ def prepare_ticket(
     return persist_proposal(proposal)
 
 
-def preview_of(stored: StoredTicketPlan) -> TicketPreview | NotePreview | StatePreview:
+def preview_of(
+    stored: StoredTicketPlan,
+) -> TicketPreview | NotePreview | StatePreview | FieldsPreview:
     cls = (
-        StatePreview
+        FieldsPreview
+        if isinstance(stored.proposal, FieldsProposal)
+        else StatePreview
         if isinstance(stored.proposal, StateProposal)
         else NotePreview
         if isinstance(stored.proposal, NoteProposal)
@@ -185,8 +204,8 @@ def preview_of(stored: StoredTicketPlan) -> TicketPreview | NotePreview | StateP
 
 
 def persist_proposal(
-    proposal: TicketProposal | NoteProposal | StateProposal,
-) -> TicketPreview | NotePreview | StatePreview:
+    proposal: TicketProposal | NoteProposal | StateProposal | FieldsProposal,
+) -> TicketPreview | NotePreview | StatePreview | FieldsPreview:
     stored = StoredTicketPlan(proposal=proposal)
     secure_directory(directory())
     path = _path(proposal.plan_id)
@@ -199,13 +218,15 @@ def persist_proposal(
     return preview_of(stored)
 
 
-def inspect_plan(plan_id: str) -> TicketPreview | NotePreview | StatePreview:
+def inspect_plan(plan_id: str) -> TicketPreview | NotePreview | StatePreview | FieldsPreview:
     # Inspection is available even after opt-in is disabled or a plan expires.
     with _locked(plan_id) as (_, stored):
         return preview_of(stored)
 
 
-def approve_plan(plan_id: str, sha256: str) -> TicketPreview | NotePreview | StatePreview:
+def approve_plan(
+    plan_id: str, sha256: str
+) -> TicketPreview | NotePreview | StatePreview | FieldsPreview:
     from kix_mcp_server import workbench_config
 
     with _locked(plan_id) as (_, stored):

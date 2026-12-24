@@ -7,7 +7,7 @@ from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.workbench import WorkbenchProfile
 from kix_mcp_server.workbench_config import load_profile
 
-TICKET_OPERATIONS = ("create_ticket", "add_note", "set_state")
+TICKET_OPERATIONS = ("create_ticket", "add_note", "set_state", "set_fields")
 ASSET_OPERATIONS = ("create_asset", "update_asset")
 LINK_OPERATIONS = ("create_link", "remove_link")
 OPERATIONS = TICKET_OPERATIONS + ASSET_OPERATIONS + LINK_OPERATIONS
@@ -19,7 +19,18 @@ TICKET_FIELDS = dict(
     allowed_priority_ids="PRIORITY_IDS",
     allowed_type_ids="TYPE_IDS",
     allowed_target_state_ids="TARGET_STATE_IDS",
+    allowed_target_queue_ids="TARGET_QUEUE_IDS",
+    allowed_target_priority_ids="TARGET_PRIORITY_IDS",
+    allowed_target_type_ids="TARGET_TYPE_IDS",
+    allowed_target_owner_ids="TARGET_OWNER_IDS",
+    allowed_target_responsible_ids="TARGET_RESPONSIBLE_IDS",
 )
+# Target lists belong to exactly one operation; the other ticket operations never read them.
+TARGETS_OF = {"allowed_target_state_ids": "set_state"} | {
+    key: "set_fields"
+    for key in TICKET_FIELDS
+    if key.startswith("allowed_target_") and key != "allowed_target_state_ids"
+}
 POLICY_KEYS = (
     *TICKET_FIELDS.values(),
     "ASSET_FIELDS",
@@ -30,6 +41,22 @@ POLICY_KEYS = (
     "LINK_TYPES",
 )
 ERROR = "Incomplete or invalid configuration for this operation; check the package dialog."
+# Causes that disable every selected operation are named, without any configured value.
+NO_PASSWORD = "The writer password is missing in the package dialog."
+MIXED = (
+    "A profile file is selected, so its policy must not be mixed with dialog fields. "
+    "Empty these dialog fields or put their content into the profile file: "
+)
+MISMATCH = (
+    "The selected profile file does not match the dialog's write context, API address or "
+    "writer account."
+)
+UNREADABLE = "The selected profile file is missing, not private or not a valid profile."
+NOT_IN_PROFILE = "This operation is not enabled in the selected profile file."
+
+
+class Reason(ValueError):
+    """A redacted, operator-readable cause; never carries configured values."""
 
 
 def boolean(value):
@@ -91,18 +118,24 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
     source = None
     try:
         if not values.get("WRITER_PASSWORD"):
-            raise ValueError("Missing separate password")
+            raise Reason(NO_PASSWORD)
         if values.get("PROFILE"):
             source = Path(values["PROFILE"])
-            if not source.is_absolute() or any(values.get(k) for k in POLICY_KEYS):
-                raise ValueError("No implicit source fallback or mixed policy sources")
-            profile = load_profile(source)
+            mixed = [key.lower() for key in POLICY_KEYS if values.get(key)]
+            if mixed:
+                raise Reason(MIXED + ", ".join(mixed) + ".")
+            try:
+                if not source.is_absolute():
+                    raise KixError("No implicit source fallback")
+                profile = load_profile(source)
+            except KixError:
+                raise Reason(UNREADABLE) from None
             if (
                 profile.context_id != values.get("WRITER_CONTEXT", "writer")
                 or str(profile.base_url).rstrip("/") != values.get("BASE_URL", "").rstrip("/")
                 or profile.writer_login != values.get("WRITER_USERNAME")
             ):
-                raise ValueError("Explicit profile identity mismatch")
+                raise Reason(MISMATCH)
             data = profile.model_dump(mode="json")
             permitted = set(profile.operations)
             if cmdb_asset is not None:
@@ -116,7 +149,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                     raise ValueError("Conflicting CMDB policy sources")
                 permitted.update(ASSET_OPERATIONS)
             selected_allowed = [op for op in selected if op in permitted]
-            errors |= {op: ERROR for op in selected if op not in permitted}
+            errors |= {op: NOT_IN_PROFILE for op in selected if op not in permitted}
             selected = selected_allowed
         else:
             data = dict(
@@ -131,9 +164,10 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                 candidate = data.copy()
                 if operation in TICKET_OPERATIONS:
                     if source is None:
-                        ticket = {}
+                        # Keep target lists that earlier valid operations already checked.
+                        ticket = dict(data.get("ticket") or {})
                         for key, field in TICKET_FIELDS.items():
-                            if key == "allowed_target_state_ids" and operation != "set_state":
+                            if TARGETS_OF.get(key, operation) != operation:
                                 continue
                             parsed = ids(values.get(field))
                             ticket[key] = (
@@ -172,5 +206,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
         if cmdb_source is not None and set(valid).intersection(ASSET_OPERATIONS):
             data["cmdb_profile_path"] = str(cmdb_source)
         return WorkbenchProfile.model_validate_json(json.dumps(data)), errors, source
+    except Reason as reason:
+        return None, errors | {op: str(reason) for op in selected}, source
     except (ValueError, OSError, RecursionError, KixError):
         return None, errors | {op: ERROR for op in selected}, source

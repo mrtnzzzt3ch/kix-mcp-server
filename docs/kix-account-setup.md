@@ -171,6 +171,7 @@ viele Tickets; eine zusätzliche Base-/Objektbegrenzung muss dazu passen. Nicht 
 | --- | --- |
 | Ticket anlegen | CREATE auf `/tickets`, passende Ticket-Basisrechte und interne Artikelanlage; [Details](mcp-ticket-creation.md) |
 | Ticketstatus ändern | UPDATE am begrenzten Zielticket, Ticket-Basisrechte und lesbarer Zielstatus; [Details](ticket-state-changes.md) |
+| Ticketfelder ändern (opt-in, unveröffentlicht) | wie Statusänderung, zusätzlich READ auf die Einzelrouten `/system/ticket/queues`, `/priorities`, `/types` und für Besitzer/Verantwortlichen `/system/users`; nicht live belegt; [Details](ticket-field-changes.md) |
 | Asset anlegen | CREATE auf `/cmdb/configitems`, passende Klassenrechte; [Details](asset-details-and-writes.md) |
 | Asset ändern | CREATE auf der Versions-Unterressource des erlaubten Assets sowie erforderlicher Eltern-/Klassenzugriff; [Details](asset-details-and-writes.md) |
 

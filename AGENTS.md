@@ -695,6 +695,31 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   dem Request; Rücklesen; unklarer Ausgang sperrt ohne Wiederholung.
 - Workbench/Desktop-Paket noch nicht unterstützt (Settings lehnen aktive Workbench ab).
 
+## Ticketfelder ändern (opt-in, unveröffentlicht)
+
+- Modul `ticket_fields`, nicht im Standard: kix_prepare_ticket_fields/kix_set_ticket_fields.
+  Ausschließlich PATCH /tickets/{ticketId} mit QueueID/TypeID/PriorityID/OwnerID/ResponsibleID;
+  kein freier Ticket-Patch, kein Status/Titel/Kontakt/Lock/DynamicField.
+- Zusätzliche belegte Einzel-GETs /system/ticket/queues/{id}, /priorities/{id}, /types/{id}
+  und /system/users/{id} (UserID/UserLogin/ValidID/IsAgent) im Writer-Konto, feste Projektion.
+- Betreiberentscheidungen 23.12.2026: mehrere Felder je Plan; Queue/Besitzer/Verantwortlicher
+  von Anfang an; geschlossene Tickets ablehnen. Nur Statustyp new/open; pending/merged/removed
+  ebenfalls abgelehnt. Benutzer 1 nie als Ziel; Benutzer nur als gültige Agenten.
+- Eigener Schalter KIX_WRITE_TICKET_FIELDS_ENABLED und je Feld
+  KIX_WRITE_ALLOWED_TARGET_<FELD>_IDS, leer = gesperrt. Bestehende ALLOWED_*_IDS begrenzen
+  weiter das Ausgangsticket.
+- Backend setzt Felder nacheinander: jede Abweichung in der Rückprüfung ist ein unklarer
+  Ausgang (mögliche Teiländerung), Pending ohne Wiederholung/Ersatzplan. Gemeinsame lokale
+  Zielsperre mit Statusänderungen. may_notify ausweisen; keine Nebenwirkungsfreiheit behaupten.
+- Ausnahme vom 24.12.2026 (mit dem Merge bestätigt): gebaut vor Schritt 0. Live belegt ist nur
+  der Prioritätswechsel (24.12.2026). Queue/Typ/Besitzer/Verantwortlicher, Antwortformen,
+  Writer-Leserechte, Sperrverhalten bei Besitzerwechsel und Benachrichtigungen erst mit
+  eigenem Live-Test als belegt führen.
+- Workbench/Desktop-Paket: Operation `set_fields`, `ticket.allowed_target_*_ids` im Profil
+  (leer ausgelassen, alte Profil-Digests unverändert), Dialogschalter SET_FIELDS und fünf
+  TARGET_*_IDS-Felder; mindestens eine Ziel-Liste nötig. Ziel-Listen gehören genau einer
+  Operation; ein Fehler dort sperrt nur diese. Freigabe unverändert nur im lokalen Helfer.
+
 ## Kontaktreferenzen schreiben D2b / 0.39
 
 - Contact-Blätter ohne Sub unter einfachen Dummy-Gruppen, CountMax 1 ({contact_id}) oder

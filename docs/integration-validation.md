@@ -438,3 +438,19 @@ Computer, CountMax 25, im Testasset bisher leer.
 - Live bestätigt: mehrwertiges Contact-Feld als Liste schreiben, Kontaktprüfung per
   `GET /contacts/{id}` im Writer-Konto. Nur synthetisch: ungültige, nicht lesbare oder nicht
   freigegebene Kontakte, Drift zwischen Vorschau und POST, 40-Referenzen-Grenze.
+
+## Ticketfelder ändern live: Prioritätswechsel (24.12.2026, unveröffentlicht)
+
+Testsystem wie oben, Claude Desktop unter macOS mit Testpaket 0.40.2 aus dem Pull Request
+(52 Werkzeuge), Schreibrichtlinie aus einem Betreiberprofil mit `set_fields` und einer
+Ziel-Liste für Prioritäten.
+
+- `kix_prepare_ticket_fields` an einem offenen Testticket, Freigabe im Helfer **KIX
+  Freigabe**, `kix_set_ticket_fields`: Priorität geändert, Quittung
+  `changed_and_bound_fields`, Sperre unverändert.
+- Befund zur Einrichtung: Mit Betreiberprofil dürfen die Richtlinienfelder des Dialogs nicht
+  gefüllt sein; sonst sind alle Schreibfunktionen gesperrt. Die Meldung dazu war bis 0.40.2
+  für jede Ursache gleich und nennt ab dem Folgestand die betroffenen Felder.
+- Nicht geprüft: Queue, Typ, Besitzer, Verantwortlicher, mehrere Felder in einem Plan,
+  Benachrichtigungen. Objektkennungen werden wie in den übrigen Einträgen nicht aufgeführt.
+

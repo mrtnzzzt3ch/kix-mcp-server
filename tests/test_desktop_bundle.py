@@ -30,6 +30,7 @@ def test_manifest_configuration_and_launch_contract():
         "create_ticket",
         "add_note",
         "set_state",
+        "set_fields",
         "create_asset",
         "update_asset",
         "create_link",

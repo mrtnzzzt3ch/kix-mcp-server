@@ -38,7 +38,15 @@ nur gelesen. Reihenfolge:
      ([Entwurf](docs/superpowers/specs/2026-12-20-ticket-field-writes-design.md)).
    - [x] Betreiberentscheidungen (23.12.2026): mehrere Felder je Plan; Queue, Besitzer und
      Verantwortlicher gleich im ersten Schritt; geschlossene Tickets ablehnen.
-   - [ ] Schritt 0 auf dem Testsystem (Stammdaten, Rechte, Statusänderung 0.9 live).
+   - [x] Implementiert als Opt-in-Modul `ticket_fields` und synthetisch getestet
+     ([Bedienung](docs/ticket-field-changes.md)); am 24.12.2026 vor Schritt 0 gebaut
+     (Ausnahme, mit dem Merge zu bestätigen), Befund kommt aus dem ersten Live-Lauf.
+   - [x] Live-Test Prioritätswechsel auf dem Testsystem (24.12.2026, Claude Desktop,
+     [Nachweis](docs/integration-validation.md#ticketfelder-ändern-live-prioritätswechsel-24122026-unveröffentlicht)).
+   - [ ] Live-Test Queue, Typ, Besitzer, Verantwortlicher und mehrere Felder je Plan
+     (Rechte, Antwortformen, Sperre, Benachrichtigungen).
+   - [x] Workbench-Helfer und Desktop-Paket: Operation `set_fields`, Schalter und fünf
+     Ziel-Listen im Paketdialog, synthetisch getestet; Abnahme mit echtem Claude Desktop offen.
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
    zuerst belegen).
 5. [ ] **Use-Case-Abnahme „Bestandsübernahme“:** eine kleine IT-Umgebung (Server, VMs,

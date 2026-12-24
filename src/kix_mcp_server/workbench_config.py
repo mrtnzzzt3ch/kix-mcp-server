@@ -192,6 +192,8 @@ def policy_settings(operation):
         username=p.writer_login,
         notes_enabled="add_note" in p.operations,
         state_change_enabled="set_state" in p.operations,
+        ticket_fields_enabled="set_fields" in p.operations,
+        **p.ticket.field_targets(),
         asset_fields=p.asset.fields,
         asset_choice_fields=p.asset.choice_fields,
         asset_contact_fields=p.asset.contact_fields,
@@ -246,6 +248,7 @@ def settings_values(settings_cls):
         values |= p.ticket.model_dump() | dict(
             notes_enabled="add_note" in p.operations,
             state_change_enabled="set_state" in p.operations,
+            ticket_fields_enabled="set_fields" in p.operations,
         )
     else:
         values |= dict(

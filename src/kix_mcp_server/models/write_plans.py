@@ -8,6 +8,7 @@ from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.creation import CreateArticle, TicketCreatePayload
 from kix_mcp_server.models.local_binding import LocalPlanBinding
 from kix_mcp_server.models.states import StateDefinition, StateReceipt
+from kix_mcp_server.models.ticket_fields import FieldChanges, FieldsReceipt
 
 
 class TicketProposal(StrictModel):
@@ -74,6 +75,37 @@ class StatePreview(StateProposal):
     state: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
 
 
+class FieldsTarget(StateTarget):
+    """Display names as read with the ticket; untrusted and optional, IDs are binding."""
+
+    queue_name: str | None = Field(default=None, max_length=1024)
+    priority_name: str | None = Field(default=None, max_length=1024)
+    type_name: str | None = Field(default=None, max_length=1024)
+    owner_login: str | None = Field(default=None, max_length=1024)
+    responsible_login: str | None = Field(default=None, max_length=1024)
+
+
+class FieldsProposal(StrictModel):
+    local_binding: LocalPlanBinding | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    operation: Literal["set_fields"]
+    plan_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    target_url: HttpUrl
+    writer_login: str
+    expires_at: int
+    target: FieldsTarget
+    current_state: StateDefinition
+    changes: FieldChanges
+    may_notify: bool
+
+
+class FieldsPreview(FieldsProposal):
+    sha256: str
+    approval_required: bool = True
+    state: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
+
+
 class NoteResolution(StrictModel):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     recorded_at: int = Field(gt=0)
@@ -81,12 +113,13 @@ class NoteResolution(StrictModel):
 
 
 class StoredTicketPlan(StrictModel):
-    proposal: TicketProposal | NoteProposal | StateProposal
+    proposal: TicketProposal | NoteProposal | StateProposal | FieldsProposal
     status: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
     ticket_id: int | None = Field(default=None, gt=0)
     article_id: int | None = Field(default=None, gt=0)
     state_receipt: StateReceipt | None = None
     note_resolution: NoteResolution | None = Field(default=None, exclude_if=lambda v: v is None)
+    fields_receipt: FieldsReceipt | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class PlanApproval(StrictModel):

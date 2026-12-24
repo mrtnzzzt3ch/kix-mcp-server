@@ -1,6 +1,7 @@
 # Ticketfelder ändern (Roadmap Schritt 3)
 
-Entwurf vom 19.12.2026, Betreiberentscheidungen vom 23.12.2026 eingearbeitet. Noch kein Code. Belege aus
+Entwurf vom 19.12.2026, Betreiberentscheidungen vom 23.12.2026 eingearbeitet. **Umgesetzt am
+24.12.2026 gegen Mocks** (siehe „Umsetzung“ unten), nicht live geprüft. Belege aus
 kix-backend `b048c26` (Quelltext gelesen, nicht live verifiziert). Nach der Regel „Keine
 Arbeit umsonst“ (AGENTS.md) wird vor dem Bauen das Testsystem angesehen (Schritt 0 unten).
 
@@ -82,3 +83,29 @@ Schritt 0 nicht.
 - Die vorhandene Statusänderung (0.9) einmal live testen – sie nutzt denselben PATCH und
   ist bisher nur synthetisch belegt.
 - Prüfen, ob im Testsystem Benachrichtigungen per Mail aktiv sind.
+
+## Umsetzung (24.12.2026)
+
+Am 24.12.2026 im Gespräch mit dem Betreiber gewählt (er wollte von der Vorabprüfung von
+Hand entlastet werden; Bestätigung mit dem Merge): Schritt 0 wird nicht vorab erledigt,
+sondern mit dem ersten Live-Lauf des neuen Werkzeugs. Das ist eine bewusste Ausnahme von
+„Keine Arbeit umsonst“; das Risiko (Nacharbeit an der Zielprüfung, falls echte Antworten vom Quelltext
+abweichen) ist benannt und in der [Bedienung](../../ticket-field-changes.md#live-test-auf-dem-testsystem)
+als offener Test geführt.
+
+Abweichungen vom Vorschlag oben:
+
+- **Namen der Ziel-Listen:** `KIX_WRITE_ALLOWED_TARGET_QUEUE_IDS`, `…_TARGET_PRIORITY_IDS`,
+  `…_TARGET_TYPE_IDS`, `…_TARGET_OWNER_IDS`, `…_TARGET_RESPONSIBLE_IDS`. Die im Vorschlag
+  genannten Namen ohne `TARGET` gibt es schon seit 0.7 mit anderer Bedeutung (welche Tickets
+  angefasst werden dürfen).
+- **Benutzer 1** ist als Besitzer und Verantwortlicher ausgeschlossen (Entsperren).
+- **Benutzer müssen Agenten sein** (`IsAgent` 1), zusätzlich zur Gültigkeit.
+- Opt-in-Modul `ticket_fields`; Workbench und Desktop-Paket sind im selben Pull Request
+  ergänzt (Operation `set_fields`, Schalter und fünf Ziel-Listen im Dialog).
+- Ablage und lokale Freigabe über das vorhandene `kix-write`; die Zielsperre je Ticket ist
+  dieselbe wie bei Statusänderungen, damit sich beide PATCH-Arten gegenseitig ausschließen.
+- Die Sperre muss nach der Änderung unverändert sein. Ob ein Besitzerwechsel sie in KIX
+  verändert, ist nicht belegt; falls ja, meldet der erste Live-Lauf „uncertain“ und die
+  Regel wird nach Befund angepasst.
+

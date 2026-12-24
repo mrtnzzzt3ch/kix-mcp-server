@@ -24,9 +24,10 @@ ModuleName = Literal[
     "asset_update",
     "asset_links",
     "link_writes",
+    "ticket_fields",
 ]
 # Opt-in modules are importable only through an explicit selection, never by default.
-OPT_IN_MODULES: tuple[ModuleName, ...] = ("asset_links", "link_writes")
+OPT_IN_MODULES: tuple[ModuleName, ...] = ("asset_links", "link_writes", "ticket_fields")
 DEFAULT_MODULES: tuple[ModuleName, ...] = tuple(
     name for name in ModuleName.__args__ if name not in OPT_IN_MODULES
 )
@@ -102,6 +103,9 @@ TOOL_GROUPS = (
         "link_writes",
         "link_writes",
         ("kix_prepare_link", "kix_create_link", "kix_prepare_link_removal", "kix_remove_link"),
+    ),
+    ToolGroup(
+        "ticket_fields", "ticket_fields", ("kix_prepare_ticket_fields", "kix_set_ticket_fields")
     ),
 )
 

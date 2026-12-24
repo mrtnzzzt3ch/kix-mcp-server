@@ -33,6 +33,7 @@ sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen
 | Separates Schreibkonto / Passwort | Kein Fallback auf Leser-, Seed- oder andere Zugangsdaten |
 | Fünf Funktionsschalter | Ticketanlage, interne Notiz, Statuswechsel, Assetanlage, Assetänderung einzeln erlauben |
 | Zwei Verknüpfungsschalter / Erlaubte Verknüpfungstypen | Unveröffentlicht (nach 0.40.0), siehe [Verknüpfungen](link-writes.md#im-desktop-paket) |
+| Ticketfelder ändern erlauben / fünf Ziel-Listen | Unveröffentlicht (nach 0.40.0), siehe [Ticketfelder ändern](ticket-field-changes.md#im-desktop-paket) |
 | Vorhandenes Betreiberprofil | Optionaler Experten-/Umstiegsweg, siehe unten |
 | Notizkanal-ID / Agent-Absendertyp-ID | Je genau eine an deiner Instanz geprüfte ID für interne Agentennotizen |
 | Erlaubte Queue-/Ausgangsstatus-/Prioritäts-/Tickettyp-IDs | Vier begrenzte Listen für Ticketfunktionen, z. B. 1,2; positive eindeutige IDs, keine Wildcards |
@@ -62,6 +63,10 @@ getrennt durch Komma. Kein JSON nötig – der Server übernimmt die Übersetzun
 - enabled_operations: tatsächlich gültig konfigurierte Operationen;
 - configuration_errors: statische Hinweise für unvollständige/ungültige Operationen;
 - helper_path: Pfad für die unabhängige Vorschlagsfreigabe, sobald ein Writer konfiguriert ist.
+
+- policy_source: `dialog` oder `profile_file`. Mit Profildatei müssen die Richtlinienfelder des
+  Dialogs leer bleiben; sonst sind alle Schreibfunktionen gesperrt und die Meldung nennt die
+  betroffenen Felder (ohne Werte).
 
 Eine Checkbox allein reicht nicht. Fehlende Zugangsdaten oder unvollständige Grenzen sperren
 betroffene Operationen; Recherche bleibt nutzbar. Ungültige gemeinsame Ticketgrenzen sperren

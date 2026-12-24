@@ -212,3 +212,72 @@ def test_selected_missing_profile_has_no_fallback(tmp_path):
         values(PROFILE=str(tmp_path / "missing"), **{k: "" for k in POLICY_KEYS})
     )
     assert p is None and errors
+
+
+def _operator_file(tmp_path, **changes):
+    data = policy() | changes
+    path = tmp_path / "operator.json"
+    path.write_text(json.dumps(data))
+    path.chmod(0o600)
+    return path
+
+
+BLANK = dict.fromkeys(
+    (
+        "NOTE_CHANNEL_ID",
+        "AGENT_SENDER_TYPE_ID",
+        "QUEUE_IDS",
+        "STATE_IDS",
+        "PRIORITY_IDS",
+        "TYPE_IDS",
+    ),
+    "",
+)
+
+
+def test_causes_that_disable_everything_are_named_without_values(tmp_path):
+    from kix_mcp_server import dialog_config as d
+
+    form = values(**BLANK, SET_STATE="true", PROFILE=str(_operator_file(tmp_path)))
+    profile, errors, _ = d.parse_writer(form)
+    assert profile.operations == ("add_note", "set_state") and not errors
+
+    profile, errors, _ = d.parse_writer(form | dict(QUEUE_IDS="41", TARGET_STATE_IDS="42"))
+    assert profile is None and set(errors) == {"add_note", "set_state"}
+    assert all(text.startswith(d.MIXED) for text in errors.values())
+    assert "queue_ids, target_state_ids" in errors["add_note"]
+    assert "41" not in errors["add_note"] and "42" not in errors["add_note"]
+
+    _, errors, _ = d.parse_writer(form | dict(WRITER_PASSWORD=""))
+    assert set(errors.values()) == {d.NO_PASSWORD}
+    _, errors, _ = d.parse_writer(form | dict(WRITER_USERNAME="someone-else"))
+    assert set(errors.values()) == {d.MISMATCH} and "someone-else" not in d.MISMATCH
+    for broken in (str(tmp_path / "missing.json"), "relative.json"):
+        _, errors, _ = d.parse_writer(form | dict(PROFILE=broken))
+        assert set(errors.values()) == {d.UNREADABLE}
+    assert str(tmp_path) not in "".join((d.MIXED, d.MISMATCH, d.UNREADABLE, d.NO_PASSWORD))
+
+
+def test_operation_missing_in_the_profile_file_is_named(tmp_path):
+    from kix_mcp_server import dialog_config as d
+
+    path = _operator_file(tmp_path, operations=["add_note"])
+    profile, errors, _ = d.parse_writer(values(**BLANK, SET_STATE="true", PROFILE=str(path)))
+    assert profile.operations == ("add_note",)
+    assert errors == {"set_state": d.NOT_IN_PROFILE}
+
+
+async def test_writer_info_names_the_policy_source(monkeypatch, tmp_path):
+    from fastmcp import Client
+    from test_desktop_combined import host
+
+    from kix_mcp_server import desktop_combined
+
+    async def source():
+        async with Client(desktop_combined.bootstrap()) as client:
+            return (await client.call_tool("kix_writer_info", {})).structured_content[
+                "policy_source"
+            ]
+
+    host(monkeypatch, tmp_path)
+    assert await source() == "dialog"

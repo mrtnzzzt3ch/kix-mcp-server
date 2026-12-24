@@ -25,7 +25,8 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
 
 - **Tickets:** [Kundensuche](ticket-customer-search.md), [Zeitleiste und technische Referenz](reference-026.md#tools),
   [Anlage](mcp-ticket-creation.md), [interne Notizen](internal-ticket-notes.md),
-  [Statuswechsel](ticket-state-changes.md), [Anhangsmetadaten](attachments.md).
+  [Statuswechsel](ticket-state-changes.md), [Ticketfelder ändern](ticket-field-changes.md),
+  [Anhangsmetadaten](attachments.md).
 - **Assets:** [Recherche](assets.md), [Attribute und kontrollierte Änderungen](asset-details-and-writes.md),
   [Ticket–Asset-Verknüpfungen](ticket-asset-links.md),
   [Asset–Asset-Verknüpfungen (opt-in)](asset-relations.md).

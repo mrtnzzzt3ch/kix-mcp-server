@@ -85,6 +85,7 @@ Nach dem Befüllen genau die benötigte Funktion aktivieren:
 | Ticketanlage | `KIX_WRITE_ENABLED=true`, Writer-URL/Login/Passwort; Kanal-/Absendertyp sowie Queue-/Status-/Prioritäts-/Typ-Freigabelisten | Ticket-CREATE auf Ressourcen- und Basisebene; ID-Werte an der eigenen Instanz prüfen |
 | Interne Notiz | Zusätzlich `KIX_WRITE_NOTES_ENABLED=true`; dieselbe Ticket-Konfiguration | Ziel lesen und Artikel anlegen dürfen; Ticket-CREATE allein beweist das nicht |
 | Statuswechsel | Zusätzlich `KIX_WRITE_STATE_CHANGE_ENABLED=true`, `KIX_WRITE_ALLOWED_TARGET_STATE_IDS` | Ticket lesen/ändern und benötigte Statusdefinitionen lesen; nur unterstützte new/open/close-Typen |
+| Ticketfelder ändern (opt-in) | Zusätzlich `KIX_WRITE_TICKET_FIELDS_ENABLED=true` und Ziel-Listen je Feld; [Details](ticket-field-changes.md#konfiguration) | Ticket lesen/ändern, Status und Ziele einzeln lesen; nur offene Tickets; nicht live belegt |
 | Asset-Anlage | `KIX_WRITE_ENABLED=true`, `KIX_WRITE_ASSET_CREATE_ENABLED=true`, Writer-Zugang und Asset-Profile | Erlaubte Klassen/Felder/Zustände sowie passende Resource-/Base::Asset-Rechte |
 | Asset-Änderung | Zusätzlich bzw. separat `KIX_WRITE_ASSET_UPDATE_ENABLED=true` | Ziel lesen und neue Version anlegen dürfen; keine beliebigen Root-Patches |
 
