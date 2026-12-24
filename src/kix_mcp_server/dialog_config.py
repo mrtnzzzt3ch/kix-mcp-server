@@ -41,6 +41,22 @@ POLICY_KEYS = (
     "LINK_TYPES",
 )
 ERROR = "Incomplete or invalid configuration for this operation; check the package dialog."
+# Causes that disable every selected operation are named, without any configured value.
+NO_PASSWORD = "The writer password is missing in the package dialog."
+MIXED = (
+    "A profile file is selected, so its policy must not be mixed with dialog fields. "
+    "Empty these dialog fields or put their content into the profile file: "
+)
+MISMATCH = (
+    "The selected profile file does not match the dialog's write context, API address or "
+    "writer account."
+)
+UNREADABLE = "The selected profile file is missing, not private or not a valid profile."
+NOT_IN_PROFILE = "This operation is not enabled in the selected profile file."
+
+
+class Reason(ValueError):
+    """A redacted, operator-readable cause; never carries configured values."""
 
 
 def boolean(value):
@@ -102,18 +118,24 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
     source = None
     try:
         if not values.get("WRITER_PASSWORD"):
-            raise ValueError("Missing separate password")
+            raise Reason(NO_PASSWORD)
         if values.get("PROFILE"):
             source = Path(values["PROFILE"])
-            if not source.is_absolute() or any(values.get(k) for k in POLICY_KEYS):
-                raise ValueError("No implicit source fallback or mixed policy sources")
-            profile = load_profile(source)
+            mixed = [key.lower() for key in POLICY_KEYS if values.get(key)]
+            if mixed:
+                raise Reason(MIXED + ", ".join(mixed) + ".")
+            try:
+                if not source.is_absolute():
+                    raise KixError("No implicit source fallback")
+                profile = load_profile(source)
+            except KixError:
+                raise Reason(UNREADABLE) from None
             if (
                 profile.context_id != values.get("WRITER_CONTEXT", "writer")
                 or str(profile.base_url).rstrip("/") != values.get("BASE_URL", "").rstrip("/")
                 or profile.writer_login != values.get("WRITER_USERNAME")
             ):
-                raise ValueError("Explicit profile identity mismatch")
+                raise Reason(MISMATCH)
             data = profile.model_dump(mode="json")
             permitted = set(profile.operations)
             if cmdb_asset is not None:
@@ -127,7 +149,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
                     raise ValueError("Conflicting CMDB policy sources")
                 permitted.update(ASSET_OPERATIONS)
             selected_allowed = [op for op in selected if op in permitted]
-            errors |= {op: ERROR for op in selected if op not in permitted}
+            errors |= {op: NOT_IN_PROFILE for op in selected if op not in permitted}
             selected = selected_allowed
         else:
             data = dict(
@@ -184,5 +206,7 @@ def parse_writer(values, *, cmdb_asset=None, cmdb_source=None):
         if cmdb_source is not None and set(valid).intersection(ASSET_OPERATIONS):
             data["cmdb_profile_path"] = str(cmdb_source)
         return WorkbenchProfile.model_validate_json(json.dumps(data)), errors, source
+    except Reason as reason:
+        return None, errors | {op: str(reason) for op in selected}, source
     except (ValueError, OSError, RecursionError, KixError):
         return None, errors | {op: ERROR for op in selected}, source

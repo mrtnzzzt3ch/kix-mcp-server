@@ -64,6 +64,10 @@ getrennt durch Komma. Kein JSON nötig – der Server übernimmt die Übersetzun
 - configuration_errors: statische Hinweise für unvollständige/ungültige Operationen;
 - helper_path: Pfad für die unabhängige Vorschlagsfreigabe, sobald ein Writer konfiguriert ist.
 
+- policy_source: `dialog` oder `profile_file`. Mit Profildatei müssen die Richtlinienfelder des
+  Dialogs leer bleiben; sonst sind alle Schreibfunktionen gesperrt und die Meldung nennt die
+  betroffenen Felder (ohne Werte).
+
 Eine Checkbox allein reicht nicht. Fehlende Zugangsdaten oder unvollständige Grenzen sperren
 betroffene Operationen; Recherche bleibt nutzbar. Ungültige gemeinsame Ticketgrenzen sperren
 alle betroffenen Ticketfunktionen. Ein Problem nur mit Assetfeldern sperrt keine gültigen Notizen.

@@ -21,6 +21,7 @@ from kix_mcp_server.server import create_server
 from kix_mcp_server.workbench_review import install_launcher
 
 _errors = {}
+_policy_source = None
 
 
 def kix_writer_info() -> dict:
@@ -36,6 +37,8 @@ def kix_writer_info() -> dict:
         transport="stdio",
         configuration_source="package_dialog",
         configuration_errors=_errors,
+        # Where the write policy comes from; a profile file excludes the dialog policy fields.
+        policy_source=_policy_source,
         enabled_operations=[] if state is None else list(state.expected_profile.operations),
         context_id=None if state is None else state.context_id,
         profile="disabled" if state is None else "dialog_snapshot",
@@ -48,7 +51,7 @@ def kix_writer_info() -> dict:
 
 
 def bootstrap():
-    global _errors
+    global _errors, _policy_source
     values = {
         key.removeprefix("KIX_PACKAGE_"): os.environ.pop(key)
         for key in tuple(os.environ)
@@ -130,6 +133,9 @@ def bootstrap():
         cmdb_source=cmdb_source,
     )
     profile, _errors, source = parse_writer(values, cmdb_asset=cmdb_asset, cmdb_source=cmdb_source)
+    _policy_source = (
+        "profile_file" if source is not None else "dialog" if profile or _errors else None
+    )
     if profile is not None:
         try:
             root = config.default_root()
