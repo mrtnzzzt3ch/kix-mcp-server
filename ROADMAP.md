@@ -54,6 +54,29 @@ nur gelesen. Reihenfolge:
    Testsystem übernehmen. Allgemeines Szenario im Sinne der
    [Produktgrenze](docs/project-boundaries.md), keine Produktvorgabe; konkrete Daten und
    Anwenderdetails bleiben außerhalb des Repos, hier steht nur ein bereinigter Nachweis.
+6. [ ] **Stapelbetrieb ohne MCP-Client:** vorbereitete Pläne auch ohne Modell ausführen und
+   viele Pläne in einem Betreiberschritt freigeben, damit ein externer Ablauf (zum Beispiel
+   die Pipeline eines Anwenderprojekts) Assets regelmäßig nachführen kann. Beginnt nach der
+   Abnahme in Schritt 5. Abgleichlogik, Quellformate, Feldzuordnung und Zeitplan bleiben im
+   Anwenderprojekt ([Produktgrenze](docs/project-boundaries.md)).
+   - [x] Betreiberentscheidungen (25.12.2026): Sammelfreigabe statt automatischer Freigabe –
+     die Freigabe je Plan bleibt, Automatik gibt weiterhin nie selbst frei; Ablaufzeit im
+     Stapelbetrieb einstellbar; Einordnung als Schritt 6.
+   - [ ] Entwurf mit Testsystem-Befund und offenen Entscheidungen (siehe AGENTS.md
+     „Keine Arbeit umsonst“).
+   - [ ] 6a Ausführen per Kommandozeile: ein lokal freigegebener Plan (Ticket, Asset,
+     Verknüpfung) wird mit denselben Prüfungen ausgeführt wie über das MCP-Werkzeug
+     (Plansperre, Zielsperre, frische Prüfung, Pending vor dem Request, Rückprüfung, Quittung).
+   - [ ] 6b Sammelfreigabe im lokalen Helfer: alle offenen Pläne des aktiven Profils
+     vollständig anzeigen und mit einer ausdrücklichen Bestätigung freigeben; je Plan entsteht
+     weiter eine eigene, an Plan-ID und SHA-256 gebundene Freigabe. Obergrenze je Lauf, keine
+     MCP-/HTTP-Freigabe.
+   - [ ] 6c Stapel-Vorbereitung: mehrere Assets (anlegen und ändern) aus einer lokalen
+     Eingabedatei vorbereiten, auf dem [quellenneutralen Assetpfad](docs/source-neutrality.md),
+     nicht auf dem Legacy-Intake.
+   - [ ] Ablaufzeit der Pläne im Stapelbetrieb durch den Betreiber einstellbar; Standard
+     (15 Minuten) unverändert, die Prüfung gegen den aktuellen Stand beim Ausführen bleibt.
+   - [ ] Live-Test auf dem Testsystem und Abnahme.
 
 Arbeitsweise:
 
