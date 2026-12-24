@@ -112,6 +112,33 @@
   Entscheidung liegen: weiterführen, durch einen benannten Nachfolger ersetzen und schließen,
   oder mit Begründung schließen. Offene Betreiberentscheidungen sofort erfragen.
 
+## Zusammenarbeit mit dem Betreiber (24.12.2026)
+
+Anlass: Ein Live-Test stockte, weil Anleitungen ohne Kenntnis des tatsächlichen Aufbaus
+gegeben wurden und der Betreiber Ausgaben zwischen Chats kopieren musste.
+
+- Vor der ersten Antwort die gespeicherten Vorgaben des Betreibers lesen (Memory:
+  Arbeitsweise und Projektnotizen), auch in geplanten Läufen nach seinem „Ja“.
+- Selbst erledigen, was selbst erledigt werden kann. Dem Betreiber nur lassen, was nur er
+  kann: Zugangsdaten, Rechte in KIX, das „ja“ zu einem Plan.
+- Vor jeder Anleitung den Ist-Zustand erheben statt annehmen: `kix_writer_info` (aktive
+  Funktionen, Fehler, Quelle der Richtlinie) und installierte Paketversion. Insbesondere
+  klären, ob ein Betreiberprofil (Datei) oder die Dialogfelder die Richtlinie liefern; beides
+  gemischt sperrt alle Schreibfunktionen.
+- Sitzungen in der Cloud erreichen weder den Rechner des Betreibers noch das Testsystem.
+  Live-Tests gehören in eine Sitzung, die die KIX-Werkzeuge selbst hat (Claude Desktop bzw.
+  Claude Code auf dem Rechner oder der Linux-VM); von dort wird auch der Befund ins Repo
+  geschrieben. Kein Hin- und Herkopieren zwischen Chats als Arbeitsweise.
+- Anleitungen kurz: Tabelle „Feld | Eintragen“ mit genau dem Wert; Befehle in einer Codebox;
+  bei Pfaden und Einstellungen den Weg dorthin nennen (Klickpfad, Tastenkürzel). Nichts, was
+  er sich zusammensuchen muss. Nur die nächsten Schritte, kein Rückblick.
+- Testpakete brauchen eine höhere Version als das installierte Paket, sonst bietet Claude
+  Desktop kein „Aktualisieren“ an. Die Release-Version legt weiterhin der Betreiber fest;
+  eine Testversion im Pull Request als solche kennzeichnen.
+- Nichts pushen, bevor die ganze Prüfkette einschließlich Bundle-Prüfung grün ist.
+- Entwicklungsarbeit am Testsystem ist Entwicklungsarbeit: Risiken einmal knapp nennen,
+  nicht bei jedem Schritt neu abwägen. Die Freigabe je Plan bleibt beim Betreiber.
+
 ## Advocatus-Diaboli-Prinzip
 
 Bei Einschätzungen, Entscheidungen, Strategien, Planungen und komplexen Problemlösungen
