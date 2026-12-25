@@ -742,3 +742,13 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   im Profil und Dialogfeld ASSET_CONTACT_FIELDS, leer ausgelassen (alte Profil-Digests
   unverändert). Pfad muss Asset-Schreibfeld sein; nicht mit CMDB-Profil kombinierbar; kein
   Leserfeld für D2a im Dialog. Freigabe unverändert nur im lokalen Helfer.
+
+## Sammelfreigabe im Helfer (unveröffentlicht)
+
+- Betreiberentscheidung vom 25.12.2026: Auswahl `alle` im lokalen Helfer zeigt höchstens 25
+  offene Pläne vollständig samt SHA-256, danach eine Übersicht, dann genau ein ausdrückliches ja.
+- Je Plan entsteht weiter eine eigene digestgebundene Freigabe über die bestehenden Store-
+  Funktionen. Kein Sammel-Token, kein Enter-Default, keine MCP-/HTTP-/automatische Freigabe.
+- Geänderte, abgelaufene oder gesperrte Pläne einzeln als nicht freigegeben melden; bereits
+  erzeugte Freigaben nie verschweigen. Namen in der Übersicht escapen und begrenzen.
+- Dublettenhinweis vergleicht nur die angezeigten Pläne; keine KIX-Abfrage behaupten.

@@ -682,3 +682,159 @@ def test_scan_limit_prefers_newest_plans(creation, tmp_path, monkeypatch, capsys
     assert "Nur die 1 neuesten ticket-Eintraege" in capsys.readouterr().out
     assert _approval(root, "ticket", new.plan_id).exists()
     assert not _approval(root, "ticket", old.plan_id).exists()
+
+
+# Batch approval: every plan is shown in full, one explicit confirmation, one approval per plan.
+
+
+def _tickets(count):
+    return [service.prepare_ticket(**{**ARGS, "title": f"Batch {n}"}) for n in range(count)]
+
+
+def _approved(root, plans):
+    return [_approval(root, "ticket", plan.plan_id).exists() for plan in plans]
+
+
+async def test_batch_shows_everything_and_approves_each_plan_separately(
+    creation, asset_write, tmp_path, monkeypatch, capsys
+):
+    from test_asset_details import FIELDS
+    from test_asset_writes import CREATE
+
+    from kix_mcp_server.writes import asset_ops
+
+    p = policy()
+    p["asset"]["fields"] = {"4": FIELDS}
+    root, _ = configured(tmp_path, monkeypatch, data=p)
+    tickets = _tickets(2)
+    asset = await asset_ops.prepare_asset(**CREATE)
+    before = len(asset_write["requests"])
+    tty(monkeypatch, ["", "ALLE", "ja"])
+    assert run_review([]) == 0
+    output = capsys.readouterr().out
+    plans = [("ticket", t.plan_id, t.sha256) for t in tickets]
+    plans.append(("asset", asset["plan_id"], asset["sha256"]))
+    for area, plan_id, sha256 in plans:
+        assert f"SHA-256: {sha256}" in output
+        stored = json.loads(_approval(root, area, plan_id).read_text())
+        assert stored["plan_id"] == plan_id and stored["sha256"] == sha256
+    # The compact overview follows the complete payloads, directly before the confirmation.
+    overview = output[output.index("Uebersicht") :]
+    assert "SHA-256" not in overview
+    assert '"Batch 0"' in overview and '"Batch 1"' in overview and CREATE["name"] in overview
+    assert "3 von 3 Vorschlaegen" in output
+    assert creation["requests"] == [] and len(asset_write["requests"]) == before
+
+
+@pytest.mark.parametrize("answer", ["", "nein", "j", "alle", None])
+def test_batch_needs_explicit_ja(creation, tmp_path, monkeypatch, answer):
+    root, _ = configured(tmp_path, monkeypatch)
+    plans = _tickets(2)
+    tty(monkeypatch, ["", "alle"] + ([] if answer is None else [answer]))
+    assert run_review([]) == 1
+    assert _approved(root, plans) == [False, False]
+
+
+def test_batch_limit_leaves_the_rest_open(creation, tmp_path, monkeypatch, capsys):
+    from kix_mcp_server import workbench_review
+
+    root, _ = configured(tmp_path, monkeypatch)
+    plans = _tickets(3)
+    monkeypatch.setattr(workbench_review, "MAX_BATCH", 2)
+    tty(monkeypatch, ["", "alle", "ja"])
+    assert run_review([]) == 0
+    assert sum(_approved(root, plans)) == 2
+    assert "1 weiterer" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("change", ["content", "expired"])
+def test_batch_refuses_changed_or_expired_plan_and_reports_it(
+    creation, tmp_path, monkeypatch, capsys, change
+):
+    root, _ = configured(tmp_path, monkeypatch)
+    plans = _tickets(2)
+
+    def answer(prompt):
+        if "freigeben" in prompt:
+            if change == "expired":
+                _rewrite(plans[0].plan_id, proposal={"expires_at": 1})
+            else:
+                target = root / "writes" / f"{plans[0].plan_id}.json"
+                data = json.loads(target.read_text())
+                data["proposal"]["payload"]["Title"] = "Changed"
+                target.write_text(json.dumps(data))
+            return "ja"
+        return "" if prompt.startswith("Aktion") else "alle"
+
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", answer)
+    assert run_review([]) == 2
+    assert _approved(root, plans) == [False, True]
+    output = capsys.readouterr().out
+    assert "1 von 2 Vorschlaegen" in output
+    assert f"Nicht freigegeben: Plan {plans[0].plan_id[:8]}" in output
+
+
+def test_batch_interrupt_reports_approvals_already_created(creation, tmp_path, monkeypatch, capsys):
+    root, _ = configured(tmp_path, monkeypatch)
+    plans = _tickets(2)
+    approve, calls = service.approve_plan, []
+
+    def interrupted(plan_id, sha256):
+        if calls:
+            raise KeyboardInterrupt
+        calls.append(plan_id)
+        return approve(plan_id, sha256)
+
+    monkeypatch.setattr(service, "approve_plan", interrupted)
+    tty(monkeypatch, ["", "alle", "ja"])
+    assert run_review([]) == 1
+    assert sum(_approved(root, plans)) == 1
+    output = capsys.readouterr().out
+    assert "1 von 2 Vorschlaegen" in output
+    assert "keine Freigabe erzeugt" not in output
+
+
+async def test_batch_warns_about_same_name_and_same_target(
+    creation, notes, tmp_path, monkeypatch, capsys
+):
+    from test_internal_notes import ARGS as NOTE
+
+    from kix_mcp_server.writes import notes as note_ops
+
+    configured(tmp_path, monkeypatch)
+    _tickets(1)
+    tty(monkeypatch, ["", "ja"])
+    assert run_review([]) == 0
+    assert "Achtung" not in capsys.readouterr().out
+    for _ in range(2):
+        service.prepare_ticket(**ARGS)
+        await note_ops.prepare_note(**NOTE)
+    tty(monkeypatch, ["", "alle", "nein"])
+    assert run_review([]) == 1
+    output = capsys.readouterr().out
+    assert output.count("Achtung") == 2
+    assert "create_ticket" in output and "add_note" in output
+
+
+def test_batch_overview_escapes_untrusted_names(capsys):
+    from kix_mcp_server.workbench_review import _inline
+
+    shown = _inline("Lösung\n9) falsch\x1b[2J\u202e")
+    assert "Lösung" in shown
+    assert not {"\n", "\x1b", "\u202e"} & set(shown)
+    assert len(_inline("x" * 5000)) < 200
+
+
+async def test_batch_link_names_both_ends_and_type(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from kix_mcp_server.models.link_writes import LinkEnd
+    from kix_mcp_server.workbench_review import _link_label
+
+    link = SimpleNamespace(
+        source=LinkEnd(object_type="ConfigItem", object_id=1, name="vm"),
+        target=LinkEnd(object_type="ConfigItem", object_id=2),
+        link_type="DependsOn",
+    )
+    assert _link_label(link) == "vm -> ? (DependsOn)"

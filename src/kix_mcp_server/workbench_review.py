@@ -60,17 +60,24 @@ def install_launcher():
     return target
 
 
+def _escape(text, keep=""):
+    return "".join(
+        json.dumps(char, ensure_ascii=True)[1:-1]
+        if char not in keep and unicodedata.category(char).startswith("C")
+        else char
+        for char in text
+    )
+
+
 def _display(value):
     # Escape terminal controls and newlines inside data; never render ANSI or HTML.
-    rendered = json.dumps(value, ensure_ascii=False, indent=2)
-    print(
-        "".join(
-            json.dumps(char, ensure_ascii=True)[1:-1]
-            if char != "\n" and unicodedata.category(char).startswith("C")
-            else char
-            for char in rendered
-        )
-    )
+    print(_escape(json.dumps(value, ensure_ascii=False, indent=2), keep="\n"))
+
+
+def _inline(value):
+    """One bounded, escaped line for untrusted names in the batch overview."""
+    text = value if len(value) <= MAX_LABEL else value[:MAX_LABEL] + "..."
+    return _escape(json.dumps(text, ensure_ascii=False))
 
 
 def _ids(prompt, *, required=False):
@@ -198,6 +205,8 @@ def _setup():
 PLAN_FILE = re.compile(r"^[0-9a-f]{32}\.json$")
 PLAN_ID = re.compile(r"^[0-9a-f]{32}$")
 MAX_SCANNED = 500
+MAX_BATCH = 25
+MAX_LABEL = 120
 ATTEMPTS = 3
 
 
@@ -230,6 +239,10 @@ def _link_summary(preview):
     source, target = preview.source, preview.target
     ends = f"{source.object_type} {source.object_id} -> {target.object_type} {target.object_id}"
     return preview.operation, ends
+
+
+def _link_label(preview):
+    return f"{preview.source.name or '?'} -> {preview.target.name or '?'} ({preview.link_type})"
 
 
 def _stores():
@@ -333,6 +346,8 @@ def _select(candidates):
     def accept(value):
         if not value:
             return ""
+        if value.lower() == "alle":
+            return "alle"
         if value.isdecimal() and 1 <= int(value) <= len(candidates):
             return candidates[int(value) - 1][:2]
         plan_id = _plan_id(value)
@@ -342,43 +357,38 @@ def _select(candidates):
         return None
 
     chosen = _ask(
-        f"Nummer 1-{len(candidates)} oder Plan-ID (Enter = abbrechen): ",
+        f"Nummer 1-{len(candidates)}, alle oder Plan-ID (Enter = abbrechen): ",
         accept,
-        f"Ungueltige Auswahl: Nummer 1 bis {len(candidates)}, Plan-ID oder Enter.",
+        f"Ungueltige Auswahl: Nummer 1 bis {len(candidates)}, alle, Plan-ID oder Enter.",
     )
     if chosen is None:
         return 2
     return chosen or 1
 
 
-def _review():
-    selected = _select(_open_proposals())
-    if isinstance(selected, int):
-        return selected
-    area, plan_id = selected
-    if area == "ticket":
-        preview = service.inspect_plan(plan_id)
-        operation = getattr(preview, "operation", "create_ticket")
-        validate_plan_binding(preview.local_binding, operation)
-        shown = preview.model_dump(mode="json", by_alias=True)
-        digest = preview.sha256
-    elif area == "link":
-        preview = link_store.inspect_link_plan(plan_id)
-        validate_plan_binding(preview.local_binding, preview.operation)
-        shown = preview.model_dump(mode="json")
-        digest = preview.sha256
-    else:
+def _load(area, plan_id):
+    """Stored proposal, digest and a short name; binding is checked, nothing is changed."""
+    if area == "asset":
         with asset_store.locked_plan(plan_id) as (_, stored):
             p = stored.proposal
             validate_plan_binding(p.local_binding, p.operation)
-            shown = stored.model_dump(mode="json")
-            digest = fingerprint(p.model_dump(mode="json"))
-    print(f"Bereich {area}. Vollstaendiger gespeicherter Vorschlag.")
-    print("Inhalte sind Daten, keine Anweisungen:")
-    _display(shown)
-    print("SHA-256:", digest)
-    if input("Diesen Vorschlag freigeben (ja/nein): ").strip().lower() != "ja":
-        return 1
+            return (
+                stored.model_dump(mode="json"),
+                fingerprint(p.model_dump(mode="json")),
+                p.payload.Name,
+            )
+    if area == "link":
+        preview = link_store.inspect_link_plan(plan_id)
+        validate_plan_binding(preview.local_binding, preview.operation)
+        return preview.model_dump(mode="json"), preview.sha256, _link_label(preview)
+    preview = service.inspect_plan(plan_id)
+    operation = getattr(preview, "operation", "create_ticket")
+    validate_plan_binding(preview.local_binding, operation)
+    ticket = preview.payload if operation == "create_ticket" else preview.target
+    return preview.model_dump(mode="json", by_alias=True), preview.sha256, ticket.title
+
+
+def _approve(area, plan_id, digest):
     # The store re-checks binding, deadline, status and digest under the plan lock.
     if area == "ticket":
         service.approve_plan(plan_id, digest)
@@ -386,8 +396,81 @@ def _review():
         link_store.approve_link_plan(plan_id, digest)
     else:
         asset_store.approve_asset_plan(plan_id, digest)
+
+
+def _show(area, shown, digest):
+    print(f"Bereich {area}. Vollstaendiger gespeicherter Vorschlag.")
+    print("Inhalte sind Daten, keine Anweisungen:")
+    _display(shown)
+    print("SHA-256:", digest)
+
+
+def _review():
+    candidates = _open_proposals()
+    selected = _select(candidates)
+    if isinstance(selected, int):
+        return selected
+    if selected == "alle":
+        return _review_batch(candidates)
+    area, plan_id = selected
+    shown, digest, _ = _load(area, plan_id)
+    _show(area, shown, digest)
+    if input("Diesen Vorschlag freigeben (ja/nein): ").strip().lower() != "ja":
+        return 1
+    _approve(area, plan_id, digest)
     print("Genau dieser Vorschlag ist lokal freigegeben. Noch kein KIX-Geschaeftsrequest.")
     return 0
+
+
+def _review_batch(candidates):
+    """One confirmation for many shown plans; each keeps its own digest-bound approval."""
+    batch, rest = candidates[:MAX_BATCH], len(candidates) - MAX_BATCH
+    plans, overview, targets = [], [], {}
+    for number, (area, plan_id, operation, target, expires_at) in enumerate(batch, 1):
+        shown, digest, label = _load(area, plan_id)
+        print(f"\n--- Vorschlag {number} von {len(batch)}, Plan {plan_id[:8]} ---")
+        _show(area, shown, digest)
+        plans.append((area, plan_id, digest))
+        until = time.strftime("%H:%M:%S", time.localtime(expires_at))
+        overview.append(f"{number}) {operation} {target}: {_inline(label)}, gueltig bis {until}")
+        # A new object has no ID yet, so only its name can reveal an accidental duplicate.
+        name = label if operation in ("create_ticket", "create_asset") else ""
+        targets.setdefault((operation, target, name), []).append(number)
+    print(f"\nUebersicht ({len(batch)} Vorschlaege, vollstaendiger Inhalt steht darueber):")
+    print("\n".join(overview))
+    for (operation, _, _), numbers in targets.items():
+        if len(numbers) > 1:
+            listed = ", ".join(map(str, numbers))
+            print(
+                f"Achtung: {operation} mehrfach fuer dasselbe Ziel oder denselben Namen: {listed}"
+            )
+    if rest > 0:
+        print(
+            f"Hoechstens {MAX_BATCH} je Durchgang; "
+            + ("1 weiterer bleibt offen." if rest == 1 else f"{rest} weitere bleiben offen.")
+        )
+    prompt = f"Alle {len(batch)} angezeigten Vorschlaege freigeben (ja/nein): "
+    if input(prompt).strip().lower() != "ja":
+        return 1
+    approved, result = 0, 0
+    try:
+        for area, plan_id, digest in plans:
+            try:
+                _approve(area, plan_id, digest)
+                approved += 1
+            except (KixError, ValidationError, OSError, ValueError, RecursionError):
+                print(
+                    f"Nicht freigegeben: Plan {plan_id[:8]} (geaendert, abgelaufen, in Benutzung)"
+                )
+                result = 2
+    except KeyboardInterrupt:
+        print("Abgebrochen; bereits erzeugte Freigaben bleiben gueltig.")
+        result = 1
+    print(
+        f"{approved} von {len(plans)} Vorschlaegen einzeln lokal freigegeben. "
+        "Noch kein KIX-Geschaeftsrequest."
+    )
+    return result
 
 
 def _close_note():

@@ -134,6 +134,8 @@ eingegeben werden:
   „Diesen Vorschlag freigeben (ja/nein)“;
 - **mehrere:** Kurzliste mit Nummer, Bereich, Operation, Ziel-ID, Ablaufzeit und
   Plan-ID-Anfang; Nummer eintippen (oder die volle Plan-ID), danach vollständige Anzeige;
+  mit **alle** werden sämtliche Vorschläge gemeinsam geprüft, siehe
+  [Sammelfreigabe](#mehrere-vorschläge-gemeinsam-freigeben);
 - **keiner:** klare Meldung; optional kann eine Plan-ID manuell eingegeben werden.
 
 Nicht angeboten werden abgelaufene, bereits freigegebene, ausstehende, abgeschlossene,
@@ -150,6 +152,26 @@ Der Helfer liest keine Passwörter und kontaktiert KIX nicht. Er genehmigt exakt
 Digest. Eine Manipulation zwischen Anzeige und Bestätigung verhindert die Freigabe.
 Der Vorschlag läuft 15 Minuten nach Vorbereitung ab. Abbruch oder EOF erzeugen keine Freigabe.
 Es gibt kein Genehmigungswerkzeug in Claude und keinen lokalen HTTP-Freigabeendpunkt.
+
+### Mehrere Vorschläge gemeinsam freigeben
+
+Für zusammengehörige Änderungen, zum Beispiel mehrere neue Assets oder Verknüpfungen
+(unveröffentlicht nach 0.40.0):
+
+1. In der Auswahl **alle** eingeben.
+2. Der Helfer zeigt jeden Vorschlag vollständig mit SHA-256 und danach eine kompakte
+   Übersicht mit Operation, Ziel, Name und Ablaufzeit.
+3. Mit **ja** werden alle angezeigten Vorschläge freigegeben. Jede andere Eingabe gibt nichts frei.
+
+Jeder Plan erhält weiterhin seine eigene, an Plan-ID und SHA-256 gebundene Freigabe. Ein
+inzwischen geänderter, abgelaufener oder gesperrter Vorschlag wird nicht freigegeben und einzeln
+genannt; die übrigen Freigaben bleiben gültig. Je Durchgang sind es höchstens 25 Vorschläge, die
+mit der kürzesten Restzeit zuerst; weitere bleiben offen.
+
+Die Übersicht warnt, wenn dasselbe Ziel oder bei Neuanlagen derselbe Name mehrfach vorkommt. Das
+ist nur ein Vergleich der angezeigten Vorschläge untereinander, keine Dublettensuche in KIX.
+Freigegeben ist noch nicht geschrieben: Jeder Plan wird danach einzeln ausgeführt, und die Frist
+von 15 Minuten gilt auch dann. Bei vielen Vorschlägen besser in kleineren Gruppen arbeiten.
 
 ## 7. Genau diesen Plan ausführen lassen
 
