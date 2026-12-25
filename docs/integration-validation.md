@@ -454,3 +454,25 @@ Ziel-Liste für Prioritäten.
 - Nicht geprüft: Queue, Typ, Besitzer, Verantwortlicher, mehrere Felder in einem Plan,
   Benachrichtigungen. Objektkennungen werden wie in den übrigen Einträgen nicht aufgeführt.
 
+
+## Bestandsübernahme Teil 1 und Sammelfreigabe live (25.12.2026, unveröffentlicht)
+
+Testsystem wie oben, Claude Desktop unter macOS mit Testpaket 0.40.3 vom Stand auf main,
+Schreibrichtlinie aus einem Betreiberprofil mit `create_asset`, zehn Feldern der Klasse Computer
+und dem Verknüpfungstyp `DependsOn`.
+
+- 19 Assets (5 physische Geräte, 14 VMs und Container) mit `kix_prepare_asset` vorbereitet, im
+  Helfer mit **alle** und einem **ja** freigegeben, mit `kix_create_asset` einzeln ausgeführt:
+  19 von 19 bestätigt, `replayed false`.
+- 14 Verknüpfungen Asset–Asset (VM hängt vom Host ab) auf demselben Weg: 14 von 14 bestätigt.
+- Rücklesen mit `kix_list_assets` und `kix_list_asset_relations`: alle Assets vorhanden, jede VM
+  am richtigen Host, alle Gegenstücke aufgelöst. Damit ist auch das Lesen von Asset-Beziehungen
+  live mit mehreren Verknüpfungen belegt.
+- Die Frist von 15 Minuten je Plan reichte für beide Gruppen.
+- Befunde für Anwender: Die Klasse Computer verlangt ein Datum der Erstnutzung; für VMs ohne
+  bekanntes Datum braucht es eine Betreiberentscheidung samt Hinweis im Asset. IP-Adressen liegen
+  in einer wiederholten Gruppe, die der Server nicht schreibt; sie stehen vorerst in der
+  Beschreibung. Bei einem Betreiberprofil muss zusätzlich der Funktionsschalter im
+  Erweiterungsdialog an sein.
+- Nicht geprüft: Dienste als eigene Assets, Sammelfreigabe mit Tickets, gemischte Gruppen,
+  geänderte oder abgelaufene Vorschläge in einer Live-Gruppe.

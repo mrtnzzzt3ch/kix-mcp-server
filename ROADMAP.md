@@ -67,6 +67,8 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    Testsystem übernehmen. Allgemeines Szenario im Sinne der
    [Produktgrenze](docs/project-boundaries.md), keine Produktvorgabe; konkrete Daten und
    Anwenderdetails bleiben außerhalb des Repos, hier steht nur ein bereinigter Nachweis.
+   - [x] Teil 1 (25.12.2026): Hosts, VMs und ihre Zuordnung übernommen und zurückgelesen.
+   - [ ] Teil 2: Dienste als eigene Assets, verknüpft mit ihrer VM.
    - [ ] Abgenommen, wenn in KIX sichtbar ist, welche VM auf welchem Host läuft und welcher
      Dienst daran hängt.
    - [ ] Anleitung für andere Anwender mit erfundenem Beispielbestand.
@@ -88,7 +90,8 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
      weiter eine eigene, an Plan-ID und SHA-256 gebundene Freigabe. Obergrenze je Lauf, keine
      MCP-/HTTP-Freigabe. Implementiert und synthetisch getestet
      ([Bedienung](docs/writer-package.md#mehrere-vorschläge-gemeinsam-freigeben)).
-   - [ ] 6b live auf dem Testsystem, zusammen mit Schritt 5.
+   - [x] 6b live auf dem Testsystem (25.12.2026): 19 Assets und 14 Verknüpfungen in zwei Gruppen
+     ([Nachweis](docs/integration-validation.md#bestandsübernahme-teil-1-und-sammelfreigabe-live-25122026-unveröffentlicht)).
    - [ ] 6c Stapel-Vorbereitung: mehrere Assets (anlegen und ändern) aus einer lokalen
      Eingabedatei vorbereiten, auf dem [quellenneutralen Assetpfad](docs/source-neutrality.md),
      nicht auf dem Legacy-Intake.
