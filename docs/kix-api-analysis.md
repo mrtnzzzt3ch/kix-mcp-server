@@ -1086,3 +1086,26 @@ an), ob ein Besitzerwechsel die Sperre unverändert lässt, welche Benachrichtig
 tatsächlich versendet werden und mehrere Felder in einem PATCH. In welcher Form die
 Priorität geliefert wurde, ist nicht protokolliert. Bedienung und Testablauf:
 [Ticketfelder ändern](ticket-field-changes.md).
+
+## Verweisfelder und Gruppen in Assets
+
+Quellenbasis: `kix-service-software/kix-backend`, Commit
+`b048c26e3e569bcbecd35b221663ff79c83506ef`, gelesen am 25.12.2026. Keine neuen Routen: gelesen
+wird `GET /cmdb/configitems/{id}`, geschrieben über die bestehenden Asset-POSTs.
+
+- `ITSMConfigItem/XML/Type/CIClassReference.pm`: Wert ist die numerische ConfigItemID. Das Modul
+  hat kein `ValidateValue` und keine Wertaufbereitung; Existenz und Klasse prüft daher der Client.
+- `Event/CIClassReference_RefreshLinks.pm`: Verweise erzeugen automatisch Verknüpfungen nach
+  `ReferencedCIClassLinkType` und `ReferencedCIClassLinkDirection` (`Reverse`: Zielasset ist
+  Quelle). Bei einer neuen Version werden Verknüpfungen dieses Typs zum alten Ziel gelöscht.
+- CMDB-`Common.pm` (`ConvertDataToInternal`/`ConvertDataToExternal`): Ein Attribut mit `Sub` ist
+  ein Hash, sein eigener Wert steht unter dem gleichen Schlüssel. CountMax 1 liefert einen Hash,
+  CountMax größer 1 eine Liste.
+- `MaxLength` kann in Definitionen als Zahl, Zeichenkette oder leer vorkommen.
+
+**Live gelesen am 25.12.2026** (KIX 18): Standardklassen Computer, Hardware, Location, Building,
+Room, Network, Software mit den genannten Feldarten. Die Klasse Service scheiterte bis dahin an der
+Längenangabe; welche Form sie dort hat, ist nicht protokolliert.
+
+**Nicht live verifiziert:** Schreiben und Rücklesen von Verweisen und Gruppen, die automatisch
+angelegten Verknüpfungen und das Lesen der Klasse Service mit der Korrektur.
