@@ -68,7 +68,12 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    [Produktgrenze](docs/project-boundaries.md), keine Produktvorgabe; konkrete Daten und
    Anwenderdetails bleiben außerhalb des Repos, hier steht nur ein bereinigter Nachweis.
    - [x] Teil 1 (25.12.2026): Hosts, VMs und ihre Zuordnung übernommen und zurückgelesen.
-   - [ ] Teil 2: Dienste als eigene Assets, verknüpft mit ihrer VM.
+   - [x] Vorarbeit: Verweisfelder (Standort, Netz, Software) und Gruppen mit Unterfeldern
+     (Netzwerkanschluss, Netzadresse, Produktversion) schreiben, synthetisch getestet
+     ([Bedienung](docs/asset-references-and-groups.md)); unveröffentlicht nach 0.40.0.
+   - [ ] Vorarbeit live auf dem Testsystem prüfen, auch die automatischen Verknüpfungen.
+   - [ ] Teil 2: Standorte, Räume und Netze, danach Hardware, Software und Dienste als eigene
+     Assets, verknüpft mit ihrer VM.
    - [ ] Abgenommen, wenn in KIX sichtbar ist, welche VM auf welchem Host läuft und welcher
      Dienst daran hängt.
    - [ ] Anleitung für andere Anwender mit erfundenem Beispielbestand.

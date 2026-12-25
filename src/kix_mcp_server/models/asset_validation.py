@@ -6,20 +6,29 @@ from pydantic import ConfigDict, Field
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.asset_choices import CatalogSelection, choice_id
-from kix_mcp_server.models.asset_contact_writes import (
-    ContactSelection,
-    ContactSelections,
-    contact_ids,
-)
+from kix_mcp_server.models.asset_contact_writes import ContactSelection, ContactSelections
+from kix_mcp_server.models.asset_references import AssetSelection, AssetSelections
 from kix_mcp_server.models.asset_schema import (
+    REFERENCES,
     build_data,
     canonical,
     flat_data,
+    row_problem,
     validate_paths,
     validate_value,
 )
 from kix_mcp_server.models.asset_writes import AssetVersionPayload
 from kix_mcp_server.models.base import StrictModel
+
+# Typed argument per reference type: single model/key and complete-list model/key.
+SELECTIONS = {
+    "Contact": ((ContactSelection, "contact_id"), (ContactSelections, "contact_ids")),
+    "CIClassReference": ((AssetSelection, "asset_id"), (AssetSelections, "asset_ids")),
+}
+
+
+def typed_argument(field):
+    return SELECTIONS[field.input_type][field.maximum > 1]
 
 
 class AssetIssue(StrictModel):
@@ -106,32 +115,20 @@ def assess_version(schema, paths, *, old, attributes, name, deployment_state_id,
                 value = selection.catalog_item_id
                 if path in old and old[path] != "" and choice_id(old[path]) == value:
                     value = old[path]
-            elif allowed[path].input_type == "Contact":
-                if allowed[path].maximum > 1:
-                    contact = (
-                        value
-                        if isinstance(value, ContactSelections)
-                        else ContactSelections.model_validate(value)
-                    )
-                    value = list(contact.contact_ids)
-                else:
-                    contact = (
-                        value
-                        if isinstance(value, ContactSelection)
-                        else ContactSelection.model_validate(value)
-                    )
-                    value = contact.contact_id
-                if contact_ids(old.get(path)) == contact_ids(value):
+            elif allowed[path].input_type in SELECTIONS:
+                model, key = typed_argument(allowed[path])
+                chosen = value if isinstance(value, model) else model.model_validate(value)
+                value = getattr(chosen, key)
+                same = REFERENCES[allowed[path].input_type][1]
+                if same(old.get(path)) == same(value):
                     value = old[path]
             values[path] = validate_value(allowed[path], value)
         except (KixError, ValueError) as error:
             message = (
                 str(error)
                 if isinstance(error, KixError)
-                else "A typed contact_ids selection is required."
-                if allowed[path].input_type == "Contact" and allowed[path].maximum > 1
-                else "A typed contact_id selection is required."
-                if allowed[path].input_type == "Contact"
+                else f"A typed {typed_argument(allowed[path])[1]} selection is required."
+                if allowed[path].input_type in SELECTIONS
                 else "A typed catalog_item_id selection is required."
             )
             issues.append(issue("invalid_value", path, message))
@@ -156,6 +153,9 @@ def assess_version(schema, paths, *, old, attributes, name, deployment_state_id,
                 issues.append(
                     issue("missing_required", f.path, "Required simple asset field is missing.")
                 )
+    problem = row_problem(values, schema)
+    if problem is not None:
+        issues.append(issue("missing_required", *problem))
     if issues:
         return issues, None
     data = build_data(values, schema)

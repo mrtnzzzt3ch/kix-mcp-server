@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "kix-mcp-server",
   "display_name": "KIX",
-  "version": "0.40.3",
+  "version": "0.40.4",
   "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
   "author": {
     "name": "kix-mcp-server contributors"
@@ -61,6 +61,7 @@
         "KIX_PACKAGE_ASSET_READER_CHOICES": "${user_config.asset_reader_choices}",
         "KIX_PACKAGE_ASSET_CHOICE_FIELDS": "${user_config.asset_choice_fields}",
         "KIX_PACKAGE_ASSET_CONTACT_FIELDS": "${user_config.asset_contact_fields}",
+        "KIX_PACKAGE_ASSET_REFERENCE_FIELDS": "${user_config.asset_reference_fields}",
         "KIX_PACKAGE_CREATE_LINK": "${user_config.create_link}",
         "KIX_PACKAGE_REMOVE_LINK": "${user_config.remove_link}",
         "KIX_PACKAGE_LINK_TYPES": "${user_config.link_types}"
@@ -352,6 +353,13 @@
       "type": "string",
       "title": "Kontakte in Assets schreibend freigeben",
       "description": "JSON: Klassen-ID → Feldpfad → {contact_ids}, z. B. {\"4\":{\"SectionGeneral.AssignedContact\":{\"contact_ids\":[12,15]}}}. Pfad zusätzlich bei den Asset-Schreibfeldern eintragen. Nicht zusammen mit einem CMDB-Profil.",
+      "default": "",
+      "required": false
+    },
+    "asset_reference_fields": {
+      "type": "string",
+      "title": "Verweise auf andere Assets schreibend freigeben",
+      "description": "JSON: Klassen-ID → Feldpfad → {class_ids}, z. B. {\"4\":{\"SectionGeneral.Location\":{\"class_ids\":[6,7,8]}}}. class_ids sind die erlaubten Klassen der Ziel-Assets. Pfad zusätzlich bei den Asset-Schreibfeldern eintragen. KIX legt dazu selbst Verknüpfungen an. Nicht zusammen mit einem CMDB-Profil.",
       "default": "",
       "required": false
     }

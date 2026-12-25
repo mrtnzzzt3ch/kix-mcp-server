@@ -15,7 +15,7 @@ from pydantic import HttpUrl, TypeAdapter, ValidationError
 
 from kix_mcp_server import workbench_config as config
 from kix_mcp_server.api.errors import KixError
-from kix_mcp_server.asset_config import validate_profiles
+from kix_mcp_server.asset_config import validate_write_profiles
 from kix_mcp_server.config import KixSettings
 from kix_mcp_server.local_files import reject_symlinks, save_journal, secure_directory
 from kix_mcp_server.models.asset_schema import fingerprint
@@ -119,7 +119,7 @@ def _paths(class_id):
             value.strip() for value in input("Freigegebene Feldpfade (Komma): ").split(",")
         )
         try:
-            validate_profiles({str(class_id): paths})
+            validate_write_profiles({str(class_id): paths})
             return paths
         except ValueError:
             print("Eindeutige erlaubte Feldpfade pruefen; keine Wildcards oder leeren Pfade.")

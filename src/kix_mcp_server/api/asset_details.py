@@ -5,7 +5,13 @@ from kix_mcp_server.api.asset_contact_refs import ContactReferenceMixin
 from kix_mcp_server.api.assets import AssetClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.api.http import request_json
-from kix_mcp_server.models.asset_schema import canonical, parse_schema, writable_contacts
+from kix_mcp_server.models.asset_schema import (
+    canonical,
+    parse_schema,
+    writable_contacts,
+    writable_groups,
+    writable_references,
+)
 
 DEFINITION_FIELDS = ",".join(
     "ConfigItemClassDefinition." + key
@@ -15,7 +21,10 @@ DEFINITION_FIELDS = ",".join(
 
 class AssetDetailClient(AssetClient, ChoiceCatalogMixin, ContactReferenceMixin):
     def _writer_view(self, schema):
-        return writable_contacts(schema, getattr(self._settings, "asset_contact_fields", {}))
+        policy = getattr(self._settings, "asset_fields", {}).get(str(schema.class_id), ())
+        schema = writable_groups(schema, policy)
+        schema = writable_contacts(schema, getattr(self._settings, "asset_contact_fields", {}))
+        return writable_references(schema, getattr(self._settings, "asset_reference_fields", {}))
 
     async def get_schema(self, class_id: int):
         if type(class_id) is not int or class_id < 1:
