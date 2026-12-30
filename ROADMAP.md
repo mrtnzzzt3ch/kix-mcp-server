@@ -73,7 +73,7 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
      ([Bedienung](docs/asset-references-and-groups.md)); unveröffentlicht nach 0.40.0.
    - [x] Vorarbeit live auf dem Testsystem (30.12.2026): Verweis, automatische Verknüpfung und
      Netzadresse ([Nachweis](docs/integration-validation.md#verweise-und-gruppen-in-assets-live-30122026-unveröffentlicht)).
-   - [ ] Netzwerkanschluss (Gruppe mit Auswahl- und Verweisfeld) live prüfen.
+   - [x] Netzwerkanschluss (Gruppe mit Auswahl- und Verweisfeld) live geprüft (30.12.2026).
    - [ ] Helfer: ungeklärte Asset-Anlagen nach Betreiberbefund abschließen, wie bisher nur Notizen;
      sonst sperrt eine abgelehnte Anlage die ganze Klasse.
    - [ ] Teil 2: Standorte, Räume und Netze, danach Hardware, Software und Dienste als eigene

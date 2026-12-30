@@ -1108,11 +1108,11 @@ Room, Network, Software mit den genannten Feldarten. Die Klasse Service scheiter
 Längenangabe; welche Form sie dort hat, ist nicht protokolliert.
 
 **Live geschrieben am 30.12.2026** (KIX 18): einzelner Verweis (`Location`, `Reverse`) beim Anlegen
-und Ändern, automatische Verknüpfung samt Austausch, eine Gruppenzeile mit mehrwertigem Unterfeld.
+und Ändern, automatische Verknüpfung samt Austausch, Gruppenzeilen mit mehrwertigem Unterfeld,
+Auswahl- und Verweisfeld (`ConnectedTo`, ohne `Reverse`).
 Die Klasse Service ist mit der Korrektur lesbar.
 
 `Base::Asset` wirkt je Klasse: `_CheckBasePermission` (`Operation/V1/Common.pm`, gleicher Commit)
 prüft bei POST die `ClassID` der Anfrage vor der Ausführung und antwortet sonst mit 403.
 
-**Nicht live verifiziert:** mehrwertige Verweise, Gruppenzeilen mit Auswahl- oder Verweisfeld,
-mehrere Zeilen und das Löschen von Hand angelegter Verknüpfungen gleichen Typs.
+**Nicht live verifiziert:** mehrwertige Verweise, mehrere Zeilen und das Löschen von Hand angelegter Verknüpfungen gleichen Typs.

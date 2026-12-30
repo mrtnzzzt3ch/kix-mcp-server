@@ -490,11 +490,13 @@ Ausschließlich eigens angelegte Test-Assets.
   `Includes` vom Raum zum Computer, wie in der Vorschau unter `automatic_link` angegeben.
 - Verweis auf den zweiten Raum geändert: neue Verknüpfung zum zweiten Raum, die alte war gelöscht;
   von allen drei Assets aus zurückgelesen.
+- Netzwerkanschluss an diesem Computer ergänzt: eine Zeile `NIC#1` mit Name, Auswahlfeld
+  `IPoverDHCP`, einer IP-Adresse und Verweis auf das Netz. Bestätigt samt Rückprüfung; KIX erzeugte
+  `ConnectedTo` vom Computer zum Netz, die Standortverknüpfung blieb erhalten.
 - `kix_get_asset_schema` für die Klasse Service gelingt mit der Korrektur der Längenangabe.
 - Befund Rechte: Ein erster Versuch in der Klasse Building wurde beim Anlegen abgelehnt; es entstand
   kein sichtbares Asset. Nach Ergänzung von `Base::Asset` (CREATE, READ, UPDATE) für alle Klassen
   gelangen die Anlagen in Room und Network. Die Vorbereitung hatte das fehlende Recht nicht gezeigt.
 - Befund Produkt: Der abgelehnte Versuch bleibt lokal als ungeklärt gesperrt und blockiert weitere
   Anlagen in Building. Der Helfer kann bisher nur Notizen abschließen, keine Assets.
-- Nicht geprüft: mehrwertige Verweise, Gruppenzeilen mit Auswahl- oder Verweisfeld (zum Beispiel
-  Netzwerkanschluss), mehrere Zeilen, das Löschen von Hand angelegter Verknüpfungen gleichen Typs.
+- Nicht geprüft: mehrwertige Verweise, mehrere Zeilen oder IP-Adressen je Anschluss, das Löschen von Hand angelegter Verknüpfungen gleichen Typs.
