@@ -106,7 +106,7 @@ async def test_resolution_boundaries(notes, tmp_path, monkeypatch, change):
 @pytest.mark.parametrize("decision", ["ja", "nein", None])
 async def test_terminal_closure(notes, tmp_path, monkeypatch, decision, capsys):
     p = await pending(notes, tmp_path, monkeypatch)
-    answers = ["3", p.plan_id, EVIDENCE]
+    answers = ["3", EVIDENCE]
     if decision:
         answers.append(decision)
     tty(monkeypatch, answers)
@@ -140,7 +140,7 @@ async def test_wrong_target_or_operation(notes, tmp_path, monkeypatch, kind):
 
 async def test_terminal_tampering_after_display_blocks_closure(notes, tmp_path, monkeypatch):
     p = await pending(notes, tmp_path, monkeypatch)
-    iterator = iter(["3", p.plan_id, EVIDENCE, "ja"])
+    iterator = iter(["3", EVIDENCE, "ja"])
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
 
     def answer(prompt):

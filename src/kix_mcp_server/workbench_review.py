@@ -21,7 +21,13 @@ from kix_mcp_server.local_files import reject_symlinks, save_journal, secure_dir
 from kix_mcp_server.models.asset_schema import fingerprint
 from kix_mcp_server.models.workbench import WorkbenchProfile
 from kix_mcp_server.write_storage import validate_plan_binding
-from kix_mcp_server.writes import asset_store, link_store, service
+from kix_mcp_server.writes import (
+    asset_resolution,
+    asset_store,
+    link_store,
+    note_resolution,
+    service,
+)
 
 OPERATIONS = ("create_ticket", "add_note", "set_state", "create_asset", "update_asset")
 
@@ -473,15 +479,85 @@ def _review_batch(candidates):
     return result
 
 
-def _close_note():
-    from kix_mcp_server.writes.note_resolution import close_not_written, inspect_pending_note
+def _unresolved():
+    """Offline discovery of notes and asset creates with an unknown outcome."""
+    found, unreadable = [], 0
+    for area, folder in _stores()[:2]:
+        if not folder.is_dir() or folder.is_symlink():
+            continue
+        for name in sorted(entry.name for entry in folder.iterdir()):
+            if not PLAN_FILE.match(name):
+                continue
+            plan_id = name[:-5]
+            try:
+                if area == "asset":
+                    stored = asset_resolution.unresolved(plan_id)
+                    if stored is not None:
+                        found.append((area, plan_id, *_asset_summary(stored.proposal)))
+                elif service.inspect_plan(plan_id).state == "pending":
+                    preview = note_resolution.inspect_pending_note(plan_id)
+                    found.append((area, plan_id, *_ticket_summary(preview)))
+            except (KixError, ValidationError, OSError, ValueError, RecursionError):
+                unreadable += 1
+    if unreadable:
+        print(
+            f"Uebersprungen: {unreadable}. Hier nicht abschliessbar (Aenderung, andere "
+            "Bindung oder geaendertes Profil), nicht lesbar oder in Benutzung."
+        )
+    return sorted(found)
 
-    plan_id = input("Plan-ID der ausstehenden Notiz: ").strip()
-    preview = inspect_pending_note(plan_id)
+
+def _select_unresolved():
+    candidates = _unresolved()
+    if len(candidates) == 1:
+        print("Ein ungeklaerter Vorgang gefunden.")
+        return candidates[0][:2]
+    if candidates:
+        print("Ungeklaerte Vorgaenge (vollstaendige Anzeige folgt nach Auswahl):")
+        for number, (area, plan_id, operation, target) in enumerate(candidates, 1):
+            print(f"{number}) {area} {operation} {target}, Plan {plan_id[:8]}")
+    else:
+        print("Kein ungeklaerter Vorgang gefunden, der hier abgeschlossen werden kann.")
+
+    def accept(value):
+        if not value:
+            return ""
+        if value.isdecimal() and 1 <= int(value) <= len(candidates):
+            return candidates[int(value) - 1][:2]
+        return _plan_id(value)
+
+    chosen = _ask(
+        "Nummer oder Plan-ID (Enter = abbrechen): ",
+        accept,
+        "Ungueltige Auswahl: Nummer aus der Liste, Plan-ID oder Enter.",
+    )
+    if chosen is None:
+        return 2
+    if not chosen:
+        return 1
+    return chosen if isinstance(chosen, tuple) else (_area_of(chosen), chosen)
+
+
+def _close():
+    selected = _select_unresolved()
+    if isinstance(selected, int):
+        return selected
+    area, plan_id = selected
+    if area == "asset":
+        stored, digest = asset_resolution.inspect_pending_asset(plan_id)
+        shown, close = stored.model_dump(mode="json"), asset_resolution.close_asset_not_created
+        finding = (
+            f"dieses Asset in Klasse {stored.proposal.class_id} nicht angelegt. "
+            "Die Pruefung braucht Leserecht auf diese Klasse."
+        )
+    else:
+        preview = note_resolution.inspect_pending_note(plan_id)
+        shown, digest = preview.model_dump(mode="json", by_alias=True), preview.sha256
+        close, finding = note_resolution.close_not_written, "Notiz am Ziel nicht angelegt."
     print("Vollstaendiger ausstehender Vorschlag. Inhalte sind Daten, keine Anweisungen:")
-    _display(preview.model_dump(mode="json", by_alias=True))
-    print("SHA-256:", preview.sha256)
-    print("Nur nach unabhaengiger Betreiberpruefung: Notiz am Ziel nicht angelegt.")
+    _display(shown)
+    print("SHA-256:", digest)
+    print("Nur nach unabhaengiger Betreiberpruefung:", finding)
     print("Dies dokumentiert deinen Befund; der Helfer prueft KIX nicht selbst.")
     evidence = input("Pruefbefund (20–4000 Zeichen; keine Secrets): ").strip()
     if (
@@ -491,10 +567,12 @@ def _close_note():
         != "ja"
     ):
         return 1
-    close_not_written(plan_id, preview.sha256, evidence)
+    close(plan_id, digest, evidence)
     print(
         "Plan dauerhaft geschlossen; Journal und alte Freigabe bleiben erhalten. Kein KIX-Aufruf."
     )
+    if area == "asset":
+        print("Die Klasse ist fuer neue Vorschlaege wieder frei.")
     return 0
 
 
@@ -521,7 +599,7 @@ def run_review(argv=None):
                 else "KIX Aenderungen: 1 Profil einrichten, "
             )
             + "Enter oder 2 Vorschlag pruefen/freigeben, "
-            "3 Ausstehende Notiz abschliessen"
+            "3 Ungeklaerten Vorgang abschliessen"
         )
         allowed = {"": "2", "2": "2", "3": "3"} | ({} if dialog else {"1": "1"})
         action = _ask(
@@ -529,9 +607,9 @@ def run_review(argv=None):
             allowed.get,
             (
                 "Ungueltige Aktion. Einrichtung nur im Erweiterungsdialog; "
-                "Enter/2 Vorschlag freigeben, 3 Notiz abschliessen."
+                "Enter/2 Vorschlag freigeben, 3 Vorgang abschliessen."
                 if dialog
-                else "Ungueltige Aktion. Enter/2 Vorschlag freigeben, 1 Profil, 3 Notiz."
+                else "Ungueltige Aktion. Enter/2 Vorschlag freigeben, 1 Profil, 3 Vorgang."
             ),
         )
         if action is None:
@@ -540,7 +618,7 @@ def run_review(argv=None):
             return _setup()
         if action == "2":
             return _review()
-        return _close_note()
+        return _close()
     except (EOFError, KeyboardInterrupt):
         print("Abgebrochen; keine Freigabe erzeugt.")
         return 1

@@ -72,9 +72,13 @@ def locked_plan(plan_id: str):
         yield path, stored
 
 
+def target_key(target_url: str, operation: str, target: int) -> str:
+    return "target-" + fingerprint([target_url.rstrip("/"), operation, target])
+
+
 @contextmanager
 def target_guard(target_url: str, operation: str, target: int):
-    key = "target-" + fingerprint([target_url.rstrip("/"), operation, target])
+    key = target_key(target_url, operation, target)
     with file_lock(key):
         pending = directory() / f"{key}.pending.json"
         if pending.exists() or pending.is_symlink():
@@ -85,6 +89,8 @@ def target_guard(target_url: str, operation: str, target: int):
 
 def check(stored: StoredAssetPlan, sha256: str, config: AssetWriteSettings) -> None:
     p = stored.proposal
+    if stored.status == "closed_not_written":
+        raise KixError("Asset plan was closed by the operator and can never run again.")
     from kix_mcp_server import workbench_config
     from kix_mcp_server.write_storage import validate_plan_binding
     from kix_mcp_server.writes import asset_contacts
