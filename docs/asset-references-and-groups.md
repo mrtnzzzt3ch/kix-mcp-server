@@ -1,6 +1,8 @@
 # Verweise auf andere Assets und Gruppen mit Unterfeldern
 
-**Status: unveröffentlicht (nach 0.40.0), synthetisch getestet, noch nicht live geschrieben.**
+**Status: unveröffentlicht (nach 0.40.0), synthetisch getestet. Live auf dem Testsystem belegt
+(30.12.2026): einzelner Verweis samt automatischer Verknüpfung und eine Gruppenzeile ohne
+Auswahl- oder Verweisfeld ([Nachweis](integration-validation.md#verweise-und-gruppen-in-assets-live-30122026-unveröffentlicht)).**
 
 Damit lassen sich in Assets zwei Feldarten setzen, die vorher gesperrt waren:
 
@@ -36,6 +38,10 @@ prüft das nicht. Auch bereits gespeicherte Verweise werden mitgeprüft. Die Vor
 > Verknüpfungstyp nennen. KIX erzeugt dann beim Speichern selbst eine Verknüpfung zum Ziel. Ändert
 > sich der Verweis, löscht KIX Verknüpfungen dieses Typs zum alten Ziel, auch von Hand angelegte.
 > Die Vorschau zeigt Typ und Richtung unter `automatic_link`.
+
+> **Rechte in KIX:** Das Schreibkonto braucht `Base::Asset` mit CREATE, READ und UPDATE für jede
+> Klasse, in der es Assets anlegt, und READ für die Klassen der Ziele. Fehlt CREATE für eine Klasse,
+> gelingt der Vorschlag trotzdem und erst das Anlegen wird abgelehnt.
 
 ## Gruppen freigeben
 

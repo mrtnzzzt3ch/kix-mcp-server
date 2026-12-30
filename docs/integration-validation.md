@@ -476,3 +476,25 @@ und dem Verknüpfungstyp `DependsOn`.
   Erweiterungsdialog an sein.
 - Nicht geprüft: Dienste als eigene Assets, Sammelfreigabe mit Tickets, gemischte Gruppen,
   geänderte oder abgelaufene Vorschläge in einer Live-Gruppe.
+
+## Verweise und Gruppen in Assets live (30.12.2026, unveröffentlicht)
+
+Testsystem wie oben, macOS mit Testpaket 0.40.4 vom Stand dieses Branches, Betreiberprofil mit
+Verweisfreigabe für Location/ParentLocation und einer Zeile `NetworkAddress#1`. Aufruf der
+installierten Paketwerkzeuge über eine lokale Befehlszeile; jede Freigabe im lokalen Helfer.
+Ausschließlich eigens angelegte Test-Assets.
+
+- Zwei Räume und ein Netz angelegt, das Netz mit Adresse, Subnetzmaske und Gateway in einer
+  Gruppenzeile: 3 von 3 bestätigt, Rückprüfung der Werte eingeschlossen.
+- Computer mit Verweis auf den ersten Raum angelegt: KIX erzeugte selbst genau eine Verknüpfung
+  `Includes` vom Raum zum Computer, wie in der Vorschau unter `automatic_link` angegeben.
+- Verweis auf den zweiten Raum geändert: neue Verknüpfung zum zweiten Raum, die alte war gelöscht;
+  von allen drei Assets aus zurückgelesen.
+- `kix_get_asset_schema` für die Klasse Service gelingt mit der Korrektur der Längenangabe.
+- Befund Rechte: Ein erster Versuch in der Klasse Building wurde beim Anlegen abgelehnt; es entstand
+  kein sichtbares Asset. Nach Ergänzung von `Base::Asset` (CREATE, READ, UPDATE) für alle Klassen
+  gelangen die Anlagen in Room und Network. Die Vorbereitung hatte das fehlende Recht nicht gezeigt.
+- Befund Produkt: Der abgelehnte Versuch bleibt lokal als ungeklärt gesperrt und blockiert weitere
+  Anlagen in Building. Der Helfer kann bisher nur Notizen abschließen, keine Assets.
+- Nicht geprüft: mehrwertige Verweise, Gruppenzeilen mit Auswahl- oder Verweisfeld (zum Beispiel
+  Netzwerkanschluss), mehrere Zeilen, das Löschen von Hand angelegter Verknüpfungen gleichen Typs.

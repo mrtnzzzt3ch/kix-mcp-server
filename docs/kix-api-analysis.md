@@ -1107,5 +1107,12 @@ wird `GET /cmdb/configitems/{id}`, geschrieben über die bestehenden Asset-POSTs
 Room, Network, Software mit den genannten Feldarten. Die Klasse Service scheiterte bis dahin an der
 Längenangabe; welche Form sie dort hat, ist nicht protokolliert.
 
-**Nicht live verifiziert:** Schreiben und Rücklesen von Verweisen und Gruppen, die automatisch
-angelegten Verknüpfungen und das Lesen der Klasse Service mit der Korrektur.
+**Live geschrieben am 30.12.2026** (KIX 18): einzelner Verweis (`Location`, `Reverse`) beim Anlegen
+und Ändern, automatische Verknüpfung samt Austausch, eine Gruppenzeile mit mehrwertigem Unterfeld.
+Die Klasse Service ist mit der Korrektur lesbar.
+
+`Base::Asset` wirkt je Klasse: `_CheckBasePermission` (`Operation/V1/Common.pm`, gleicher Commit)
+prüft bei POST die `ClassID` der Anfrage vor der Ausführung und antwortet sonst mit 403.
+
+**Nicht live verifiziert:** mehrwertige Verweise, Gruppenzeilen mit Auswahl- oder Verweisfeld,
+mehrere Zeilen und das Löschen von Hand angelegter Verknüpfungen gleichen Typs.
