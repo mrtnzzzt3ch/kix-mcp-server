@@ -576,6 +576,51 @@ Repos.
   Verweises. Die Attributwerte wurden durch die Rückprüfung beim Schreiben geprüft, nicht zusätzlich
   über das Lesewerkzeug.
 
+## Bestandsübernahme Teil 2: Software live (31.12.2026)
+
+Testsystem, Paket und Freigabeweg wie bei den Diensten. Programm- und Gerätenamen bleiben
+außerhalb des Repos.
+
+| Schritt | Pläne | Ergebnis |
+|---|---|---|
+| Programme (Klasse Software) mit Produkt, Hersteller, Beschreibung und Notiz anlegen, 14 davon mit Version | 17 | bestätigt |
+| Programme bei vorhandenen Computern eintragen, bei zwei davon zugleich das Betriebssystem ändern | 16 | bestätigt |
+| Nur das Betriebssystem eines weiteren Computers ändern | 1 | bestätigt |
+
+- Feldbefund vorab gelesen: Die Klasse Software hat kein Pflichtfeld. Die Version ist ein Unterfeld
+  des Produkts und wird als Gruppenzeile geschrieben (`SectionGeneral.Product#1` und
+  `SectionGeneral.Product#1.Version`). Ohne bekannte Version blieb das Unterfeld leer.
+- Die Klasse Software hat kein Verweisfeld auf Computer. Die Zuordnung steht beim Computer in
+  `SectionSoftware.InstalledSoftware` (bis 25 Werte, Zielklasse Software). Ein Computer erhielt
+  zwei Programme in einem Plan.
+- KIX erzeugte zu jedem der 17 Verweise selbst genau eine Verknüpfung `RelevantTo` vom Computer zum
+  Programm, wie in der Vorschau unter `automatic_link` angegeben. Alle 17 zurückgelesen.
+- Zwei Freigaberunden: erst die Programme, dann die Computer.
+- Befund Frist: Beim ersten Anlauf der zweiten Runde waren die 17 Pläne abgelaufen, bevor sie
+  ausgeführt wurden. Der Server lehnte den ersten Plan ab. Zu keinem der 17 Pläne lagen Freigabe
+  oder Pending-Marker vor, das Ziel des ersten Plans hatte keine neue Verknüpfung. Danach wurden
+  dieselben Änderungen neu vorbereitet, neu freigegeben und ausgeführt. Bei großen Runden sind
+  15 Minuten für Durchsicht und Ausführung knapp.
+- Einschränkung der Daten: Die meisten Versionen stammen aus der Dokumentation des Betreibers, nicht
+  von den Systemen selbst. Eine Version in der CMDB veraltet mit jedem Update.
+- Nicht geprüft: Typ, Lizenztyp und Lizenzschlüssel (Schlüssel werden bewusst nicht übernommen),
+  Wechsel oder Leeren eingetragener Programme und eine Verknüpfung zwischen Dienst und Programm.
+  Das Betriebssystem wurde bei allen drei Computern zusätzlich über das Lesewerkzeug geprüft, die
+  Felder der Programme nur durch die Rückprüfung beim Schreiben.
+
+## Bestandsübernahme: Abnahme durch den Betreiber (31.12.2026)
+
+Der Betreiber hat die Zuordnung anhand einer Übersicht abgenommen, die ausschließlich lesend aus dem
+Testsystem erstellt wurde (`kix_list_assets`, `kix_list_asset_relations`,
+`kix_get_asset_attributes`).
+
+- 4 Hosts und 16 VMs: Jede VM ist mit genau einem Host verknüpft.
+- 20 Dienste: Jeder ist mit mindestens einem Gerät verknüpft, 13 davon mit einer VM.
+- 4 VMs und 3 weitere Rechner tragen keinen Dienst. Bei einer dieser VMs wünscht der Betreiber eine
+  Ergänzung am vorhandenen Dienst; sie ist nicht Teil dieses Nachweises.
+- Grenze: Geprüft wurde der Stand in KIX. Ein erneuter Abgleich mit der Virtualisierung fand bei der
+  Abnahme nicht statt.
+
 ## Verweise und Gruppen in Assets live (30.12.2026, unveröffentlicht)
 
 Testsystem wie oben, macOS mit Testpaket 0.40.4 vom Stand dieses Branches, Betreiberprofil mit
