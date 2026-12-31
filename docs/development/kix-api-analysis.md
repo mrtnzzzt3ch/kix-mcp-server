@@ -242,7 +242,7 @@ Operator frei vorgeben. Ein Regressionstest sichert jede der vier Zeitgrenzen ab
 ## 0.6: Testdatenanlage, lokal implementiert und mit Mocks geprüft
 
 Nutzerfreigabe zur kontrollierten Testdatenerzeugung liegt vor. Konkreter Entwurf:
-[0.6-Testdatengenerator](superpowers/specs/2026-11-28-testdata-generator-design.md).
+[0.6-Testdatengenerator](../superpowers/specs/2026-11-28-testdata-generator-design.md).
 Quellenstand weiterhin b048c26e3e569bcbecd35b221663ff79c83506ef:
 
 - [TicketPostRequest](https://github.com/kix-service-software/kix-backend/blob/b048c26e3e569bcbecd35b221663ff79c83506ef/doc/API/V1/schemas.src/TicketPostRequest.json)
@@ -656,7 +656,7 @@ keine unabhängige clientseitige Rückbindung. Auth und Logout bleiben Seiteneff
 Verifikation: Quellcodebeleg und synthetische Mock-/MCP-Tests; **kein Live-Nachweis** für
 diese Route, ihre Projektion oder positive Anhangsdatensätze auf KIX 18.38.0.0.
 Verfügbarkeit in allen Start-/Pro-Installationen nicht behaupten. Bedienung und
-Betreiberprüfung: [attachments.md](attachments.md).
+Betreiberprüfung: [attachments.md](../attachments.md).
 
 ### Härtung 0.19.1
 
@@ -669,8 +669,7 @@ Betreiber-SQL bleibt READ ONLY und wurde in diesem Schritt nicht live ausgeführ
 
 ## Lokaler CMDB-Eingang 0.20 – keine neue KIX-API
 
-Skill-Archiv und öffentlicher MCP-Kali-Quellstand ausgewertet; Details und Herkunft unter
-[cmdb-skill-integration.md](cmdb-skill-integration.md). Neuer lokaler JSON-Prüfvertrag,
+Skill-Archiv und öffentlicher MCP-Kali-Quellstand ausgewertet. Neuer lokaler JSON-Prüfvertrag,
 keine KIX-Routen/Felder/Parameter/Schreiboperationen ergänzt oder live aufgerufen.
 Quellenneutrale Klassen-/Beziehungsbegriffe aus der Systemanalyse sind kein API-Beleg.
 Asset–Asset-Linkpflege, FAQ-Publikation und Incident-/Change-/Case-Verträge bleiben offen;
@@ -743,7 +742,7 @@ Der neue MCPB-Einstieg verwendet ausschließlich bestehende Recherchemodule. Kei
 KIX-Endpunkte, Methoden, Parameter oder Response-Felder. Auth-/Logout-Nebenwirkungen und
 bestehende Objekt-/Rechte-/Projektionsgrenzen bleiben erhalten. FAQ-Artikel und Anhangs-
 metadaten sind in diesem Desktop-Profil ausgeschlossen. MCPB-Hostquellen und Paket-/Live-
-Nachweisgrenzen stehen in [Installation](installation.md#quellen-und-nachweisgrenze) und
+Nachweisgrenzen stehen in [Installation](../installation.md) und
 [Integrationsnachweis](integration-validation.md).
 
 ## 0.28: Writer-Paket und lokale Freigabe
@@ -772,7 +771,7 @@ keine behaupteten dynamischen KIX-Auswahllisten oder Verbindungsbuttons im Hostd
 
 ## KIX-seitige Konten- und Rollenanleitung
 
-Die [Einrichtungsanleitung](kix-account-setup.md) ergänzt ausschließlich Dokumentation,
+Die [Einrichtungsanleitung](../kix-account-setup.md) ergänzt ausschließlich Dokumentation,
 keine neue API-Integration oder automatische Rollen-/Nutzeränderung. Quellenprüfung am
 30.11.2026: offizielle KIX-18-Administrationshilfe zu Nutzern, Rollen/Berechtigungen und
 Berechtigungskonzept; einzelne Quellen sind im Leitfaden verlinkt.
@@ -862,7 +861,7 @@ Attribut-Rückprüfung verwendet nur die bereits belegten Data/Definition-Includ
 Konservative Seiten-/Kandidaten-/Zeit-/HTTP-Grenzen, ID-/Klassen-/Schema-/Metadatenbindung,
 403/404 gegenüber401 und finale Profilprüfung. Keine globale Identität oder automatische
 Zuordnung; Nummern bleiben Strings. Rohdefinitions-Fingerprint und historische Pläne/
-Digests/Freigaben/Pending unverändert. [Bedienvertrag](asset-identification.md).
+Digests/Freigaben/Pending unverändert. [Bedienvertrag](../assets.md#ein-bestimmtes-asset-sicher-finden).
 
 ## Einzelne GeneralCatalog-Auswahlfelder0.33
 
@@ -889,7 +888,7 @@ zusätzlich zur bereits belegten Sammlung; keine neue Geschäfts-Schreibroute.
 Reader bindet lokale Klasse/Feld/Katalog vor Katalogabruf, Writer zusätzlich erlaubte IDs.
 Planguard und frische Katalogprüfung vor Pending/POST und vor bestätigtem Readback. Keine
 Änderung historischer Digests oder Claim atomarer Katalogbindung. Dokumentations-/Mock-
-Nachweise sind kein Editions-/Installations-/Live-Nachweis. [Bedienung](asset-catalog-selections.md).
+Nachweise sind kein Editions-/Installations-/Live-Nachweis. [Bedienung](../asset-writes.md#auswahlwerte-kontakte-und-verweise).
 
 ## E1 – Asset–Asset-Verknüpfungen lesen (Entwurf, 17.12.2026)
 
@@ -1085,7 +1084,7 @@ Schreibkontos, IDs/`ValidID`/`IsAgent` als Zahl oder Zeichenkette; der Client ni
 an), ob ein Besitzerwechsel die Sperre unverändert lässt, welche Benachrichtigungen
 tatsächlich versendet werden und mehrere Felder in einem PATCH. In welcher Form die
 Priorität geliefert wurde, ist nicht protokolliert. Bedienung und Testablauf:
-[Ticketfelder ändern](ticket-field-changes.md).
+[Ticketfelder ändern](../ticket-writes.md).
 
 ## Verweisfelder und Gruppen in Assets
 

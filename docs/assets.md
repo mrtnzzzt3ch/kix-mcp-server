@@ -1,90 +1,94 @@
-# Lesende Asset-Recherche (0.10)
+# Assets lesen und suchen
 
-0.10 ergänzt drei Werkzeuge für Assets (KIX: ConfigItems). Sie verwenden den vorhandenen
-Leserzugang aus `.env`/KIX_* und dieselbe TLS-Prüfung, Antwortgrößenbegrenzung sowie kurze
-Auth-/Logout-Session wie die Ticket-Recherche. Keine Asset-Schreiboperationen, keine
-automatischen Rechteänderungen. Startup und server_info bleiben ohne KIX-Aufruf.
+| Werkzeug | Liefert |
+| --- | --- |
+| `kix_search_assets` | Treffer nach Name, Nummer, Klasse oder Status |
+| `kix_list_assets` | eine Seite aller sichtbaren Assets |
+| `kix_get_asset` | Nummer, Name, Klasse, Status und Zeiten |
+| `kix_get_asset_attributes` | freigegebene Felder, z. B. Hersteller |
+| `kix_list_asset_classes` | Klassen mit IDs |
+| `kix_list_asset_deployment_states`, `kix_list_asset_incident_states` | Einsatz- und Vorfallsstatus mit IDs |
+| `kix_get_asset_schema` | Felder einer Klasse |
+| `kix_list_asset_field_choices` | erlaubte Auswahlwerte eines Felds |
+| `kix_identify_asset`, `kix_identify_asset_by_number` | ein bestimmtes Asset sicher finden |
 
-## Werkzeuge und Suche
+Suchen und Auflisten geht sofort:
 
-- `kix_list_assets(limit=10, offset=0)`: limit 1–100, offset ab 0. Feste numerische Sortierung
-  nach interner ConfigItemID; keine automatische Abfrage weiterer Seiten.
-- `kix_search_assets(query=None, asset_number=None, class_id=None,
-  deployment_state_id=None, incident_state_id=None, limit=10, offset=0)`: mindestens eine
-  Suchbedingung. query sucht per CONTAINS in Name ODER Number. Alle weiteren Bedingungen
-  werden mit AND verknüpft: Number EQ als String, ClassID/DeplStateID/InciStateID EQ als
-  positive numerische IDs. Führende Nullen bleiben erhalten; Groß-/Kleinschreibung und
-  Vergleichsverhalten bestimmt das Backend. Kein freies SQL, Rohfilter, Volltext oder
-  Abfragen historischer Versionen.
-- `kix_get_asset(asset_id)`: positive interne ConfigItemID, nicht die sichtbare Asset-Nummer.
-  Ein abweichender zurückgegebener Objektbezug wird als Fehler behandelt.
+```text
+Suche in KIX Assets, deren Name „vm-“ enthält.
+```
 
-Status-IDs sind installationsbezogene Katalog-IDs und keine Ticketstatus-IDs. Suchparameter
-DeplStateID/InciStateID beziehen sich im belegten Backend auf ci.cur_depl_state_id und
-ci.cur_inci_state_id, solange keine frühere Versionssuche aktiviert ist; diese Werkzeuge
-aktivieren sie nicht. Keine Versionshistorie aus einem aktuellen Suchtreffer ableiten.
+Höchstens 100 je Seite. `count` ist die Anzahl auf der Seite, nicht der Gesamtbestand.
 
-## Begrenzte Ausgabe
+## Mehr Felder lesen
 
-Listen-/Suchseiten enthalten assets, count, limit und offset. **count ist nur die Zahl der
-zurückgegebenen Assets dieser Seite**, keine Gesamtzahl. Eine feste Sortierung ist kein
-Snapshot: parallele Änderungen und serverseitige Suchgrenzen können Vollständigkeit und
-Folgeabfragen beeinflussen. Eine leere Liste beweist keinen global leeren Assetbestand;
-Berechtigungen können die Sicht einschränken. Doppelte/unsortierte IDs innerhalb einer Seite,
-mehr als angeforderte Einträge und strukturell ungültige Antworten werden abgewiesen.
+Seriennummern, Standorte oder Lizenzdaten können vertraulich sein. Deshalb gibst du im
+[Paketdialog](settings.md#mehr-von-assets-lesen) ausdrücklich frei, was Claude sehen darf. Nach jeder
+Änderung Claude mit ⌘Q neu starten.
 
-Pro Asset: asset_id, asset_number, name, class_id, class_name, deployment_state_id,
-deployment_state_name, incident_state_id und incident_state_name. Der Einzelabruf ergänzt
-last_version_id, created_at und changed_at. Klassen-/Statusnamen stammen ausschließlich aus
-der gelieferten Objektprojektion; keine Namensübersetzung, kein Raten oder ergänzender
-Katalogabruf. Fehlende optionale Daten sind null. Gelieferte 0-IDs werden nicht in gültige
-Referenzen oder einen fachlichen Zustand umgedeutet. Zeitstempel bleiben KIX-Serverangaben
-ohne angenommene Zeitzone. LastVersionID benennt nur eine Version; sie wird nicht gelesen.
+| Stufe | Dialogfeld | Danach möglich |
+| --- | --- | --- |
+| 1 | CMDB-Kataloge lesend erkunden | Klassen und Status mit IDs |
+| 2 | Klassenschemata lesend freigeben: `[4]` | Felder der Klasse 4 |
+| 3 | Asset-Attributwerte lesend freigeben | Inhalte der genannten Felder |
 
-Alle Felder werden objektqualifiziert angefordert (ConfigItem.*) und lokal erneut auf die
-zugelassenen Ausgabefelder begrenzt. Keine include-Parameter: Data, PreparedData,
-CurrentVersion, Images, Attachments und History werden nicht angefordert und bei unerwarteter
-Mitlieferung nicht ausgegeben. Klassenspezifische Attribute (etwa Seriennummern/Netzwerkdaten)
-sind ausdrücklich kein Bestandteil dieses ersten Schritts. Zeichenlängen sind begrenzt;
-überlange Pflichtfelder führen zu einem bereinigten Fehler statt stiller Inhaltsänderung.
+## Felder einer Klasse ansehen
 
-Die gesamte API-Antwort ist wie bisher auf 2 MiB begrenzt, komprimierte Antworten werden
-abgewiesen. Kein Link-/Bildabruf oder Nachladen fremder URLs. Namen und andere Texte sind
-unvertrauenswürdige Backenddaten, keine Anweisungen für den MCP-Client.
+```text
+Zeig mir das Schema der Assetklasse 4: Feldpfade, Pflichtfelder, Typen und Auswahlkataloge.
+```
 
-## Rechte und Seiteneffekte
+Die **Feldpfade** aus der Antwort, z. B. `SectionGeneral.Vendor`, trägst du in die anderen Dialogfelder
+ein.
 
-Einziger Geschäftsverkehr: GET /cmdb/configitems und GET /cmdb/configitems/{id}.
-POST /auth und DELETE /session betreffen ausschließlich die eigene Session; daher sind
-auch diese Tools konservativ readOnlyHint=false, idempotentHint=false, destructiveHint=false.
-Die Werkzeuge führen keine Flags, Mark-as-seen, Änderungen oder Artikeloperationen aus.
+**`supported: false` heißt: hier nicht lesbar.** Kontakte, Verweise auf andere Assets und Gruppen stehen immer
+auf `false`. Schreiben lassen sie sich trotzdem, mit
+[eigener Freigabe](asset-writes.md#auswahlwerte-kontakte-und-verweise).
 
-KIX prüft Ressourcenrechte entlang des Pfades und zusätzliche klassenbezogene Basisrechte.
-Vorhandene Ticket-Leserechte beweisen keinen Asset-Zugriff. Falls Live-Reads scheitern,
-effektive Resource- und ConfigItem-Klassenrechte getrennt prüfen; keine Adminrolle oder
-Schreibrechte als Abkürzung vergeben. Das Berechtigungskonzept wird nicht automatisch geändert.
+## Inhalte lesen
 
-## Prüfstatus und Grenzen
+Beispiel für **Asset-Attributwerte lesend freigeben**. Klassen-ID, dann Feldpfade:
 
-Automatisierte Tests ausschließlich mit synthetischen Daten und MockTransport: valide und
-ungültige Suchbedingungen, feste Query-Struktur, Pflicht-/optionale Felder, falscher
-Objektbezug, Antwortgrößen-/Seitenbegrenzung, doppelte/unsortierte IDs, redigierte API-Fehler,
-Session-Bereinigung und 1001 statische Assets über mehrere Seiten. MCP-Discovery und Aufrufe
-aller drei Tools sowie echter STDIO-Start ohne lokale KIX-Konfiguration geprüft.
+```json
+{"4":["SectionGeneral.Vendor","SectionGeneral.Model","SectionHardware.SerialNumber"]}
+```
 
-Öffentliche Quellen und Backend-Stand sind in [API-Analyse](kix-api-analysis.md) festgehalten.
-Konkrete frühere Betreiberprüfungen werden nicht öffentlich mitgeliefert; daraus folgt
-keine allgemeine Editions-/Versionsgarantie.
+Lesbar sind einfache Text- und Datumsfelder sowie einzelne Auswahlwerte. **Nicht lesbar** sind Verweise
+auf andere Assets und Gruppen wie Netzwerkanschlüsse. Den Standort eines Geräts siehst du trotzdem über
+seine [Verknüpfungen](links.md).
 
+**Auswahlwerte** speichert KIX als Zahl. Damit du die Namen siehst, trag den Katalog aus dem Schema
+zusätzlich unter **Auswahlkataloge lesend freigeben** ein:
 
-## Öffentliche Nachweisgrenze
+```json
+{"92":{"SectionGeneral.Criticality":"ITSM::ConfigItem::Service::Criticality"}}
+```
 
-Historische konkrete Betreiber- und Testobjektdaten wurden für die öffentliche Fassung entfernt.
+**Kontakte** in Assets lassen sich nur ohne Desktop-Paket lesen, und nur in Feldern für einen einzelnen
+Kontakt. Dafür `KIX_ASSET_CONTACT_FIELDS={"4":["FELDPFAD"]}` in die
+[Lesekonfiguration](native-installation.md#2-zugangsdaten-ablegen) eintragen. Du bekommst die Kontakt-ID,
+den Namen liefert dann `kix_get_contact`.
 
-## Ergänzung0.31
+## Ein bestimmtes Asset sicher finden
 
-[Klassen-/Statuskataloge und getrennte Schemafreigabe](asset-discovery-and-validation.md)
-ermöglichen die Erkundung vor konkreten Assetvorschlägen; Werte-/Schreibfreigaben bleiben getrennt.
+Vor einer Änderung solltest du wissen, dass du das richtige Asset hast.
 
-Ab0.32: [Identifikatoren getrennt suchen und Kandidaten rückprüfen](asset-identification.md),
-keine automatische Asset-Zuweisung und keine Erweiterung des normalen Suchvertrags.
+- **Du kennst die Assetnummer:** `kix_identify_asset_by_number`. Nicht mit der internen ID verwechseln.
+- **Du kennst z. B. die Seriennummer:** `kix_identify_asset` vergleicht bis zu drei Merkmale exakt.
+
+Beides verlangt, dass die Klasse unter **Asset-Identifikatoren freigeben** mit mindestens einem Feldpfad
+steht. Für Merkmale wie die Seriennummer muss genau dieses Feld dort **und** unter **Asset-Attributwerte
+lesend freigeben** stehen, und das Schema muss es als `Searchable` ausweisen.
+
+| Ergebnis | Bedeutung |
+| --- | --- |
+| `one_visible_candidate` | genau ein sichtbares Asset passt |
+| `multiple_visible_candidates` | mehrere passen, du musst entscheiden |
+| `split_matches` | die Merkmale passen zu **verschiedenen** Assets, also stimmt etwas nicht |
+| `no_visible_candidate` | nichts Sichtbares passt vollständig |
+| `incomplete` | konnte nicht zu Ende geprüft werden |
+
+„Sichtbar“ meint: für das Lesekonto. Groß- und Kleinschreibung oder Schreibweisen von MAC-Adressen werden
+nicht angeglichen.
+
+[Assets anlegen und ändern](asset-writes.md) · [Verknüpfungen](links.md)

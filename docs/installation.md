@@ -1,88 +1,71 @@
-# Installation
+# Installation in Claude Desktop (macOS)
 
-Ab **0.30.0** ist der normale Weg ein gemeinsames Paket **KIX**: Recherche und optionales
-Schreiben, vollständig im vorhandenen Erweiterungsdialog konfiguriert.
+Dauert wenige Minuten. Ohne Git, ohne Terminal, ohne JSON-Datei.
 
-Für **Linux und macOS ohne Paketdialog**: [native STDIO-/CLI-Einrichtung](native-installation.md).
+**Vorher:** [Lesekonto in KIX anlegen](kix-account-setup.md). Du benutzt Linux oder einen anderen
+MCP-Client? Dann [hier entlang](native-installation.md).
 
-## Zuerst KIX vorbereiten
+## Das brauchst du
 
-**[Lesekonto, optionales Schreibkonto und Rollenzuordnung einrichten](kix-account-setup.md).**
-Die Anleitung beginnt im KIX-Admin-Modul und enthält eine Zuordnungstabelle sowie
-begrenzte Recherche-/Notizrollen. Erst danach die Zugangsdaten im MCP-Client eintragen.
+- Claude Desktop auf einem Mac, dazu Internet beim ersten Start (Python wird automatisch geladen)
+- Login und Passwort des Lesekontos
+- die **API-Adresse** deines KIX
 
-## Paket installieren
+**API-Adresse finden:** Sie beginnt mit `https://` und endet mit `/api/v1`. Das ist oft **nicht** die
+Adresse, unter der du KIX im Browser öffnest, denn Oberfläche und API können auf verschiedenen Namen
+oder Ports laufen. Frag im Zweifel die Person, die KIX betreibt. Das Zertifikat muss gültig sein;
+`http://` wird abgelehnt.
 
-**[Installation, alle Formularfelder und Umstieg von zwei Paketen](package-dialog.md)**
+## Installieren
 
-Keine zusätzliche Weboberfläche und keine Terminal-Einrichtung. Der lokale Helfer bleibt
-für konkrete Schreibfreigaben und den begründeten Abschluss offener Notizen zuständig.
+1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/latest) die Datei
+   mit der Endung **`.mcpb`** laden.
+2. In Claude Desktop **Einstellungen → Desktop-App → Erweiterungen** öffnen und die Datei
+   hineinziehen. Alternativ: **Erweiterte Einstellungen → Erweiterung installieren**. Die Namen der
+   Menüs können je nach Claude-Version abweichen.
+3. Vier Felder ausfüllen:
 
-Für alte manuelle MCP-Einträge zuerst [gezielt sichern/deaktivieren](claude-migration.md).
-Für die erste Recherche nach der Installation: [Desktop-Live-Pilot](desktop-live-pilot.md).
+| Feld | Eintragen |
+| --- | --- |
+| Kennung dieser Verbindung | `desktop` (kleine Buchstaben, Ziffern, `_`, `-`) |
+| KIX API-Adresse | z. B. `https://kix.example.invalid/api/v1` |
+| KIX-Lesekonto | z. B. `example-reader` |
+| Passwort des Lesekontos | nur hier eingeben, nie im Chat |
 
-### Voraussetzungen und Grenzen
+4. **Alle übrigen Felder unverändert lassen.** Der Dialog zeigt sie immer an. Für reines Lesen
+   brauchst du sie nicht.
+5. Speichern, Claude mit **⌘Q** beenden und neu öffnen.
 
-- Aktuelles Claude Desktop auf macOS mit UV-Erweiterungen; eine minimale unterstützte
-  Versionsnummer ist weiterhin nicht nachgewiesen.
-- HTTPS-API-Adresse bis /api/v1 und eigener Agent mit Leserechten. Für Schreiben zusätzlich
-  separates Konto und geprüfte Policy-/Serverrechte.
-- Erreichbares KIX, passende DNS-/TLS-Konfiguration und Internet bei der Runtime-Ersteinrichtung.
-- Keine automatische Anmeldung beim Start oder bei lokalen Diagnosen. kix_check_connection
-  verwendet den Leser; dessen Erfolg beweist keine Writer-Rechte.
+## Prüfen
 
-Die 44 angebotenen Tools umfassen Recherche, lokale Diagnose und kontrollierte Schreibwege.
-Sichtbarkeit ist keine Aktivierung: Ohne passende Schalter und Konfiguration bleiben Writes
-gesperrt. Asset-Schreibfelder erweitern keine Leser-Attribute; Kontakt-E-Mails bleiben
-ausgeblendet. Kein automatisches Erben alter dotenv-/Seed-/Writer-Zugänge.
+In einem neuen Chat:
 
-Die getrennten Pakete bis 0.29 sind ein historischer Kompatibilitätsweg; die
-[alte Writer-Anleitung](writer-package.md) bleibt dafür erhalten. Neue Einrichtung siehe
-[gemeinsamer Paketdialog](package-dialog.md).
-
-## Aus dem Quellcode
-
-Dieser Weg bleibt für andere MCP-Clients, gezielte Profile und kontrollierte Schreibabläufe.
-
-```sh
-uv python install 3.13
-uv sync --locked --no-dev
-uv run --frozen --no-dev kix-mcp-server
+```text
+Ruf server_info auf und danach kix_check_connection.
 ```
 
-Der letzte Befehl startet den STDIO-Server; ohne MCP-Client wartet er. Für Clientkonfiguration,
-`.env`, Rechte und alle Toolargumente: [technische Referenz](reference-026.md#installation).
-Für getrennte Kundenprofile: [Recherchekontexte](customer-contexts.md). Passwörter gehören
-in private lokale Konfiguration, nicht in Startargumente, Git oder Chat.
+- `server_info` meldet die installierte Version und `ready`. Das prüft nur dein Programm, nicht KIX.
+- `kix_check_connection` meldet sich an KIX an und probiert fünf Bereiche. `endpoint_ok` überall ist
+  das beste Ergebnis. Hast du einen Bereich absichtlich nicht freigegeben, ist `forbidden` dort richtig.
 
-## Paket selbst bauen
+Klappt etwas nicht: [Verbindung prüfen](connection-diagnostics.md).
 
-Aus einem geprüften Checkout mit Python3.13/uv:
+**Weiter:** [Erste Schritte](getting-started.md)
 
-```sh
-uv sync --locked
-uv build
-uv run --frozen python scripts/build_desktop_bundle.py
-uv run --frozen python scripts/check_desktop_bundle.py
-```
+## Aktualisieren und entfernen
 
-Der Build bindet die Registry-Versionen aus `uv.lock` und erzeugt daraus einen eigenen
-Runtime-Lock. Er benötigt normalerweise Netzwerk für Registry-Metadaten; bei vollständig
-gefülltem Cache ist `scripts/build_desktop_bundle.py --offline` möglich. Die Prüfung lädt das offizielle, commit- und
-SHA-256-gepinnte MCPB-Schema, installiert nur das gesperrte Paketprojekt und prüft echte
-STDIO-Discovery sowie `server_info`. Sie ruft KIX nicht auf und installiert nicht in Claude.
-Normaler Build: `dist/kix-mcp-server-<Version>.mcpb` samt Prüfsumme (z.B. `dist/kix-mcp-server-0.37.0.mcpb`).
-Build und Paketprüfung laufen auch unter Linux x86_64 (geprüft 19.12.2026 mit v0.37.0).
-Der Check startet zusätzlich einen synthetisch konfigurierten Writer im selben Paket und
-prüft den review-only Helfer über ein echtes Terminal-Pseudogerät. Er kontaktiert KIX nicht.
-Mit `--kind writer` kann der separate Legacy-Writer weiterhin gezielt gebaut/geprüft werden. Das Paket enthält das Core-Wheel,
-Launcher, Manifest und Runtime-Lock, keinen Beispieladapter und keine lokale Konfiguration.
+**Neue Version:** die neue `.mcpb`-Datei genauso installieren, danach ⌘Q und neu öffnen. Einstellungen,
+Vorschläge und Freigaben bleiben erhalten.
 
-## Quellen und Nachweisgrenze
+**Entfernen:** in Claude unter Erweiterungen. Die private Ablage
+`~/Library/Application Support/kix-mcp-server/` bleibt dabei liegen. Lösche sie nicht, solange ein
+[Schreibvorgang ungeklärt](approval.md#ungeklärten-vorgang-abschließen) ist.
 
-[MCPB-Schema0.4](https://github.com/modelcontextprotocol/mcpb/blob/70fe3b34cd6dff1b3bba046638edc72a6467a4fb/src/schemas/0.4.ts),
-[UV-Beispiel](https://github.com/modelcontextprotocol/mcpb/blob/70fe3b34cd6dff1b3bba046638edc72a6467a4fb/examples/hello-world-uv/manifest.json),
-[Claude-Anleitung für lokale MCP-Server](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop).
-Paket-/Schema-/STDIO-Prüfungen und tatsächlich durchgeführte GUI-/KIX-Tests werden im
-[Integrationsnachweis](integration-validation.md) getrennt geführt. Dies ist kein Remote-
-Custom-Connector; dafür wären ein erreichbarer HTTP-Server und eigene Authentifizierung nötig.
+**Schon ein KIX-Eintrag in `claude_desktop_config.json`?** Dann laufen zwei gleichnamige Server.
+Claude beenden, die Datei sichern und nur den alten KIX-Eintrag unter `mcpServers` entfernen.
+
+## Gut zu wissen
+
+- Passwörter gehen aus dem Dialog an das lokale Programm. Sie können in den erweiterten Details der
+  Erweiterung lesbar sein. Davon keine Screenshots teilen.
+- Das Paket öffnet keinen Port und braucht keinen Zusatzdienst. Windows wird nicht unterstützt.

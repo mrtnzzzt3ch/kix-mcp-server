@@ -20,25 +20,14 @@ löschen.
 
 ## 1. Vorbereiten
 
-1. [Paket installieren](package-dialog.md) und das Lesekonto eintragen, Version ab 0.41.
+1. [Paket installieren](installation.md) und das Lesekonto eintragen.
 2. [Zwei Konten in KIX einrichten](kix-account-setup.md): eins zum Lesen, eins zum Schreiben.
    Räume die Rollen auf, **bevor** du beginnst.
-3. Dem **Schreibkonto** die Rechte für die Übernahme geben:
-
-| Typ | Ziel | Rechte | Wofür |
-| --- | --- | --- | --- |
-| Base::Asset | jede benutzte Klasse | CREATE, READ, UPDATE | anlegen und ändern |
-| Ressource | `/cmdb/configitems` samt Versionen der Assets | READ, CREATE | anlegen und ändern |
-| Ressource | `/system/cmdb`, `/system/cmdb/classes`, `/system/generalcatalog` | READ | Felder und Auswahlwerte prüfen |
-| Ressource | `/links` | READ, CREATE | verknüpfen |
-
-Das **Lesekonto** braucht READ auf dieselben Bereiche. Die Tabelle ist ein Ausgangspunkt, kein
-geprüftes Minimalprofil: Übergeordnete Ressourcen und vorhandene Rollen wirken mit
-([Einzelheiten](kix-account-setup.md#leserechte-nach-funktionsumfang)).
+3. Prüfen, dass das Schreibkonto **jede** Klasse anlegen darf, die du brauchst. Mit der Rolle
+   [„MCP Schreiben“](kix-account-setup.md#4-rolle-mcp-schreiben-anlegen) ist das der Fall.
 
 > Fehlt CREATE für eine Klasse, gelingt die Vorbereitung trotzdem. Erst das Anlegen wird abgelehnt
-> und sperrt danach weitere Anlagen dieser Klasse. Prüfe die Rechte deshalb vorher für **jede**
-> Klasse.
+> und sperrt danach weitere Anlagen dieser Klasse.
 
 ## 2. Felder in deinem KIX ansehen
 
@@ -114,7 +103,7 @@ erlauben**. Dann:
 {"7":{"SectionGeneral.ParentLocation":{"class_ids":[6]}},"8":{"SectionGeneral.ParentLocation":{"class_ids":[7]}},"4":{"SectionGeneral.Location":{"class_ids":[7,8]},"SectionNetwork.NIC#1.Network":{"class_ids":[9]},"SectionSoftware.InstalledSoftware":{"class_ids":[10]}},"5":{"SectionGeneral.Location":{"class_ids":[7,8]},"SectionNetwork.NIC#1.Network":{"class_ids":[9]}},"92":{"SectionDependencies.RequiredAsset":{"class_ids":[4,5]}}}
 ```
 
-Nutzt du ein [Betreiberprofil als Datei](package-dialog.md#vorhandenes-betreiberprofil-weiterverwenden),
+Nutzt du ein [Betreiberprofil als Datei](settings.md#regeln-aus-einer-datei),
 gehören diese Angaben dorthin und die Dialogfelder dieser Tabelle bleiben leer. Beides gemischt
 sperrt alle Schreibfunktionen.
 
@@ -275,7 +264,7 @@ Update.
 | „Asset plan expired“ | Frist abgelaufen. Wurde der Vorschlag nie ausgeführt: neu vorbereiten und neu freigeben. |
 | Schreiben wird nach einer Änderung der Einstellungen abgelehnt | Claude Desktop mit ⌘Q neu starten, dann neu vorbereiten. Alte Vorschläge gelten nicht mehr. |
 | Alle Schreibfunktionen gesperrt | `kix_writer_info` ansehen. Häufig sind Profildatei und Dialogfelder gemischt oder das Passwort fehlt. |
-| Anlage von KIX abgelehnt | Meist fehlt CREATE für die Klasse. Weitere Anlagen der Klasse sind gesperrt, bis du den Vorgang [im Helfer abschließt](writer-package.md#wenn-eine-asset-anlage-abgelehnt-wurde). |
+| Anlage von KIX abgelehnt | Meist fehlt CREATE für die Klasse. Weitere Anlagen der Klasse sind gesperrt, bis du den Vorgang [im Helfer abschließt](approval.md#ungeklärten-vorgang-abschließen). |
 | Ergebnis unklar, etwa nach einem Verbindungsabbruch | **Nicht wiederholen und keine Sperrdatei löschen.** Erst in KIX nachsehen, was geschrieben wurde. |
 | „A typed asset_id selection is required“ | Das Feld fasst nur ein Ziel. Weitere Ziele als eigene Verknüpfung anlegen. |
 | Der Helfer zeigt beim Ändern nur eine Asset-ID | Lass dir vorher eine Tabelle mit ID und Name geben und vergleiche damit. |
@@ -284,7 +273,7 @@ Update.
 
 Live auf einem Testsystem mit KIX 18.38 und dem Paket 0.41.0 unter macOS belegt sind alle hier
 benutzten Klassen und automatischen Verknüpfungen, Verknüpfungen mit `DependsOn` und die
-Sammelfreigabe ([Nachweis](integration-validation.md#bestandsübernahme-abnahme-durch-den-betreiber-31122026)).
+Sammelfreigabe ([Nachweis](development/integration-validation.md#bestandsübernahme-abnahme-durch-den-betreiber-31122026)).
 
 Noch nicht live erprobt:
 
@@ -296,7 +285,5 @@ Noch nicht live erprobt:
 
 ## Weiterlesen
 
-[Verweise und Gruppen](asset-references-and-groups.md) ·
-[Verknüpfungen](link-writes.md) ·
-[Auswahlwerte](asset-catalog-selections.md) ·
-[Helfer und Sammelfreigabe](writer-package.md#6-selbst-prüfen-und-freigeben)
+[Assets anlegen und ändern](asset-writes.md) · [Verknüpfungen](links.md) ·
+[Vorschläge freigeben](approval.md)

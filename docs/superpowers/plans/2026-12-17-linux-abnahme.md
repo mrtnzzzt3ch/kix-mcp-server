@@ -1,7 +1,7 @@
 # Plan: Linux-Betreiberabnahme (Entwurf 17.12.2026)
 
 **Stand 19.12.2026:** L2 abgeschlossen
-([Nachweis](../../integration-validation.md#linux-betreiberabnahme-l2-19122026));
+([Nachweis](../../development/integration-validation.md#linux-betreiberabnahme-l2-19122026));
 Entscheidung 1: neue Wegwerf-VM. L1 entfällt als eigener Lauf (durch L2 abgedeckt).
 Abweichungen: Passwort per SSH eingefügt statt an der seriellen Konsole getippt;
 `kix-write approve` statt **ja**-Abfrage. L3 offen.
@@ -28,7 +28,7 @@ Schritte, die nicht delegiert werden dürfen: Passwörter eintippen, Schreibfrei
 2. `kix-cmdb check-setup` ohne `--live`: lokaler Start über echtes STDIO.
 3. Discovery mit Standardauswahl und mit `KIX_MCP_MODULES`, darunter `asset_links`.
 4. Synthetischer Freigabeablauf mit lokalem Mock: prepare → `kix-write show` → approve → execute.
-5. Ergebnis im [Integrationsnachweis](../../integration-validation.md) als „Linux L1“ eintragen.
+5. Ergebnis im [Integrationsnachweis](../../development/integration-validation.md) als „Linux L1“ eintragen.
 
 Grenze: Die VM erreicht das Netz nur über einen HTTP-Proxy. Der Client setzt
 `trust_env=False`, daher ist dort kein Live-KIX möglich (siehe Live-Test 17.12.2026).

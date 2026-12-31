@@ -24,8 +24,7 @@ uv run --frozen kix-asset-write --help
 uv run --frozen kix-cmdb --help
 ```
 
-Für echte Seed-Läufe die [Testdaten-Anleitung](seed-generator.md) und
-[Pilotvorbereitung](seed-pilot-preparation.md) verwenden. Keine IDs aus Beispielen blind
+Für echte Seed-Läufe die [Testdaten-Anleitung](seed-generator.md) verwenden. Keine IDs aus Beispielen blind
 übernehmen. Das Desktop-Rechercheprofil darf diese Geschäftsschreibpfade nicht ausführen;
 der Werkzeugkasten wird getrennt konfiguriert.
 

@@ -5,7 +5,7 @@ Kleinster abgrenzbarer Schritt nach D1: **nur lesen**, keine neue KIX-Route, kei
 
 ## Umfang
 
-- Attributtyp `Contact` (Backend-Typmodul, siehe [API-Analyse](../../kix-api-analysis.md)):
+- Attributtyp `Contact` (Backend-Typmodul, siehe [API-Analyse](../../development/kix-api-analysis.md)):
   gespeicherter Wert ist die Kontakt-ID, ohne Typaufbereitung bei der Ausgabe.
 - Neues Leserprofil `KIX_ASSET_CONTACT_FIELDS` (JSON `{"<ClassID>": ["Pfad", …]}`),
   standardmäßig leer, gleiche Grenzen wie `KIX_ASSET_FIELDS` (≤10 Klassen, 1–20 Pfade).

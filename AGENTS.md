@@ -76,7 +76,7 @@
 
 - Keine erfundenen KIX-API-Endpunkte, HTTP-Methoden, Parameter oder Response-Felder.
   Neue Integration erst anhand offizieller Dokumentation bzw. belegtem Backend-Quellcode
-  begründen. Quelle, Version und Verifikationsstatus in docs/kix-api-analysis.md ergänzen.
+  begründen. Quelle, Version und Verifikationsstatus in docs/development/kix-api-analysis.md ergänzen.
 - Nicht verifizierte Endpunkte ausdrücklich kennzeichnen. Dokumentationsbeleg ist kein
   Nachweis der Verfügbarkeit in jeder KIX-18-Start-/Pro-Installation.
 - Keine Secrets im Repository: keine echten Passwörter, Tokens, privaten Schlüssel,
@@ -469,7 +469,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 
 - Skills, Kali, Prometheus, Ansible, Terraform, Dateisystemsammlung und ERP sind unabhängige
   Beispielanwendungen. Keine Producer-/Workflow-/Nachweisablagepflicht in den Produktkern einbauen.
-- Maßgebliche Grenze und Reihenfolge: docs/project-boundaries.md. Alte 0.20–0.22-Regeln
+- Maßgebliche Grenze und Reihenfolge: docs/development/project-boundaries.md. Alte 0.20–0.22-Regeln
   gelten für bestehende Kompatibilität weiter, nicht als Pflicht zur Erweiterung dieser Adapter.
 - Gemeinsame Infrastruktur aus models/base.py, local_files.py, cli.py, api/session.py und
   tools/common.py verwenden. Allgemeine Writer/Modelle nicht von Seed oder Tickettools abhängig machen.
