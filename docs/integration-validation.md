@@ -515,6 +515,35 @@ Sammelfreigabe im lokalen Helfer. Namen und Adressen bleiben außerhalb des Repo
   vermerkt. Drei Geräte waren zum Zeitpunkt der Übernahme im Netz nicht erreichbar.
 - Nicht geprüft: Standorte, Software, Dienste und mehrere Anschlüsse je Gerät.
 
+## Bestandsübernahme Teil 2: Dienste live (31.12.2026)
+
+Testsystem wie oben, Claude Desktop unter macOS mit dem Paket 0.41.0. Aufruf der Werkzeuge direkt
+über MCP, Schreibrichtlinie aus einem Betreiberprofil; jede Freigabe als Sammelfreigabe im lokalen
+Helfer. Namen und Adressen bleiben außerhalb des Repos.
+
+| Schritt | Pläne | Ergebnis |
+|---|---|---|
+| Dienste (Klasse Service) mit Typ, Kritikalität, Beschreibung und Verweis auf ihren Server anlegen | 20 | bestätigt |
+| Weitere Abhängigkeiten verknüpfen (`DependsOn`) | 5 | bestätigt |
+
+- Feldbefund vorab gelesen: `SectionGeneral.Criticality` ist Pflicht, Typ und Kritikalität sind
+  Katalogfelder. `SectionDependencies.RequiredAsset` nimmt genau ein Ziel auf.
+- KIX erzeugte zu jedem Verweis in `RequiredAsset` selbst genau eine Verknüpfung `DependsOn` vom
+  Dienst zum Server, wie in der Vorschau unter `automatic_link` angegeben. Ziele der Klassen
+  Computer und Hardware sind belegt.
+- Die fünf übrigen Verknüpfungen betreffen Dienste mit mehreren Servern und einen Dienst, der einen
+  anderen Dienst braucht. Danach 25 Verknüpfungen, von allen 20 Diensten aus zurückgelesen.
+- Alle 25 Pläne ohne Wiederholung ausgeführt (`replayed false`). Die Frist von 15 Minuten reichte
+  für beide Gruppen.
+- Befund Bedienung: Nach einer Änderung an der Profildatei lehnt der laufende Server Schreibvorgänge
+  ab, bis Claude Desktop neu gestartet ist. Neue Lesefreigaben gelten erst, wenn der Dialog
+  gespeichert und Claude Desktop neu gestartet wurde.
+- Einschränkung der Daten: Die Kritikalität ist überwiegend eine Einschätzung und keine gemessene
+  Größe.
+- Nicht geprüft: `RequiredService`, `ParentService`, Service-Owner, SLA-Zuordnung, Änderung eines
+  Dienstes und Entfernen von Verknüpfungen mit diesem Paket. Attributwerte wurden bei einem Dienst
+  zusätzlich über das Lesewerkzeug geprüft, bei den übrigen durch die Rückprüfung beim Anlegen.
+
 ## Verweise und Gruppen in Assets live (30.12.2026, unveröffentlicht)
 
 Testsystem wie oben, macOS mit Testpaket 0.40.4 vom Stand dieses Branches, Betreiberprofil mit
@@ -552,5 +581,7 @@ Ausschließlich eigens angelegte Test-Assets.
   Veröffentlichung öffentlich heruntergeladen, Prüfsumme bestätigt:
   `bd1d82a11ecd471608ef052dd568f0eb3a1bd64a70966af7f465be96fb34233c`.
 - Tag und Release hat der Betreiber über die GitHub-Oberfläche angelegt; kein Tag umgeschrieben.
-- Nicht geprüft: Installation und Aktualisierung auf 0.41.0 in Claude Desktop. Live geprüft wurden
-  die Funktionen mit den Testpaketen vor dem Release.
+- Vor dem Release live geprüft wurden die Funktionen mit den Testpaketen. Das installierte Paket
+  0.41.0 läuft in Claude Desktop unter macOS; Lesen, Asset-Anlage und Verknüpfung sind damit belegt
+  ([Dienste](#bestandsübernahme-teil-2-dienste-live-31122026)). Nicht geprüft: der
+  Aktualisierungsvorgang selbst.

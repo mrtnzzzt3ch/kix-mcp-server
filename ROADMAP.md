@@ -34,7 +34,9 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    - [x] F1 live auf dem Testsystem (19.12.2026): anlegen, Duplikat, entfernen.
    - [x] Release 0.38.0 mit F1.
    - [x] Workbench-Helfer und Desktop-Paket für F1 (PR #23, ab 0.41;
-     Abnahme mit echtem Claude Desktop offen).
+     Anlegen Asset–Asset mit 0.41.0 in Claude Desktop belegt (31.12.2026,
+     [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-dienste-live-31122026)),
+     Entfernen und Ticket–Asset mit diesem Release offen).
 2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben.
    - [x] Betreiberentscheidungen (19.12.2026), auf main neu aufgesetzt und vollständig
      verdrahtet ([Bedienung](docs/asset-contact-references.md#schreiben-d2b)).
@@ -85,9 +87,12 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
      Assets, verknüpft mit ihrer VM.
      - [x] Netz, Computer und Hardware mit Netzwerkanschluss übernommen (30.12.2026;
        [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-netz-computer-und-hardware-live-30122026-unveröffentlicht)).
-     - [ ] Standorte und Räume, Software und Dienste.
+     - [x] Dienste als eigene Assets, verknüpft mit ihrem Server (31.12.2026, Release 0.41.0;
+       [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-dienste-live-31122026)).
+     - [ ] Standorte und Räume, Software.
    - [ ] Abgenommen, wenn in KIX sichtbar ist, welche VM auf welchem Host läuft und welcher
-     Dienst daran hängt.
+     Dienst daran hängt. Beides ist seit 31.12.2026 im Testsystem eingetragen und zurückgelesen;
+     die Abnahme durch den Betreiber steht aus.
    - [ ] Anleitung für andere Anwender mit erfundenem Beispielbestand.
 6. [ ] **Stapelbetrieb ohne MCP-Client:** vorbereitete Pläne auch ohne Modell ausführen und
    viele Pläne in einem Betreiberschritt freigeben, damit ein externer Ablauf (zum Beispiel

@@ -2,7 +2,9 @@
 
 **Status: ab 0.41, synthetisch getestet. Live auf dem Testsystem belegt
 (30.12.2026): einzelner Verweis samt automatischer Verknüpfung und je eine Gruppenzeile, auch mit
-Auswahl- und Verweisfeld ([Nachweis](integration-validation.md#verweise-und-gruppen-in-assets-live-30122026-unveröffentlicht)).**
+Auswahl- und Verweisfeld ([Nachweis](integration-validation.md#verweise-und-gruppen-in-assets-live-30122026-unveröffentlicht));
+Dienste mit Verweis auf ihren Server (31.12.2026,
+[Nachweis](integration-validation.md#bestandsübernahme-teil-2-dienste-live-31122026)).**
 
 Damit lassen sich in Assets zwei Feldarten setzen, die vorher gesperrt waren:
 
