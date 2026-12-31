@@ -45,8 +45,8 @@
 - Transport STDIO. Lesender Ticketkern seit 0.2–0.5: server_info, kix_list_tickets,
   kix_get_ticket, kix_search_tickets, kix_list_ticket_articles, kix_list_ticket_history
   und kix_get_ticket_timeline. Spätere Werkzeuge regeln die Versionsabschnitte unten;
-  Stand 0.39: 47 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES;
-  unveröffentlicht auf main: 48 mit kix_list_ticket_catalogs.
+  Stand 0.41: 48 Core-Werkzeuge bei ungesetztem KIX_MCP_MODULES (ab 0.40 mit
+  kix_list_ticket_catalogs), 52 im gemeinsamen Desktop-Paket.
 - KIX-Konfiguration erst beim KIX-Tool-Aufruf laden. Keine Secrets in Tool-Argumenten.
 - Erlaubt sind POST /auth und DELETE /session für die eigene Session sowie lesende GETs
   auf /tickets, /tickets/{ticketId}, deren /articles- und /history-Unterressourcen, /system/users/{userId}
@@ -577,7 +577,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Vorschlag und alte Freigabe erhalten; Abschluss mit Befund, Zeit und Digest im Journal.
   Geschlossene Pläne nie freigeben/ausführen; andere Operationen/Artikel-ID bleiben gesperrt.
 
-## Lokaler Abschluss abgelehnter Asset-Anlagen (unveröffentlicht)
+## Lokaler Abschluss abgelehnter Asset-Anlagen 0.41
 
 - Betreiberentscheidung vom 30.12.2026: gleiche Regeln wie der Notizabschluss 0.29, zusätzlich
   für gebundene ausstehende `create_asset`-Pläne ohne Asset-ID. Asset-Änderungen, Verknüpfungen
@@ -705,7 +705,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   dem Request; Rücklesen; unklarer Ausgang sperrt ohne Wiederholung.
 - Workbench/Desktop-Paket noch nicht unterstützt (Settings lehnen aktive Workbench ab).
 
-## Ticketfelder ändern (opt-in, unveröffentlicht)
+## Ticketfelder ändern 0.41 (opt-in)
 
 - Modul `ticket_fields`, nicht im Standard: kix_prepare_ticket_fields/kix_set_ticket_fields.
   Ausschließlich PATCH /tickets/{ticketId} mit QueueID/TypeID/PriorityID/OwnerID/ResponsibleID;
@@ -748,12 +748,12 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   asset_contact_fields, writable_contacts) markiert profilierte einfache Contact-Blätter als
   supported. Leser-/Identifikations-/Abgleichspfade unverändert. Optionaler contact_guard nur bei Bedarf, None ausgelassen, alte Digests/
   Freigaben/Pending unverändert. Kontaktleserechte des Writers nicht automatisch vergeben.
-- Workbench/Desktop-Paket (unveröffentlicht nach 0.40.0): optionales `asset.contact_fields`
+- Workbench/Desktop-Paket (ab 0.41): optionales `asset.contact_fields`
   im Profil und Dialogfeld ASSET_CONTACT_FIELDS, leer ausgelassen (alte Profil-Digests
   unverändert). Pfad muss Asset-Schreibfeld sein; nicht mit CMDB-Profil kombinierbar; kein
   Leserfeld für D2a im Dialog. Freigabe unverändert nur im lokalen Helfer.
 
-## Verweise und Gruppen in Assets (unveröffentlicht)
+## Verweise und Gruppen in Assets 0.41
 
 - Eigene, standardmäßig leere Freigabe `asset.reference_fields` / ASSET_REFERENCE_FIELDS /
   KIX_WRITE_ASSET_REFERENCE_FIELDS: Pfad → erlaubte Zielklassen (`class_ids`); Pfad zusätzlich
@@ -767,7 +767,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Leser-, Identifikations- und Abgleichspfade kennen keine Zeilennummern.
 - reference_guard und reference_fields leer auslassen; alte Digests bleiben unverändert.
 
-## Sammelfreigabe im Helfer (unveröffentlicht)
+## Sammelfreigabe im Helfer 0.41
 
 - Betreiberentscheidung vom 25.12.2026: Auswahl `alle` im lokalen Helfer zeigt höchstens 25
   offene Pläne vollständig samt SHA-256, danach eine Übersicht, dann genau ein ausdrückliches ja.
