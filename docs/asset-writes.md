@@ -44,10 +44,10 @@ einem Feld.
 
 ## Auswahlwerte, Kontakte und Verweise
 
-Diese Felder verlangen im Paketdialog **zwei** Einträge: den Pfad unter **Assetklassen und Feldpfade**
+Diese Felder verlangen im Paketdialog **zwei** Einträge: den Pfad unter **Assets: Felder, die geändert werden dürfen**
 und zusätzlich, welche Werte erlaubt sind.
 
-**Auswahlwerte schreibend freigeben:** Katalog und erlaubte Werte
+**Assets: Auswahlwerte, die eingetragen werden dürfen:** Katalog und erlaubte Werte
 
 ```json
 {"92":{"SectionGeneral.Criticality":{"catalog_class":"ITSM::ConfigItem::Service::Criticality","item_ids":[71,72]}}}
@@ -56,13 +56,13 @@ und zusätzlich, welche Werte erlaubt sind.
 Die IDs liefert `kix_list_asset_field_choices`; dafür muss der Katalog
 [lesend freigegeben](assets.md#inhalte-lesen) sein.
 
-**Kontakte in Assets schreibend freigeben:** erlaubte Kontakt-IDs
+**Assets: Kontakte, die eingetragen werden dürfen:** erlaubte Kontakt-IDs
 
 ```json
 {"4":{"SectionGeneral.AssignedContact":{"contact_ids":[42,43]}}}
 ```
 
-**Verweise auf andere Assets schreibend freigeben:** erlaubte **Klassen** der Ziele
+**Assets: Verweise, die eingetragen werden dürfen:** erlaubte **Klassen** der Ziele
 
 ```json
 {"4":{"SectionGeneral.Location":{"class_ids":[7,8]}}}

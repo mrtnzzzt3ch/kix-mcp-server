@@ -36,9 +36,9 @@ nur die Leserfelder ein:
 
 | Feld | Eintragen |
 | --- | --- |
-| CMDB-Kataloge lesend erkunden | an |
-| Klassenschemata lesend freigeben | `[4,5,6,7,8,9,10,92]` (deine Klassen-IDs) |
-| Auswahlkataloge lesend freigeben | siehe unten |
+| Assets: Klassen und Status auflisten | an |
+| Assets: Klassen, deren Felder aufgelistet werden dürfen | `[4,5,6,7,8,9,10,92]` (deine Klassen-IDs) |
+| Assets: Auswahllisten, die gelesen werden dürfen | siehe unten |
 
 ```json
 {"4":{"SectionNetwork.NIC.IPoverDHCP":"ITSM::ConfigItem::YesNo"},"5":{"SectionNetwork.NIC.IPoverDHCP":"ITSM::ConfigItem::YesNo"},"92":{"SectionGeneral.Criticality":"ITSM::ConfigItem::Service::Criticality"}}
@@ -81,9 +81,9 @@ erlauben**. Dann:
 | Erlaubte Asset-Einsatzstatus-IDs | `16` (im Beispiel „Production“) |
 | Erlaubte Asset-Vorfallsstatus-IDs | `1` (im Beispiel „Operational“) |
 | Erlaubte Verknüpfungstypen | `ConfigItem-ConfigItem:DependsOn` |
-| Assetklassen und Feldpfade | Block A |
-| Auswahlwerte schreibend freigeben | Block B, mit deinen IDs |
-| Verweise auf andere Assets schreibend freigeben | Block C |
+| Assets: Felder, die geändert werden dürfen | Block A |
+| Assets: Auswahlwerte, die eingetragen werden dürfen | Block B, mit deinen IDs |
+| Assets: Verweise, die eingetragen werden dürfen | Block C |
 
 **Block A**, eine Zeile ohne Umbruch:
 

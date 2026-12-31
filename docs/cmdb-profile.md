@@ -46,8 +46,8 @@ Die Zahlen und Pfade sind Beispiele. Deine eigenen findest du [so](assets.md#fel
 ## Verwenden
 
 1. Datei außerhalb des Programmordners speichern und schützen: `chmod 600 cmdb-profile.json`
-2. **Desktop-Paket:** im Feld **Gemeinsames CMDB-Profil** auswählen und alle anderen Assetfelder auf den
-   Standard zurücksetzen. Claude mit ⌘Q neu starten.
+2. **Desktop-Paket:** im Feld **Asset-Regeln aus Datei (für Fortgeschrittene)** auswählen und
+   alle anderen Assetfelder auf den Standard zurücksetzen. Claude mit ⌘Q neu starten.
 3. **Ohne Paket:** im [Startskript](native-installation.md#3-startskript)
    `export KIX_CMDB_PROFILE=/voller/pfad/cmdb-profile.json` ergänzen und die Einträge `KIX_ASSET_…` und
    `KIX_WRITE_ASSET_…` für Felder und Status aus den Dateien entfernen. Vor einer

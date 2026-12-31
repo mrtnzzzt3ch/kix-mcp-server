@@ -20,7 +20,7 @@ Frag Claude:
 Liste mir aus KIX alle Queues, Status, Prioritäten und Tickettypen mit ihren IDs auf.
 ```
 
-Für Assets zuerst im Paketdialog **CMDB-Kataloge lesend erkunden** einschalten, Claude neu starten und
+Für Assets zuerst im Paketdialog **Assets: Klassen und Status auflisten** einschalten, Claude neu starten und
 fragen:
 
 ```text
@@ -46,8 +46,8 @@ In Claude **Einstellungen → Desktop-App → Erweiterungen → KIX** öffnen.
 | Feld | Eintragen |
 | --- | --- |
 | Änderungen aktivieren (optional) | an |
-| Schreibkontext | `writer` stehen lassen |
-| Separates Schreibkonto | z. B. `example-writer` |
+| Kurzname der Schreibverbindung | `writer` stehen lassen |
+| KIX-Schreibkonto | z. B. `example-writer` |
 | Passwort des Schreibkontos | nur hier eingeben |
 
 **Dazu je nach Funktion:**
@@ -79,7 +79,7 @@ schreiben willst. Mehrere IDs mit Komma trennen:
 
 | Feld | Beispiel | Bedeutung |
 | --- | --- | --- |
-| Assetklassen und Feldpfade | `4:SectionGeneral.Vendor,SectionGeneral.Model` | welche Felder welcher Klasse |
+| Assets: Felder, die geändert werden dürfen | `4:SectionGeneral.Vendor,SectionGeneral.Model` | welche Felder welcher Klasse |
 | Erlaubte Asset-Einsatzstatus-IDs | `16` | z. B. „Production“ |
 | Erlaubte Asset-Vorfallsstatus-IDs | `1` | z. B. „Operational“ |
 
@@ -138,7 +138,7 @@ Claude antwortet mit einer Vorschau. In KIX ist noch nichts passiert.
 | Beobachtung | Was tun |
 | --- | --- |
 | Eine Funktion fehlt in `enabled_operations` | meist fehlt ein Feld; die Meldung sagt nicht immer welches, vergleiche mit Schritt 3 |
-| Gar keine KIX-Werkzeuge mehr da | [CMDB-Profil](settings.md#regeln-aus-einer-datei) und **Kennung dieser Verbindung** prüfen |
+| Gar keine KIX-Werkzeuge mehr da | [CMDB-Profil](settings.md#regeln-aus-einer-datei) und **Kurzname der Leseverbindung** prüfen |
 | Alle Schreibfunktionen gesperrt | Schreibkonto oder Passwort fehlt, oder Profildatei und Dialogfelder sind gemischt |
 | Änderung im Dialog wirkt nicht | Claude mit ⌘Q ganz beenden; Fenster schließen genügt nicht |
 | Alter Vorschlag wird nach einer Änderung abgelehnt | Richtig so: neu vorbereiten, neu freigeben |

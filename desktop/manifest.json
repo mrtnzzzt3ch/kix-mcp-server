@@ -3,7 +3,7 @@
   "name": "kix-mcp-server",
   "display_name": "KIX",
   "version": "0.41.0",
-  "description": "KIX recherchieren und optional kontrollierte Änderungen mit unabhängiger lokaler Freigabe ausführen.",
+  "description": "Tickets, Assets, Kontakte und Organisationen in KIX lesen. Änderungen nur, wenn du sie einschaltest und jede selbst freigibst.",
   "author": {
     "name": "kix-mcp-server contributors"
   },
@@ -72,55 +72,55 @@
   "user_config": {
     "context": {
       "type": "string",
-      "title": "Kennung dieser Verbindung",
-      "description": "Technischer Kurzname, z. B. labor. Nur kleine Buchstaben, Ziffern, _ und -; maximal 64 Zeichen. Kein Kundenname oder Secret.",
+      "title": "Kurzname der Leseverbindung",
+      "description": "Normalerweise so lassen. Erlaubt sind kleine Buchstaben, Ziffern, _ und -, höchstens 64 Zeichen.",
       "default": "desktop",
       "required": true
     },
     "base_url": {
       "type": "string",
-      "title": "KIX API-Adresse",
-      "description": "Vollständige HTTPS-Adresse bis /api/v1, z. B. https://kix.example.invalid/api/v1. Der Mac muss diese Adresse erreichen können.",
+      "title": "KIX-API-Adresse",
+      "description": "Vollständig bis /api/v1, z. B. https://kix.example.invalid/api/v1. Dein Mac muss die Adresse erreichen.",
       "required": true
     },
     "username": {
       "type": "string",
       "title": "KIX-Lesekonto",
-      "description": "Agent-Login mit den benötigten Leserechten. Kein Administratorkonto verwenden.",
+      "description": "Login des Kontos, mit dem Claude liest. Kein Administratorkonto verwenden.",
       "required": true
     },
     "password": {
       "type": "string",
       "title": "Passwort des Lesekontos",
-      "description": "Wird als sensibles Konfigurationsfeld an Claude übergeben. Nicht in Chats oder Tickets einfügen.",
+      "description": "Nur hier eingeben, nie im Chat.",
       "sensitive": true,
       "required": true
     },
     "write_enabled": {
       "type": "boolean",
       "title": "Änderungen aktivieren (optional)",
-      "description": "Standard: aus. Kein Schreibzugriff ohne separate Zugangsdaten, passende Grenzen und einzelne lokale Freigabe.",
+      "description": "Hauptschalter, normalerweise aus. Zum Schreiben brauchst du außerdem ein Schreibkonto, mindestens eine der Funktionen unten und die erlaubten Werte dazu. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "writer_context": {
       "type": "string",
-      "title": "Schreibkontext",
-      "description": "Beim Umstieg vom bisherigen Writer dessen Kennung beibehalten; normalerweise writer.",
+      "title": "Kurzname der Schreibverbindung",
+      "description": "Normalerweise so lassen. Nach einer Änderung passen offene Vorschläge nicht mehr.",
       "required": false,
       "default": "writer"
     },
     "writer_username": {
       "type": "string",
-      "title": "Separates Schreibkonto",
-      "description": "Kein Rückgriff auf das Lesekonto. Bei bestehendem Betreiberprofil dessen Login eintragen.",
+      "title": "KIX-Schreibkonto",
+      "description": "Login des zweiten Kontos, das nur zum Schreiben dient. Das Lesekonto wird dafür nie verwendet.",
       "required": false,
       "default": ""
     },
     "writer_password": {
       "type": "string",
       "title": "Passwort des Schreibkontos",
-      "description": "Nur hier lokal eingeben. Wird nicht im Betreiberprofil gespeichert.",
+      "description": "Nur hier eingeben, nie im Chat.",
       "required": false,
       "default": "",
       "sensitive": true
@@ -128,238 +128,238 @@
     "create_ticket": {
       "type": "boolean",
       "title": "Ticketanlage erlauben",
-      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "description": "Braucht die sechs Ticketfelder unten: Notizkanal bis Tickettypen. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "add_note": {
       "type": "boolean",
       "title": "Interne Notizen erlauben",
-      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "description": "Notizen, die Kunden nicht sehen. Braucht die sechs Ticketfelder unten. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "set_state": {
       "type": "boolean",
       "title": "Statusänderungen erlauben",
-      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "description": "Braucht die sechs Ticketfelder und die erlaubten Zielstatus. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "set_fields": {
       "type": "boolean",
       "title": "Ticketfelder ändern erlauben",
-      "description": "Queue, Priorität, Typ, Besitzer und Verantwortlichen offener Tickets ändern. Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "description": "Queue, Priorität, Typ, Besitzer und Verantwortlicher offener Tickets. Braucht die sechs Ticketfelder und mindestens eine Liste „Erlaubte Ziel-…“. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "create_asset": {
       "type": "boolean",
       "title": "Assetanlage erlauben",
-      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "description": "Braucht die änderbaren Felder und die erlaubten Asset-Status. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "update_asset": {
       "type": "boolean",
       "title": "Assetänderungen erlauben",
-      "description": "Nur Funktionsumfang aktivieren; jeder konkrete Vorschlag benötigt weiterhin eine unabhängige lokale Freigabe.",
+      "description": "Braucht die änderbaren Felder und die erlaubten Asset-Status. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "create_link": {
       "type": "boolean",
       "title": "Verknüpfungen anlegen erlauben",
-      "description": "Nur mit lokaler Freigabe je Vorschlag. Erlaubte Typen unten angeben.",
+      "description": "Zwischen Assets oder zwischen Ticket und Asset. Braucht die erlaubten Verknüpfungstypen. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "remove_link": {
       "type": "boolean",
       "title": "Verknüpfungen entfernen erlauben",
-      "description": "Nur mit lokaler Freigabe je Vorschlag. Erlaubte Typen unten angeben.",
+      "description": "Braucht die erlaubten Verknüpfungstypen. Jede Änderung gibst du weiterhin selbst frei.",
       "required": false,
       "default": false
     },
     "cmdb_profile": {
       "type": "file",
-      "title": "Gemeinsames CMDB-Profil",
-      "description": "Optionales privates, passwortfreies Profil für CMDB-Lese- und Schreibregeln. Andere CMDB-Regelfelder auf Standard lassen. Funktionen und lokale Freigabe bleiben getrennt.",
+      "title": "Asset-Regeln aus Datei (für Fortgeschrittene)",
+      "description": "CMDB-Profil mit Lese- und Schreibregeln für Assets, ohne Passwörter. Die übrigen Assetfelder dann nicht ausfüllen, sonst startet die Erweiterung nicht.",
       "required": false,
       "default": ""
     },
     "profile": {
       "type": "file",
-      "title": "Vorhandenes Betreiberprofil (Experten/Umstieg)",
-      "description": "Optional statt der nachfolgenden Policyfelder. Diese dann leer lassen. API, Schreibkontext und Login müssen passen. Checkboxen begrenzen die freigegebenen Funktionen zusätzlich.",
+      "title": "Schreibregeln aus Datei (für Fortgeschrittene)",
+      "description": "Betreiberprofil mit allen Schreibregeln. Die Felder mit erlaubten Werten dann leer lassen. Adresse, Schreibkonto und Kurzname müssen zur Datei passen. Die Schalter oben gelten zusätzlich.",
       "required": false,
       "default": ""
     },
     "note_channel_id": {
       "type": "string",
       "title": "Notizkanal-ID",
-      "description": "Für Ticketfunktionen: genau eine geprüfte Kanal-ID für interne Notizen.",
+      "description": "Für alle Ticketfunktionen nötig. Eine Zahl; im Auslieferungsstand von KIX 1 (Kanal „note“).",
       "required": false,
       "default": ""
     },
     "agent_sender_type_id": {
       "type": "string",
       "title": "Agent-Absendertyp-ID",
-      "description": "Für Ticketfunktionen: genau eine geprüfte Agent-Absendertyp-ID.",
+      "description": "Für alle Ticketfunktionen nötig. Eine Zahl; im Auslieferungsstand von KIX 1 (Absendertyp „agent“).",
       "required": false,
       "default": ""
     },
     "queue_ids": {
       "type": "string",
       "title": "Erlaubte Queue-IDs",
-      "description": "Für Ticketfunktionen: geprüfte IDs durch Komma trennen, z. B. 1,2. Keine Wildcards.",
+      "description": "Nur Tickets in diesen Queues. Für alle Ticketfunktionen nötig. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "state_ids": {
       "type": "string",
       "title": "Erlaubte Ausgangsstatus-IDs",
-      "description": "Für Ticketfunktionen: aktuelle Status der erlaubten Zieltickets, durch Komma getrennt.",
+      "description": "Nur Tickets, die jetzt diesen Status haben; bei neuen Tickets der Anfangsstatus. Für alle Ticketfunktionen nötig. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "priority_ids": {
       "type": "string",
       "title": "Erlaubte Prioritäts-IDs",
-      "description": "Für Ticketfunktionen: geprüfte IDs durch Komma trennen.",
+      "description": "Nur Tickets mit diesen Prioritäten. Für alle Ticketfunktionen nötig. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "type_ids": {
       "type": "string",
       "title": "Erlaubte Tickettyp-IDs",
-      "description": "Für Ticketfunktionen: geprüfte IDs durch Komma trennen.",
+      "description": "Nur Tickets dieser Typen. Für alle Ticketfunktionen nötig. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "target_state_ids": {
       "type": "string",
       "title": "Erlaubte Zielstatus-IDs",
-      "description": "Nur für Statusänderungen: geprüfte IDs gültiger new/open/close-Status.",
+      "description": "Wohin der Status wechseln darf. Nur für „Statusänderungen erlauben“. Wartende Status sind nicht möglich. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "target_queue_ids": {
       "type": "string",
       "title": "Erlaubte Ziel-Queues",
-      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Queue wird nicht geändert.",
+      "description": "Wohin Tickets verschoben werden dürfen; leer = gesperrt. Nur für „Ticketfelder ändern erlauben“. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "target_priority_ids": {
       "type": "string",
       "title": "Erlaubte Ziel-Prioritäten",
-      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Priorität wird nicht geändert.",
+      "description": "Welche Priorität gesetzt werden darf; leer = gesperrt. Nur für „Ticketfelder ändern erlauben“. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "target_type_ids": {
       "type": "string",
       "title": "Erlaubte Ziel-Tickettypen",
-      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Tickettyp wird nicht geändert.",
+      "description": "Welcher Tickettyp gesetzt werden darf; leer = gesperrt. Nur für „Ticketfelder ändern erlauben“. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "target_owner_ids": {
       "type": "string",
       "title": "Erlaubte Ziel-Besitzer (Benutzer-IDs)",
-      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Besitzer wird nicht geändert. Benutzer 1 wird immer abgelehnt.",
+      "description": "Wer Besitzer werden darf; leer = gesperrt. Benutzer 1 wird immer abgelehnt. Nur für „Ticketfelder ändern erlauben“. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "target_responsible_ids": {
       "type": "string",
       "title": "Erlaubte Ziel-Verantwortliche (Benutzer-IDs)",
-      "description": "Nur für Ticketfelder ändern: geprüfte IDs durch Komma trennen. Leer = Verantwortlicher wird nicht geändert. Benutzer 1 wird immer abgelehnt.",
+      "description": "Wer Verantwortlicher werden darf; leer = gesperrt. Benutzer 1 wird immer abgelehnt. Nur für „Ticketfelder ändern erlauben“. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "link_types": {
       "type": "string",
       "title": "Erlaubte Verknüpfungstypen",
-      "description": "Paar und Typen wie in KIX, z. B. ConfigItem-ConfigItem:DependsOn; Ticket-ConfigItem:Normal",
+      "description": "Nur für Verknüpfungen. Beispiel: ConfigItem-ConfigItem:DependsOn; Ticket-ConfigItem:Normal",
       "required": false,
       "default": ""
     },
     "asset_fields": {
       "type": "string",
-      "title": "Assetklassen und Feldpfade",
-      "description": "Nur für Assets: Klasse:Pfad,Pfad;Klasse:Pfad, z. B. 4:SectionGeneral.Model,SectionSoftware.OperatingSystem. Geprüfte Pfade, keine Wildcards. Komplexe Profile alternativ über vorhandene Profildatei.",
+      "title": "Assets: Felder, die geändert werden dürfen",
+      "description": "Gilt auch beim Anlegen. Klassen-ID, Doppelpunkt, Feldpfade; Klassen mit Semikolon trennen. Beispiel: 4:SectionGeneral.Vendor,SectionGeneral.Model;5:SectionGeneral.Model",
       "required": false,
       "default": ""
     },
     "deployment_state_ids": {
       "type": "string",
       "title": "Erlaubte Asset-Einsatzstatus-IDs",
-      "description": "Nur für Assetfunktionen: geprüfte IDs durch Komma trennen.",
+      "description": "Auch die Status eintragen, die vorhandene Assets schon haben. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "incident_state_ids": {
       "type": "string",
       "title": "Erlaubte Asset-Vorfallsstatus-IDs",
-      "description": "Nur für Assetfunktionen: geprüfte IDs durch Komma trennen.",
+      "description": "Auch die Status eintragen, die vorhandene Assets schon haben. IDs mit Komma trennen, z. B. 1,2.",
       "required": false,
       "default": ""
     },
     "asset_discovery_enabled": {
       "type": "boolean",
-      "title": "CMDB-Kataloge lesend erkunden",
-      "description": "Klassen und Deployment-/Incident-Statuskataloge mit dem Lesekonto abrufen. Keine Attributwerte oder Schreibfreigabe.",
+      "title": "Assets: Klassen und Status auflisten",
+      "description": "Claude darf die Assetklassen und Asset-Status mit ihren IDs nennen. Gibt keine Feldinhalte frei.",
       "default": false,
       "required": false
     },
     "asset_schema_class_ids": {
       "type": "string",
-      "title": "Klassenschemata lesend freigeben",
-      "description": "JSON-Liste tatsächlich geprüfter Klassen-IDs, z. B. [4]. Nur Feldbeschreibungen, keine Werte oder Schreibrechte. Leer: keine zusätzliche Freigabe.",
+      "title": "Assets: Klassen, deren Felder aufgelistet werden dürfen",
+      "description": "Klassen-IDs in eckigen Klammern, z. B. [4]. Zeigt nur, welche Felder es gibt, keine Inhalte. [] = keine.",
       "default": "[]",
       "required": false
     },
     "asset_identity_fields": {
       "type": "string",
-      "title": "Asset-Identifikatoren freigeben",
-      "description": "JSON-Objekt mit geprüften Klassen-IDs und Feldpfaden für exakte Kandidatensuche. Keine automatische Identität oder Schreibfreigabe.",
+      "title": "Assets: Felder zum Wiederfinden",
+      "description": "Felder, über die ein Asset genau gesucht werden darf, etwa die Seriennummer. Sie müssen auch unter „Felder, die gelesen werden dürfen“ stehen. Beispiel: {\"4\":[\"SectionHardware.SerialNumber\"]}. {} = keine.",
       "default": "{}",
       "required": false
     },
     "asset_reader_fields": {
       "type": "string",
-      "title": "Asset-Attributwerte lesend freigeben",
-      "description": "JSON-Objekt mit Klassen-IDs und ausdrücklich freigegebenen Feldpfaden. Getrennt von Asset-Schreibfeldern; Identifikatoren benötigen zusätzlich dieses Leserprofil.",
+      "title": "Assets: Felder, die gelesen werden dürfen",
+      "description": "Claude sieht die Inhalte dieser Felder. Beispiel: {\"4\":[\"SectionGeneral.Model\"]}. {} = keine.",
       "default": "{}",
       "required": false
     },
     "asset_reader_choices": {
       "type": "string",
-      "title": "Auswahlkataloge lesend freigeben",
-      "description": "JSON: Klassen-ID → Feldpfad → Katalogklasse. Nur geprüfte Schemafelder; keine Writer-Freigabe.",
+      "title": "Assets: Auswahllisten, die gelesen werden dürfen",
+      "description": "Für Felder mit fester Auswahl. Beispiel: {\"92\":{\"SectionGeneral.Criticality\":\"ITSM::ConfigItem::Service::Criticality\"}}. {} = keine.",
       "default": "{}",
       "required": false
     },
     "asset_choice_fields": {
       "type": "string",
-      "title": "Auswahlwerte schreibend freigeben",
-      "description": "JSON: Klassen-ID → Feldpfad → {catalog_class, item_ids}. Zusätzlich zu Asset-Schreibfeldern und lokaler Einzelfreigabe.",
+      "title": "Assets: Auswahlwerte, die eingetragen werden dürfen",
+      "description": "Beispiel: {\"92\":{\"SectionGeneral.Criticality\":{\"catalog_class\":\"ITSM::ConfigItem::Service::Criticality\",\"item_ids\":[71,72]}}}. Das Feld muss auch unter „Felder, die geändert werden dürfen“ stehen.",
       "default": "",
       "required": false
     },
     "asset_contact_fields": {
       "type": "string",
-      "title": "Kontakte in Assets schreibend freigeben",
-      "description": "JSON: Klassen-ID → Feldpfad → {contact_ids}, z. B. {\"4\":{\"SectionGeneral.AssignedContact\":{\"contact_ids\":[12,15]}}}. Pfad zusätzlich bei den Asset-Schreibfeldern eintragen. Nicht zusammen mit einem CMDB-Profil.",
+      "title": "Assets: Kontakte, die eingetragen werden dürfen",
+      "description": "Beispiel: {\"4\":{\"SectionGeneral.AssignedContact\":{\"contact_ids\":[12,15]}}}. Das Feld muss auch unter „Felder, die geändert werden dürfen“ stehen.",
       "default": "",
       "required": false
     },
     "asset_reference_fields": {
       "type": "string",
-      "title": "Verweise auf andere Assets schreibend freigeben",
-      "description": "JSON: Klassen-ID → Feldpfad → {class_ids}, z. B. {\"4\":{\"SectionGeneral.Location\":{\"class_ids\":[6,7,8]}}}. class_ids sind die erlaubten Klassen der Ziel-Assets. Pfad zusätzlich bei den Asset-Schreibfeldern eintragen. KIX legt dazu selbst Verknüpfungen an. Nicht zusammen mit einem CMDB-Profil.",
+      "title": "Assets: Verweise, die eingetragen werden dürfen",
+      "description": "class_ids sind die erlaubten Klassen der Ziel-Assets. Beispiel: {\"4\":{\"SectionGeneral.Location\":{\"class_ids\":[6,7,8]}}}. Das Feld muss auch unter „Felder, die geändert werden dürfen“ stehen. KIX legt dazu selbst Verknüpfungen an.",
       "default": "",
       "required": false
     }
