@@ -89,7 +89,9 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
        [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-netz-computer-und-hardware-live-30122026-unveröffentlicht)).
      - [x] Dienste als eigene Assets, verknüpft mit ihrem Server (31.12.2026, Release 0.41.0;
        [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-dienste-live-31122026)).
-     - [ ] Standorte und Räume, Software.
+     - [x] Standort, Gebäude und Räume angelegt, Geräte ihrem Ort zugeordnet (31.12.2026,
+       Release 0.41.0; [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-standorte-und-räume-live-31122026)).
+     - [ ] Software.
    - [ ] Abgenommen, wenn in KIX sichtbar ist, welche VM auf welchem Host läuft und welcher
      Dienst daran hängt. Beides ist seit 31.12.2026 im Testsystem eingetragen und zurückgelesen;
      die Abnahme durch den Betreiber steht aus.

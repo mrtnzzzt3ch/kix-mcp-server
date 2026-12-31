@@ -544,6 +544,38 @@ Helfer. Namen und Adressen bleiben außerhalb des Repos.
   Dienstes und Entfernen von Verknüpfungen mit diesem Paket. Attributwerte wurden bei einem Dienst
   zusätzlich über das Lesewerkzeug geprüft, bei den übrigen durch die Rückprüfung beim Anlegen.
 
+## Bestandsübernahme Teil 2: Standorte und Räume live (31.12.2026)
+
+Testsystem, Paket und Freigabeweg wie bei den Diensten. Namen und Adressen bleiben außerhalb des
+Repos.
+
+| Schritt | Pläne | Ergebnis |
+|---|---|---|
+| Standort (Klasse Location) mit Notiz anlegen | 1 | bestätigt |
+| Gebäude (Building) mit Verweis auf den Standort anlegen | 4 | bestätigt |
+| Räume (Room) mit Notiz anlegen, 14 davon mit Verweis auf ihr Gebäude, 12 mit Etage | 15 | bestätigt |
+| Vorhandene Geräte ihrem Raum oder Gebäude zuordnen (9 Computer, 18 Hardware) | 27 | bestätigt |
+| Notiz eines Raums ändern | 1 | bestätigt |
+
+- Feldbefund vorab gelesen: Die Klassen Location, Building und Room haben kein Pflichtfeld. Location
+  hat kein Elternfeld; `SectionGeneral.ParentLocation` verweist bei Building auf Location und bei
+  Room nur auf Building. Die Etage ist das Textfeld `SectionGeneral.Floor` der Klasse Room.
+- `SectionGeneral.Location` nahm bei Hardware sowohl einen Raum als auch direkt ein Gebäude an. Bei
+  Computer ist in diesem Lauf nur der Raum belegt.
+- KIX erzeugte zu jedem der 45 Verweise selbst genau eine Verknüpfung `Includes` vom übergeordneten
+  Ort, wie in der Vorschau unter `automatic_link` angegeben. Alle 45 zurückgelesen.
+- Ein Raum ohne Gebäude und Etage ließ sich anlegen und Geräten zuordnen.
+- Weil jeder Verweis ein vorhandenes Ziel braucht, waren vier Freigaberunden nötig: Standort,
+  Gebäude, Räume, Geräte. Alle 48 Pläne ohne Wiederholung ausgeführt (`replayed false`).
+- Befund Bedienung: Die Vorschau von `kix_prepare_asset_update` nennt vom geänderten Asset nur die
+  ID, nicht den Namen. Die Zuordnung von ID und Name wurde deshalb vorher über
+  `kix_list_assets` geprüft.
+- Einschränkung der Daten: Ein Teil der Orte ist aus der Netzverkabelung abgeleitet oder beruht auf
+  Angaben des Betreibers und wurde nicht vor Ort geprüft.
+- Nicht geprüft: Adressfelder, Raumbezeichnung, Wechsel eines bereits gesetzten Orts und Leeren des
+  Verweises. Die Attributwerte wurden durch die Rückprüfung beim Schreiben geprüft, nicht zusätzlich
+  über das Lesewerkzeug.
+
 ## Verweise und Gruppen in Assets live (30.12.2026, unveröffentlicht)
 
 Testsystem wie oben, macOS mit Testpaket 0.40.4 vom Stand dieses Branches, Betreiberprofil mit
