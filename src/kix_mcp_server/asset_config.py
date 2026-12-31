@@ -11,19 +11,27 @@ from kix_mcp_server.config import KixSettings
 from kix_mcp_server.context_config import ContextSettings
 from kix_mcp_server.models.asset_choices import ChoiceFieldPolicy, catalog_name
 from kix_mcp_server.models.asset_contact_writes import ContactFieldPolicy
-from kix_mcp_server.models.asset_schema import PATH
+from kix_mcp_server.models.asset_references import ReferenceFieldPolicy
+from kix_mcp_server.models.asset_schema import PATH, write_path
 
 
-def validate_profiles(value: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
+def validate_profiles(
+    value: dict[str, tuple[str, ...]], *, valid=PATH.fullmatch
+) -> dict[str, tuple[str, ...]]:
     if len(value) > 10 or any(
         not re.fullmatch(r"[1-9][0-9]{0,9}", key)
         or not 1 <= len(paths) <= 20
         or len(set(paths)) != len(paths)
-        or any(not PATH.fullmatch(path) for path in paths)
+        or any(not valid(path) for path in paths)
         for key, paths in value.items()
     ):
         raise ValueError("Invalid local asset field policy")
     return value
+
+
+def validate_write_profiles(value: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
+    """Write policies may additionally name numbered rows of valued groups."""
+    return validate_profiles(value, valid=write_path)
 
 
 class AssetPolicy(ContextSettings):
@@ -72,6 +80,11 @@ class AssetIdentityPolicy(ContextSettings):
 
 def validate_choice_profiles(value):
     validate_profiles({key: tuple(fields) for key, fields in value.items()})
+    return value
+
+
+def validate_write_choice_profiles(value):
+    validate_write_profiles({key: tuple(fields) for key, fields in value.items()})
     return value
 
 
@@ -126,14 +139,17 @@ class AssetWriteSettings(KixSettings):
     model_config = AssetWriteSwitch.model_config
     asset_fields: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     asset_choice_fields: dict[str, dict[str, ChoiceFieldPolicy]] = Field(default_factory=dict)
-    _choices = field_validator("asset_choice_fields")(validate_choice_profiles)
+    _choices = field_validator("asset_choice_fields")(validate_write_choice_profiles)
     # D2b: single Contact attributes, explicit contact ID allowlist; path must also be in
     # asset_fields. Empty by default; no name/e-mail lookup and no reader fallback.
     asset_contact_fields: dict[str, dict[str, ContactFieldPolicy]] = Field(default_factory=dict)
-    _contacts = field_validator("asset_contact_fields")(validate_choice_profiles)
+    _contacts = field_validator("asset_contact_fields")(validate_write_choice_profiles)
+    # Asset references (location, network, software): allowed classes of referenced assets.
+    asset_reference_fields: dict[str, dict[str, ReferenceFieldPolicy]] = Field(default_factory=dict)
+    _references = field_validator("asset_reference_fields")(validate_write_choice_profiles)
     asset_deployment_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
     asset_incident_state_ids: tuple[Annotated[int, Field(strict=True, gt=0)], ...] = ()
-    _profiles = field_validator("asset_fields")(validate_profiles)
+    _profiles = field_validator("asset_fields")(validate_write_profiles)
 
     @field_validator("asset_deployment_state_ids", "asset_incident_state_ids")
     @classmethod
@@ -143,10 +159,13 @@ class AssetWriteSettings(KixSettings):
         return values
 
     @model_validator(mode="after")
-    def contact_paths_also_writable(self):
+    def reference_paths_also_writable(self):
         for cls, fields in self.asset_contact_fields.items():
             if not set(fields) <= set(self.asset_fields.get(cls, ())):
                 raise ValueError("Contact write paths must also be in KIX_WRITE_ASSET_FIELDS")
+        for cls, fields in self.asset_reference_fields.items():
+            if not set(fields) <= set(self.asset_fields.get(cls, ())):
+                raise ValueError("Reference write paths must also be in KIX_WRITE_ASSET_FIELDS")
         return self
 
     def paths(self, class_id: int) -> tuple[str, ...]:

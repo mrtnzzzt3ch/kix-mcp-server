@@ -41,6 +41,7 @@ sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen
 | Assetklassen und Feldpfade | z. B. 4:SectionGeneral.Model,SectionSoftware.OperatingSystem;5:General.Name |
 | Erlaubte Asset-Einsatz-/Vorfallsstatus-IDs | Zwei geprüfte Listen für Assetfunktionen |
 | Kontakte in Assets schreibend freigeben | Unveröffentlicht (nach 0.40.0), siehe [Kontaktreferenzen](asset-contact-references.md#im-desktop-paket-und-in-der-workbench) |
+| Verweise auf andere Assets schreibend freigeben | Unveröffentlicht (nach 0.40.0), siehe [Verweise und Gruppen](asset-references-and-groups.md) |
 
 IDs und Feldpfade sind installationsabhängig. Beispiele sind Syntaxbeispiele, keine
 Empfehlung für Rechte oder konkrete Daten. Der Dialog kennt keine dynamischen KIX-Auswahllisten.

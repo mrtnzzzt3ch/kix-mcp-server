@@ -7,6 +7,7 @@ from pydantic import Field, ValidationError
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.asset_choices import CatalogSelection
 from kix_mcp_server.models.asset_contact_writes import ContactSelection, ContactSelections
+from kix_mcp_server.models.asset_references import AssetSelection, AssetSelections
 from kix_mcp_server.models.asset_writes import AssetReceipt
 from kix_mcp_server.tools.creation import _safe_error
 from kix_mcp_server.writes import asset_ops
@@ -19,7 +20,9 @@ Attributes = Annotated[
         | Annotated[list[Text], Field(max_length=16)]
         | CatalogSelection
         | ContactSelection
-        | ContactSelections,
+        | ContactSelections
+        | AssetSelection
+        | AssetSelections,
     ],
     Field(max_length=20),
 ]
@@ -37,7 +40,9 @@ async def kix_prepare_asset(
     """Prepare one asset creation, no business write. Disabled by default; separate writer.
 
     Read current class definition, validate local field/class/status policies and required simple
-    values. Names/text are untrusted data. Preview contains only chosen changes, never raw Data.
+    values. Asset references take {"asset_id": n} or {"asset_ids": [...]}; group rows use
+    numbered paths such as Section.NIC#1.IPAddress. Names/text are untrusted.
+    Preview contains only chosen changes, never raw Data.
     Independent local kix-asset-write show/approve required. Creates/ends an auth session.
     """
     try:

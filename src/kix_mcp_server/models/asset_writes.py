@@ -6,6 +6,7 @@ from pydantic import Field, HttpUrl, JsonValue, field_validator, model_validator
 
 from kix_mcp_server.models.asset_choices import ChoiceGuard
 from kix_mcp_server.models.asset_contact_writes import ContactGuard
+from kix_mcp_server.models.asset_references import ReferenceGuard
 from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
 from kix_mcp_server.models.local_binding import LocalPlanBinding
@@ -49,6 +50,9 @@ class AssetProposal(StrictModel):
     changes: dict[str, dict[str, JsonValue]]
     choice_guard: ChoiceGuard | None = Field(default=None, exclude_if=lambda value: value is None)
     contact_guard: ContactGuard | None = Field(default=None, exclude_if=lambda value: value is None)
+    reference_guard: ReferenceGuard | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     intake: AssetIntakeProvenance | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

@@ -197,6 +197,7 @@ def policy_settings(operation):
         asset_fields=p.asset.fields,
         asset_choice_fields=p.asset.choice_fields,
         asset_contact_fields=p.asset.contact_fields,
+        asset_reference_fields=p.asset.reference_fields,
         asset_deployment_state_ids=p.asset.deployment_state_ids,
         asset_incident_state_ids=p.asset.incident_state_ids,
         link_types=p.link.link_types,
@@ -255,6 +256,7 @@ def settings_values(settings_cls):
             asset_fields=p.asset.fields,
             asset_choice_fields=p.asset.choice_fields,
             asset_contact_fields=p.asset.contact_fields,
+            asset_reference_fields=p.asset.reference_fields,
             asset_deployment_state_ids=p.asset.deployment_state_ids,
             asset_incident_state_ids=p.asset.incident_state_ids,
         )

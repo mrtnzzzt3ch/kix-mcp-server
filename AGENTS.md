@@ -743,6 +743,20 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   unverändert). Pfad muss Asset-Schreibfeld sein; nicht mit CMDB-Profil kombinierbar; kein
   Leserfeld für D2a im Dialog. Freigabe unverändert nur im lokalen Helfer.
 
+## Verweise und Gruppen in Assets (unveröffentlicht)
+
+- Eigene, standardmäßig leere Freigabe `asset.reference_fields` / ASSET_REFERENCE_FIELDS /
+  KIX_WRITE_ASSET_REFERENCE_FIELDS: Pfad → erlaubte Zielklassen (`class_ids`); Pfad zusätzlich
+  Asset-Schreibfeld; nicht mit CMDB-Profil kombinierbar.
+- KIX prüft CIClassReference-Werte nicht. Jeder nichtleere Verweis (neu und erhalten) wird vor
+  Plan und POST per GET /cmdb/configitems/{id} auf Lesbarkeit und Klasse geprüft; 403/404
+  blockieren, 401 und andere Fehler brechen ab. Kein Selbstverweis.
+- Automatische KIX-Verknüpfungen (Typ, Richtung) immer in der Vorschau nennen.
+- Gruppen mit Unterfeldern nur in der Writer-Sicht als nummerierte Zeilen (`Pfad#1.Unterfeld`);
+  nur flache Unterfelder unter einfachen Dummy-Gruppen. Mehr Zeilen als freigegeben blockieren.
+  Leser-, Identifikations- und Abgleichspfade kennen keine Zeilennummern.
+- reference_guard und reference_fields leer auslassen; alte Digests bleiben unverändert.
+
 ## Sammelfreigabe im Helfer (unveröffentlicht)
 
 - Betreiberentscheidung vom 25.12.2026: Auswahl `alle` im lokalen Helfer zeigt höchstens 25

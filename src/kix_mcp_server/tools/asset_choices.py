@@ -8,7 +8,6 @@ from kix_mcp_server.api.asset_details import AssetDetailClient
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.asset_config import AssetChoicePolicy, check_asset_reader_target
 from kix_mcp_server.models.asset_choices import ChoicePage
-from kix_mcp_server.models.asset_schema import validate_paths
 from kix_mcp_server.tools.common import load_kix_settings, safe_reader_error
 
 
@@ -32,8 +31,14 @@ async def kix_list_asset_field_choices(
         connection = check_asset_reader_target(load_kix_settings(), policy)
         async with AssetDetailClient(connection) as client:
             schema = await client.get_schema(class_id)
-            field = validate_paths(schema, (field_path,))[field_path]
-            if field.input_type != "GeneralCatalog" or field.catalog_class != catalog:
+            # Listing choices reads no asset value, so entries of valued groups qualify as well.
+            field = next((f for f in schema.fields if f.path == field_path), None)
+            if (
+                field is None
+                or field.input_type != "GeneralCatalog"
+                or field.maximum != 1
+                or field.catalog_class != catalog
+            ):
                 raise KixError("Choice field does not match the locally approved catalog.")
             items = await client.list_choices(catalog, limit=limit, offset=offset)
             if await client.get_schema(class_id) != schema:

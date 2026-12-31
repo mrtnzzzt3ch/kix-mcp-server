@@ -98,6 +98,7 @@ def bootstrap():
             "ASSET_FIELDS",
             "ASSET_CHOICE_FIELDS",
             "ASSET_CONTACT_FIELDS",
+            "ASSET_REFERENCE_FIELDS",
             "DEPLOYMENT_STATE_IDS",
             "INCIDENT_STATE_IDS",
         )
