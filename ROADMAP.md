@@ -19,9 +19,9 @@ Die Nummern sind feste Kennungen aus der bisherigen Planung.
 | 3 | Ticketfelder ändern | fertig, nur der Prioritätswechsel ist live geprüft |
 | 5 | Bestandsübernahme als durchgehender Anwendungsfall | abgenommen (31.12.2026), [Anleitung](docs/inventory-transfer.md) |
 | 6b | Mehrere Vorschläge gemeinsam freigeben | fertig (0.41.0) |
-| – | Dokumentation für neue Anwender neu geordnet | in Arbeit |
-| – | Testdatengenerator, CMDB-Import und alte Einzelpakete entfernt | in Arbeit |
-| – | Texte in Einstellungsdialog und Freigabehelfer vereinfacht | in Arbeit |
+| – | Dokumentation für neue Anwender neu geordnet | fertig (0.41.1) |
+| – | Testdatengenerator, CMDB-Import und alte Einzelpakete entfernt | fertig (0.41.1) |
+| – | Texte in Einstellungsdialog und Freigabehelfer vereinfacht | fertig (0.41.1) |
 | **4** | **FAQ-Artikel schreiben** | als Nächstes; bekannte Nebenwirkungen von KIX zuerst belegen |
 | **6** | **Stapelbetrieb ohne MCP-Client** | danach |
 
