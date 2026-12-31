@@ -491,6 +491,30 @@ und dem Verknüpfungstyp `DependsOn`.
 - Nicht geprüft: Dienste als eigene Assets, Sammelfreigabe mit Tickets, gemischte Gruppen,
   geänderte oder abgelaufene Vorschläge in einer Live-Gruppe.
 
+## Bestandsübernahme Teil 2: Netz, Computer und Hardware live (30.12.2026, unveröffentlicht)
+
+Testsystem wie oben, macOS mit einem lokalen Testpaket, das PR #31 und PR #32 zusammen enthielt.
+Aufruf der installierten Paketwerkzeuge über eine lokale Befehlszeile; jede Freigabe als
+Sammelfreigabe im lokalen Helfer. Namen und Adressen bleiben außerhalb des Repos.
+
+| Schritt | Pläne | Ergebnis |
+|---|---|---|
+| Netz mit Adresse, Subnetzmaske und Gateway anlegen | 1 | bestätigt |
+| Vorhandene Computer um Netzwerkanschluss und Netzverweis ergänzen | 19 | bestätigt |
+| Computer mit Netzwerkanschluss anlegen | 8 | bestätigt |
+| VM mit ihrem Host verknüpfen (`DependsOn`) | 2 | bestätigt |
+| Hardware anlegen, 17 von 18 mit Netzwerkanschluss | 18 | bestätigt |
+
+- Alle 48 Pläne ohne Wiederholung ausgeführt, keine ausstehende Sperre. KIX erzeugte je Netzverweis
+  selbst eine Verknüpfung `ConnectedTo`; am Netz danach 44 Verknüpfungen, seitenweise zurückgelesen.
+- Klasse Hardware erstmals beschrieben. Das Schreibprofil wurde dafür lokal um die Klasse ergänzt;
+  offene Pläne gab es dabei nicht.
+- Offen gelassen: das optionale Auswahlfeld „Type“ der Klasse Hardware, weil der Katalog im
+  Leserprofil nicht freigegeben ist.
+- Einschränkung der Daten: Anschlussname, DHCP und Erstnutzung sind teils angenommen und in KIX so
+  vermerkt. Drei Geräte waren zum Zeitpunkt der Übernahme im Netz nicht erreichbar.
+- Nicht geprüft: Standorte, Software, Dienste und mehrere Anschlüsse je Gerät.
+
 ## Verweise und Gruppen in Assets live (30.12.2026, unveröffentlicht)
 
 Testsystem wie oben, macOS mit Testpaket 0.40.4 vom Stand dieses Branches, Betreiberprofil mit
@@ -512,5 +536,6 @@ Ausschließlich eigens angelegte Test-Assets.
   kein sichtbares Asset. Nach Ergänzung von `Base::Asset` (CREATE, READ, UPDATE) für alle Klassen
   gelangen die Anlagen in Room und Network. Die Vorbereitung hatte das fehlende Recht nicht gezeigt.
 - Befund Produkt: Der abgelehnte Versuch bleibt lokal als ungeklärt gesperrt und blockiert weitere
-  Anlagen in Building. Der Helfer kann bisher nur Notizen abschließen, keine Assets.
+  Anlagen in Building. Der Helfer konnte zu diesem Zeitpunkt nur Notizen abschließen; seit PR #32
+  auch abgelehnte Asset-Anlagen (siehe oben).
 - Nicht geprüft: mehrwertige Verweise, mehrere Zeilen oder IP-Adressen je Anschluss, das Löschen von Hand angelegter Verknüpfungen gleichen Typs.

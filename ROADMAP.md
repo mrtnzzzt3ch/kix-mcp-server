@@ -74,10 +74,16 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    - [x] Vorarbeit live auf dem Testsystem (30.12.2026): Verweis, automatische Verknüpfung und
      Netzadresse ([Nachweis](docs/integration-validation.md#verweise-und-gruppen-in-assets-live-30122026-unveröffentlicht)).
    - [x] Netzwerkanschluss (Gruppe mit Auswahl- und Verweisfeld) live geprüft (30.12.2026).
-   - [ ] Helfer: ungeklärte Asset-Anlagen nach Betreiberbefund abschließen, wie bisher nur Notizen;
-     sonst sperrt eine abgelehnte Anlage die ganze Klasse.
+   - [x] Helfer: ungeklärte Asset-Anlagen nach Betreiberbefund abschließen, live geprüft (30.12.2026;
+     [Nachweis](docs/integration-validation.md#abgelehnte-asset-anlage-im-helfer-abgeschlossen-30122026-unveröffentlicht)).
+   - [x] Verweisfelder, Gruppen und Abschluss auf main (31.12.2026, PR #31 und #32): Merge
+     `8bdee36`, [CI 52936093886](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/52936093886)
+     auf Ubuntu und macOS erfolgreich; Release offen.
    - [ ] Teil 2: Standorte, Räume und Netze, danach Hardware, Software und Dienste als eigene
      Assets, verknüpft mit ihrer VM.
+     - [x] Netz, Computer und Hardware mit Netzwerkanschluss übernommen (30.12.2026;
+       [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-netz-computer-und-hardware-live-30122026-unveröffentlicht)).
+     - [ ] Standorte und Räume, Software und Dienste.
    - [ ] Abgenommen, wenn in KIX sichtbar ist, welche VM auf welchem Host läuft und welcher
      Dienst daran hängt.
    - [ ] Anleitung für andere Anwender mit erfundenem Beispielbestand.
