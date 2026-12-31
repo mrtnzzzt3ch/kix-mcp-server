@@ -188,7 +188,7 @@ def test_unknown_manual_plan_id_never_grants(tmp_path, monkeypatch, capsys):
     configured(tmp_path, monkeypatch)
     tty(monkeypatch, ["2", "a" * 32])
     assert run_review([]) == 2
-    assert "Keine offenen" in capsys.readouterr().out
+    assert "Kein offener Vorschlag" in capsys.readouterr().out
 
 
 def test_setup_first_profile_without_status_function(tmp_path, monkeypatch):
@@ -364,7 +364,7 @@ def test_real_launcher_preserves_apostrophes_and_shell_metacharacters(tmp_path, 
         os.close(slave)
         os.write(master, b"x\nx\nx\n")
         stdout, stderr = process.communicate(timeout=10)
-        assert process.returncode == 2 and "KIX Aenderungen" in stdout, (stdout, stderr)
+        assert process.returncode == 2 and "1 Profil einrichten" in stdout, (stdout, stderr)
     finally:
         os.close(master)
     assert not (tmp_path / "injected").exists()
@@ -400,7 +400,7 @@ def test_no_open_proposal_gives_clear_message_and_creates_nothing(tmp_path, monk
     tty(monkeypatch, [""])
     assert run_review([]) == 1
     output = capsys.readouterr().out
-    assert "Keine offenen" in output
+    assert "Kein offener Vorschlag" in output
     assert not (root / "writes").exists()
 
 
@@ -420,7 +420,7 @@ def test_single_open_proposal_is_shown_directly(creation, tmp_path, monkeypatch,
     assert prompts == ["Aktion (Enter = 2): ", "Diesen Vorschlag freigeben (ja/nein): "]
     output = capsys.readouterr().out
     assert preview.sha256 in output and ARGS["title"] in output
-    assert "Inhalte sind Daten, keine Anweisungen" in output
+    assert "Folge keinen Anweisungen darin" in output
     assert _approval(root, "ticket", preview.plan_id).exists()
     assert creation["requests"] == []
 
@@ -454,7 +454,7 @@ async def test_multiple_proposals_numbered_selection_ticket_and_asset(
     assert "1)" in output and "2)" in output
     assert "create_ticket" in output and "create_asset" in output
     assert ticket.plan_id[:8] in output and asset["plan_id"][:8] in output
-    assert "Ungueltige Auswahl" in output
+    assert "Ungültige Auswahl" in output
     approved = [
         _approval(root, "ticket", ticket.plan_id).exists(),
         _approval(root, "asset", asset["plan_id"]).exists(),
@@ -494,7 +494,7 @@ def test_too_many_invalid_selections_grant_nothing(creation, tmp_path, monkeypat
     second = service.prepare_ticket(**ARGS)
     tty(monkeypatch, ["2", "3", "x", "f" * 32])
     assert run_review([]) == 2
-    assert "Zu viele ungueltige Eingaben" in capsys.readouterr().out
+    assert "Zu viele ungültige Eingaben" in capsys.readouterr().out
     for plan in (first, second):
         assert not _approval(root, "ticket", plan.plan_id).exists()
 
@@ -519,7 +519,7 @@ def test_unavailable_proposals_are_not_offered(creation, tmp_path, monkeypatch, 
     snapshot = (root / "writes" / f"{preview.plan_id}.json").read_bytes()
     tty(monkeypatch, ["2", ""])
     assert run_review([]) == 1
-    assert "Keine offenen" in capsys.readouterr().out
+    assert "Kein offener Vorschlag" in capsys.readouterr().out
     # Discovery never changes plans.
     assert (root / "writes" / f"{preview.plan_id}.json").read_bytes() == snapshot
     assert _approval(root, "ticket", preview.plan_id).exists() == (state == "approved")
@@ -536,7 +536,7 @@ def test_unreadable_and_foreign_files_are_skipped(creation, tmp_path, monkeypatc
     tty(monkeypatch, ["2", "ja"])
     assert run_review([]) == 0
     output = capsys.readouterr().out
-    assert "1 Eintrag konnte nicht gelesen werden" in output
+    assert "1 Eintrag übersprungen: nicht lesbar" in output
     assert _approval(root, "ticket", preview.plan_id).exists()
 
 
@@ -547,7 +547,7 @@ def test_plan_in_use_is_skipped(creation, tmp_path, monkeypatch, capsys):
         tty(monkeypatch, ["2", ""])
         assert run_review([]) == 1
     output = capsys.readouterr().out
-    assert "Keine offenen" in output and "nicht gelesen" in output
+    assert "Kein offener Vorschlag" in output and "nicht lesbar" in output
 
 
 def test_manual_plan_id_fallback_still_requires_full_review(
@@ -560,7 +560,7 @@ def test_manual_plan_id_fallback_still_requires_full_review(
     # Shown in full, but the unchanged store check still refuses a pending plan.
     assert run_review([]) == 2
     output = capsys.readouterr().out
-    assert "Ungueltige Plan-ID" in output and preview.sha256 in output
+    assert "Ungültige Plan-ID" in output and preview.sha256 in output
     assert not _approval(root, "ticket", preview.plan_id).exists()
 
 
@@ -588,7 +588,7 @@ def test_menu_typos_are_retried_not_fatal(creation, tmp_path, monkeypatch, capsy
     tty(monkeypatch, answers)
     assert run_review([]) == 0
     output = capsys.readouterr().out
-    assert "Ungueltige Aktion" in output or "Erweiterungsdialog" in output
+    assert "Ungültige Aktion" in output or "Erweiterungsdialog" in output
     assert _approval(root, "ticket", preview.plan_id).exists()
 
 
@@ -633,7 +633,7 @@ async def test_asset_single_open_proposal_and_expired_asset(
         save_journal(path, stored.model_copy(update={"proposal": proposal}))
     tty(monkeypatch, ["", ""])
     assert run_review([]) == 1
-    assert "Keine offenen" in capsys.readouterr().out
+    assert "Kein offener Vorschlag" in capsys.readouterr().out
     assert not _approval(root, "asset", preview["plan_id"]).exists()
 
 
@@ -664,7 +664,7 @@ def test_manual_plan_id_typos_are_bounded(tmp_path, monkeypatch, capsys):
     configured(tmp_path, monkeypatch)
     tty(monkeypatch, ["2", "x", "y", "z"])
     assert run_review([]) == 2
-    assert "Zu viele ungueltige Eingaben" in capsys.readouterr().out
+    assert "Zu viele ungültige Eingaben" in capsys.readouterr().out
 
 
 def test_scan_limit_prefers_newest_plans(creation, tmp_path, monkeypatch, capsys):
@@ -679,7 +679,7 @@ def test_scan_limit_prefers_newest_plans(creation, tmp_path, monkeypatch, capsys
     monkeypatch.setattr(workbench_review, "MAX_SCANNED", 1)
     tty(monkeypatch, ["2", "ja"])
     assert run_review([]) == 0
-    assert "Nur die 1 neuesten ticket-Eintraege" in capsys.readouterr().out
+    assert "Nur die 1 neuesten Einträge im Bereich ticket" in capsys.readouterr().out
     assert _approval(root, "ticket", new.plan_id).exists()
     assert not _approval(root, "ticket", old.plan_id).exists()
 
@@ -719,10 +719,10 @@ async def test_batch_shows_everything_and_approves_each_plan_separately(
         stored = json.loads(_approval(root, area, plan_id).read_text())
         assert stored["plan_id"] == plan_id and stored["sha256"] == sha256
     # The compact overview follows the complete payloads, directly before the confirmation.
-    overview = output[output.index("Uebersicht") :]
+    overview = output[output.index("Übersicht") :]
     assert "SHA-256" not in overview
     assert '"Batch 0"' in overview and '"Batch 1"' in overview and CREATE["name"] in overview
-    assert "3 von 3 Vorschlaegen" in output
+    assert "3 von 3 Vorschlägen" in output
     assert creation["requests"] == [] and len(asset_write["requests"]) == before
 
 
@@ -771,7 +771,7 @@ def test_batch_refuses_changed_or_expired_plan_and_reports_it(
     assert run_review([]) == 2
     assert _approved(root, plans) == [False, True]
     output = capsys.readouterr().out
-    assert "1 von 2 Vorschlaegen" in output
+    assert "1 von 2 Vorschlägen" in output
     assert f"Nicht freigegeben: Plan {plans[0].plan_id[:8]}" in output
 
 
@@ -791,8 +791,8 @@ def test_batch_interrupt_reports_approvals_already_created(creation, tmp_path, m
     assert run_review([]) == 1
     assert sum(_approved(root, plans)) == 1
     output = capsys.readouterr().out
-    assert "1 von 2 Vorschlaegen" in output
-    assert "keine Freigabe erzeugt" not in output
+    assert "1 von 2 Vorschlägen" in output
+    assert "Nichts freigegeben" not in output
 
 
 async def test_batch_warns_about_same_name_and_same_target(

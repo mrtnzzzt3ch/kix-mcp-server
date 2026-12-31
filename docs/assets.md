@@ -28,9 +28,9 @@ Seriennummern, Standorte oder Lizenzdaten können vertraulich sein. Deshalb gibs
 
 | Stufe | Dialogfeld | Danach möglich |
 | --- | --- | --- |
-| 1 | CMDB-Kataloge lesend erkunden | Klassen und Status mit IDs |
-| 2 | Klassenschemata lesend freigeben: `[4]` | Felder der Klasse 4 |
-| 3 | Asset-Attributwerte lesend freigeben | Inhalte der genannten Felder |
+| 1 | Assets: Klassen und Status auflisten | Klassen und Status mit IDs |
+| 2 | Assets: Klassen, deren Felder aufgelistet werden dürfen: `[4]` | Felder der Klasse 4 |
+| 3 | Assets: Felder, die gelesen werden dürfen | Inhalte der genannten Felder |
 
 ## Felder einer Klasse ansehen
 
@@ -47,7 +47,7 @@ auf `false`. Schreiben lassen sie sich trotzdem, mit
 
 ## Inhalte lesen
 
-Beispiel für **Asset-Attributwerte lesend freigeben**. Klassen-ID, dann Feldpfade:
+Beispiel für **Assets: Felder, die gelesen werden dürfen**. Klassen-ID, dann Feldpfade:
 
 ```json
 {"4":["SectionGeneral.Vendor","SectionGeneral.Model","SectionHardware.SerialNumber"]}
@@ -58,7 +58,7 @@ auf andere Assets und Gruppen wie Netzwerkanschlüsse. Den Standort eines Gerät
 seine [Verknüpfungen](links.md).
 
 **Auswahlwerte** speichert KIX als Zahl. Damit du die Namen siehst, trag den Katalog aus dem Schema
-zusätzlich unter **Auswahlkataloge lesend freigeben** ein:
+zusätzlich unter **Assets: Auswahllisten, die gelesen werden dürfen** ein:
 
 ```json
 {"92":{"SectionGeneral.Criticality":"ITSM::ConfigItem::Service::Criticality"}}
@@ -76,9 +76,9 @@ Vor einer Änderung solltest du wissen, dass du das richtige Asset hast.
 - **Du kennst die Assetnummer:** `kix_identify_asset_by_number`. Nicht mit der internen ID verwechseln.
 - **Du kennst z. B. die Seriennummer:** `kix_identify_asset` vergleicht bis zu drei Merkmale exakt.
 
-Beides verlangt, dass die Klasse unter **Asset-Identifikatoren freigeben** mit mindestens einem Feldpfad
-steht. Für Merkmale wie die Seriennummer muss genau dieses Feld dort **und** unter **Asset-Attributwerte
-lesend freigeben** stehen, und das Schema muss es als `Searchable` ausweisen.
+Beides verlangt, dass die Klasse unter **Assets: Felder zum Wiederfinden** mit mindestens einem Feldpfad
+steht. Für Merkmale wie die Seriennummer muss genau dieses Feld dort **und** unter
+**Assets: Felder, die gelesen werden dürfen** stehen, und das Schema muss es als `Searchable` ausweisen.
 
 | Ergebnis | Bedeutung |
 | --- | --- |

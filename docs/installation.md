@@ -27,10 +27,12 @@ oder Ports laufen. Frag im Zweifel die Person, die KIX betreibt. Das Zertifikat 
 
 | Feld | Eintragen |
 | --- | --- |
-| Kennung dieser Verbindung | `desktop` (kleine Buchstaben, Ziffern, `_`, `-`) |
-| KIX API-Adresse | z. B. `https://kix.example.invalid/api/v1` |
+| Kurzname der Leseverbindung | `desktop` stehen lassen |
+| KIX-API-Adresse | z. B. `https://kix.example.invalid/api/v1` |
 | KIX-Lesekonto | z. B. `example-reader` |
 | Passwort des Lesekontos | nur hier eingeben, nie im Chat |
+
+   Das erste Feld heißt bis Version 0.41.0 noch „Kennung dieser Verbindung“.
 
 4. **Alle übrigen Felder unverändert lassen.** Der Dialog zeigt sie immer an. Für reines Lesen
    brauchst du sie nicht.

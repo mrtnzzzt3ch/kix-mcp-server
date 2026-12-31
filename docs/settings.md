@@ -6,6 +6,8 @@ Zum Nachschlagen. Zum Lesen brauchst du nur die ersten vier, zum Schreiben führ
 Zu finden in Claude unter **Einstellungen → Desktop-App → Erweiterungen → KIX**. Nach jeder Änderung
 speichern, Claude mit **⌘Q** beenden und neu öffnen.
 
+Heißen die Felder bei dir anders? Bis Version 0.41.0 gelten [ältere Namen](#ältere-feldnamen).
+
 **Schreibweise:** Es gibt zwei Formen. Einfache Listen sind Zahlen mit Komma (`1,2`). Felder mit Klammern sind
 JSON: Beispiel übernehmen, nur Zahlen und Pfade ersetzen, gerade Anführungszeichen lassen. Kein Semikolon am
 Ende.
@@ -14,8 +16,8 @@ Ende.
 
 | Feld | Eintragen |
 | --- | --- |
-| Kennung dieser Verbindung | Kurzname, z. B. `desktop` |
-| KIX API-Adresse | `https://…/api/v1` |
+| Kurzname der Leseverbindung | normalerweise `desktop` lassen |
+| KIX-API-Adresse | `https://…/api/v1` |
 | KIX-Lesekonto, Passwort des Lesekontos | das Konto mit der Rolle „MCP Lesen“ |
 
 ## Mehr von Assets lesen
@@ -25,19 +27,19 @@ Ohne diese Felder siehst du von Assets nur Nummer, Name, Klasse und Status.
 
 | Feld | Beispiel | Standard |
 | --- | --- | --- |
-| CMDB-Kataloge lesend erkunden | an | aus |
-| Klassenschemata lesend freigeben | `[4]` | `[]` |
-| Asset-Attributwerte lesend freigeben | `{"4":["SectionGeneral.Model"]}` | `{}` |
-| Asset-Identifikatoren freigeben | `{"4":["SectionHardware.SerialNumber"]}` | `{}` |
-| Auswahlkataloge lesend freigeben | `{"92":{"SectionGeneral.Criticality":"ITSM::ConfigItem::Service::Criticality"}}` | `{}` |
+| Assets: Klassen und Status auflisten | an | aus |
+| Assets: Klassen, deren Felder aufgelistet werden dürfen | `[4]` | `[]` |
+| Assets: Felder, die gelesen werden dürfen | `{"4":["SectionGeneral.Model"]}` | `{}` |
+| Assets: Felder zum Wiederfinden | `{"4":["SectionHardware.SerialNumber"]}` | `{}` |
+| Assets: Auswahllisten, die gelesen werden dürfen | `{"92":{"SectionGeneral.Criticality":"ITSM::ConfigItem::Service::Criticality"}}` | `{}` |
 
 ## Schreiben: Zugang und Schalter
 
 | Feld | Eintragen |
 | --- | --- |
 | Änderungen aktivieren (optional) | Hauptschalter, Standard aus |
-| Schreibkontext | `writer`; danach nicht mehr ändern, sonst passen offene Vorgänge nicht mehr |
-| Separates Schreibkonto, Passwort des Schreibkontos | das Konto mit beiden Rollen |
+| Kurzname der Schreibverbindung | `writer`; danach nicht mehr ändern, sonst passen offene Vorgänge nicht mehr |
+| KIX-Schreibkonto, Passwort des Schreibkontos | das Konto mit beiden Rollen |
 | … erlauben (acht Schalter) | nur einschalten, was du brauchst |
 
 ## Schreiben: Grenzen für Tickets
@@ -56,14 +58,14 @@ IDs mit Komma trennen. Platzhalter wie `*` gibt es nicht.
 
 | Feld | Beispiel |
 | --- | --- |
-| Assetklassen und Feldpfade | `4:SectionGeneral.Model,SectionGeneral.Vendor;5:SectionGeneral.Model` |
+| Assets: Felder, die geändert werden dürfen | `4:SectionGeneral.Model,SectionGeneral.Vendor;5:SectionGeneral.Model` |
 | Erlaubte Asset-Einsatzstatus-IDs, Asset-Vorfallsstatus-IDs | `16` und `1` |
-| Auswahlwerte schreibend freigeben | `{"92":{"SectionGeneral.Criticality":{"catalog_class":"ITSM::ConfigItem::Service::Criticality","item_ids":[71,72]}}}` |
-| Kontakte in Assets schreibend freigeben | `{"4":{"SectionGeneral.AssignedContact":{"contact_ids":[42,43]}}}` |
-| Verweise auf andere Assets schreibend freigeben | `{"4":{"SectionGeneral.Location":{"class_ids":[7,8]}}}` |
+| Assets: Auswahlwerte, die eingetragen werden dürfen | `{"92":{"SectionGeneral.Criticality":{"catalog_class":"ITSM::ConfigItem::Service::Criticality","item_ids":[71,72]}}}` |
+| Assets: Kontakte, die eingetragen werden dürfen | `{"4":{"SectionGeneral.AssignedContact":{"contact_ids":[42,43]}}}` |
+| Assets: Verweise, die eingetragen werden dürfen | `{"4":{"SectionGeneral.Location":{"class_ids":[7,8]}}}` |
 | Erlaubte Verknüpfungstypen | `ConfigItem-ConfigItem:DependsOn; Ticket-ConfigItem:Normal` |
 
-Die drei JSON-Felder ergänzen **Assetklassen und Feldpfade**: Jeder Pfad muss auch dort stehen.
+Die drei JSON-Felder ergänzen **Assets: Felder, die geändert werden dürfen**: Jeder Pfad muss auch dort stehen.
 [Erklärung](asset-writes.md#auswahlwerte-kontakte-und-verweise)
 
 ## Regeln aus einer Datei
@@ -73,8 +75,8 @@ Passwörter und müssen nur für dich lesbar sein (`chmod 600`).
 
 | Feld | Datei enthält | Diese Dialogfelder bleiben dann leer |
 | --- | --- | --- |
-| Gemeinsames CMDB-Profil | [Lese- und Schreibregeln für Assets](cmdb-profile.md) | alle Assetfelder |
-| Vorhandenes Betreiberprofil (Experten/Umstieg) | alle Schreibregeln | alle Schreibgrenzen |
+| Asset-Regeln aus Datei (für Fortgeschrittene) | [Lese- und Schreibregeln für Assets](cmdb-profile.md) | alle Assetfelder |
+| Schreibregeln aus Datei (für Fortgeschrittene) | alle Schreibregeln | alle Schreibgrenzen |
 
 **Datei und Dialogfelder nie mischen:**
 
@@ -120,3 +122,25 @@ Schalter im Dialog gelten immer zusätzlich.
 | Ziel-Queues, -Prioritäten, -Tickettypen, -Besitzer, -Verantwortliche | in `ticket`: `allowed_target_queue_ids`, `allowed_target_priority_ids`, `allowed_target_type_ids`, `allowed_target_owner_ids`, `allowed_target_responsible_ids` |
 | Auswahlwerte, Kontakte, Verweise | in `asset`: `choice_fields`, `contact_fields`, `reference_fields`, gleiches JSON wie im Dialog |
 | Verknüpfungstypen | `"link": {"link_types": {"ConfigItem-ConfigItem": ["DependsOn"]}}` |
+
+## Ältere Feldnamen
+
+Nur die Beschriftung ist neu. Bedeutung und deine Eingaben bleiben gleich.
+
+| Bis 0.41.0 | Heute |
+| --- | --- |
+| Kennung dieser Verbindung | Kurzname der Leseverbindung |
+| KIX API-Adresse | KIX-API-Adresse |
+| Schreibkontext | Kurzname der Schreibverbindung |
+| Separates Schreibkonto | KIX-Schreibkonto |
+| Gemeinsames CMDB-Profil | Asset-Regeln aus Datei (für Fortgeschrittene) |
+| Vorhandenes Betreiberprofil (Experten/Umstieg) | Schreibregeln aus Datei (für Fortgeschrittene) |
+| CMDB-Kataloge lesend erkunden | Assets: Klassen und Status auflisten |
+| Klassenschemata lesend freigeben | Assets: Klassen, deren Felder aufgelistet werden dürfen |
+| Asset-Attributwerte lesend freigeben | Assets: Felder, die gelesen werden dürfen |
+| Asset-Identifikatoren freigeben | Assets: Felder zum Wiederfinden |
+| Auswahlkataloge lesend freigeben | Assets: Auswahllisten, die gelesen werden dürfen |
+| Assetklassen und Feldpfade | Assets: Felder, die geändert werden dürfen |
+| Auswahlwerte schreibend freigeben | Assets: Auswahlwerte, die eingetragen werden dürfen |
+| Kontakte in Assets schreibend freigeben | Assets: Kontakte, die eingetragen werden dürfen |
+| Verweise auf andere Assets schreibend freigeben | Assets: Verweise, die eingetragen werden dürfen |

@@ -47,7 +47,7 @@ nicht geschrieben.
 **Je Ticket oder Asset nur ein Vorschlag auf einmal.** Nach der ersten Änderung passt ein zweiter in der Regel
 nicht mehr und wird abgelehnt. Notiz und Statuswechsel am selben Ticket also nacheinander vorbereiten.
 
-**Kein Vorschlag da?** Dann ist er abgelaufen, schon freigegeben oder stammt aus der Zeit vor deiner
+**„Kein offener Vorschlag gefunden“?** Dann ist er abgelaufen, schon freigegeben oder stammt aus der Zeit vor deiner
 letzten Einstellungsänderung. Lass ihn neu vorbereiten.
 
 ## Mehrere Vorschläge gemeinsam freigeben
@@ -87,7 +87,8 @@ Nur, wenn du in KIX **sicher festgestellt** hast, dass nichts angelegt wurde:
 1. In KIX nachsehen, mit einem Konto, das alles Betroffene sehen darf: alle Artikel des Tickets bzw.
    alle Assets der Klasse.
 2. Helfer öffnen, **3** wählen. Er findet ungeklärte Vorgänge selbst.
-3. In einer Zeile aufschreiben, was du wo und wann geprüft hast, **mindestens 20 Zeichen**, keine Passwörter.
+3. Vorgang ansehen. Dann in einer Zeile aufschreiben, was du wo und wann geprüft hast,
+   **mindestens 20 Zeichen**, keine Passwörter.
    Beispiel: „31.12. 14:10, Klasse Computer durchgesehen, vm-wiki nicht vorhanden“.
 4. Mit `ja` bestätigen. Danach darf Claude einen neuen Vorschlag vorbereiten.
 

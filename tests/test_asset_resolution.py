@@ -156,7 +156,7 @@ async def test_rejected_update_stays_locked(asset_write, tmp_path, monkeypatch, 
             action()
     tty(monkeypatch, ["3", ""])
     assert run_review([]) == 1
-    assert "Uebersprungen: 1" in capsys.readouterr().out
+    assert "Übersprungen: 1" in capsys.readouterr().out
     assert len(markers()) == 1
 
 
@@ -249,12 +249,12 @@ async def test_helper_lists_notes_and_assets_by_number(
     assert run_review([]) == 0
     output = capsys.readouterr().out
     assert "1) asset create_asset" in output and "2) ticket add_note" in output
-    assert "Ungueltige Auswahl" in output
+    assert "Ungültige Auswahl" in output
     assert service.inspect_plan(note.plan_id).state == "closed_not_written"
     assert stored_plan(p)["status"] == "pending"
     tty(monkeypatch, ["3"])
     assert run_review([]) == 1
-    assert "Ein ungeklaerter Vorgang gefunden" in capsys.readouterr().out
+    assert "Ein ungeklärter Vorgang gefunden" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("answers,code", [(["3", ""], 1), (["3", "x", "x", "x"], 2)])
@@ -264,7 +264,7 @@ async def test_helper_abort_or_typos_close_nothing(
     workbench(tmp_path, monkeypatch)
     tty(monkeypatch, answers)
     assert run_review([]) == code
-    assert "Kein ungeklaerter Vorgang" in capsys.readouterr().out
+    assert "Kein ungeklärter Vorgang" in capsys.readouterr().out
 
 
 async def test_helper_skips_unreadable_and_open_plans(asset_write, tmp_path, monkeypatch, capsys):
@@ -276,5 +276,15 @@ async def test_helper_skips_unreadable_and_open_plans(asset_write, tmp_path, mon
     tty(monkeypatch, ["3", p["plan_id"]])
     assert run_review([]) == 2
     output = capsys.readouterr().out
-    assert "Uebersprungen: 1" in output and "Kein ungeklaerter Vorgang" in output
+    assert "Übersprungen: 1" in output and "Kein ungeklärter Vorgang" in output
     assert stored_plan(p)["status"] == "planned"
+
+
+async def test_helper_explains_a_rejected_finding(asset_write, tmp_path, monkeypatch, capsys):
+    workbench(tmp_path, monkeypatch)
+    p = await rejected(asset_write)
+    tty(monkeypatch, ["3", "zu kurz", "ja"])
+    assert run_review([]) == 2
+    output = capsys.readouterr().out
+    assert "20 bis 4000 Zeichen" in output and "nicht neu vorbereiten" in output
+    assert stored_plan(p)["status"] == "pending" and len(markers()) == 1

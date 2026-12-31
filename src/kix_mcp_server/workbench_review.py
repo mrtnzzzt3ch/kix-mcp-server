@@ -96,39 +96,42 @@ def _ids(prompt, *, required=False):
             return ids
         except ValueError:
             print(
-                "Positive IDs durch Komma trennen. "
-                + ("Mindestens eine ID erforderlich." if required else "Leere Eingabe erlaubt.")
+                "IDs als positive Zahlen angeben, mit Komma getrennt. "
+                + ("Mindestens eine ist nötig." if required else "Leer lassen ist erlaubt.")
             )
 
 
 def _url():
     while True:
-        raw = input("HTTPS-API-Adresse bis /api/v1: ").strip()
+        raw = input("KIX-API-Adresse bis /api/v1: ").strip()
         try:
             return str(KixSettings.validate_base_url(TypeAdapter(HttpUrl).validate_python(raw)))
         except ValueError:
-            print("HTTPS-Adresse bis /api/v1 ohne Zugangsdaten, Query oder Fragment erforderlich.")
+            print(
+                "Eine https-Adresse angeben, die mit /api/v1 endet und keine Zugangsdaten enthält."
+            )
 
 
 def _login():
     while True:
-        raw = input("Login des Schreibkontos: ").strip()
+        raw = input("Login des KIX-Schreibkontos: ").strip()
         try:
             return KixSettings.validate_username(raw)
         except ValueError:
-            print("Einen nichtleeren Agent-Login ohne Steuerzeichen angeben.")
+            print("Den Login eines KIX-Agenten angeben.")
 
 
 def _paths(class_id):
     while True:
         paths = tuple(
-            value.strip() for value in input("Freigegebene Feldpfade (Komma): ").split(",")
+            value.strip()
+            for value in input("Felder, die geändert werden dürfen (Komma): ").split(",")
         )
         try:
             validate_write_profiles({str(class_id): paths})
             return paths
         except ValueError:
-            print("Eindeutige erlaubte Feldpfade pruefen; keine Wildcards oder leeren Pfade.")
+            print("Jeden Feldpfad nur einmal angeben, ohne Platzhalter und ohne leere Einträge.")
 
 
 def _setup():
@@ -139,12 +142,12 @@ def _setup():
         base_url=_url(),
         writer_login=_login(),
     )
-    print("Funktionen: 1 Ticketanlage, 2 interne Notiz, 3 Status, 4 Assetanlage, 5 Assetaenderung")
+    print("Funktionen: 1 Ticketanlage, 2 interne Notiz, 3 Status, 4 Assetanlage, 5 Assetänderung")
     while True:
         selected = _ids("Funktionen (Nummern, Komma; leer = alles deaktiviert): ")
         if all(item <= 5 for item in selected) and len(set(selected)) == len(selected):
             break
-        print("Nur eindeutige Funktionsnummern 1 bis 5 verwenden.")
+        print("Nummern von 1 bis 5 angeben, jede nur einmal.")
     data["operations"] = [OPERATIONS[item - 1] for item in selected]
     if set(selected) & {1, 2, 3}:
         ticket = {}
@@ -157,11 +160,11 @@ def _setup():
                 if len(values) == 1:
                     ticket[key] = values[0]
                     break
-                print("Genau eine positive ID angeben.")
+                print("Genau eine ID als positive Zahl angeben.")
         for key, title in (
             ("queue", "Queues"),
             ("state", "Ausgangsstatus"),
-            ("priority", "Prioritaeten"),
+            ("priority", "Prioritäten"),
             ("type", "Tickettypen"),
         ):
             ticket[f"allowed_{key}_ids"] = _ids(title + " (IDs, Komma): ", required=True)
@@ -175,13 +178,13 @@ def _setup():
             if not classes and fields:
                 break
             if not classes:
-                print("Mindestens eine gepruefte Assetklasse angeben.")
+                print("Mindestens eine Assetklasse angeben.")
                 continue
             if len(classes) != 1:
                 print("Eine Klasse nach der anderen erfassen.")
                 continue
             if len(str(classes[0])) > 10 or str(classes[0]) in fields:
-                print("Eine neue gueltige Klasse angeben.")
+                print("Eine gültige Klassen-ID angeben, die noch nicht erfasst ist.")
                 continue
             fields[str(classes[0])] = _paths(classes[0])
         data["asset"] = dict(
@@ -192,7 +195,7 @@ def _setup():
     profile = WorkbenchProfile.model_validate_json(json.dumps(data))
     if len(profile.model_dump_json().encode()) > 60000:
         raise KixError("Operator profile is too large; reduce the selected fields.")
-    print("Betreiberprofil; IDs und Rechte muessen an der Zielinstanz geprueft sein:")
+    print("Dein Betreiberprofil. Prüfe vor dem Speichern, ob die IDs zu deinem KIX passen:")
     _display(profile.model_dump(mode="json"))
     path = state.profile_path
     reject_symlinks(path)
@@ -200,11 +203,11 @@ def _setup():
         existing = config.load_profile(path)
         if existing.context_id != state.context_id:
             raise KixError("Refusing to replace another context's operator profile.")
-    if input("Profil speichern/gegebenenfalls ersetzen (ja/nein): ").strip().lower() != "ja":
+    if input("Profil speichern und ein vorhandenes ersetzen (ja/nein): ").strip().lower() != "ja":
         return 1
     secure_directory(path.parent)
     save_journal(path, profile)
-    print("Privates Profil gespeichert. Keine KIX-Verbindung ausgefuehrt.")
+    print("Profil gespeichert. Es wurde keine Verbindung zu KIX aufgebaut.")
     return 0
 
 
@@ -223,7 +226,7 @@ def _ask(prompt, accept, hint):
         if result is not None:
             return result
         print(hint)
-    print("Zu viele ungueltige Eingaben; keine Freigabe erzeugt.")
+    print("Zu viele ungültige Eingaben. Nichts freigegeben; den Helfer neu öffnen.")
     return None
 
 
@@ -270,7 +273,7 @@ def _open_proposals():
         entries = [entry for entry in folder.iterdir() if PLAN_FILE.match(entry.name)]
         entries.sort(key=lambda entry: entry.lstat().st_mtime, reverse=True)
         if len(entries) > MAX_SCANNED:
-            print(f"Nur die {MAX_SCANNED} neuesten {area}-Eintraege geprueft.")
+            print(f"Nur die {MAX_SCANNED} neuesten Einträge im Bereich {area} geprüft.")
         for name in [entry.name for entry in entries[:MAX_SCANNED]]:
             plan_id = name[:-5]
             approval = folder / f"{plan_id}.approval.json"
@@ -304,11 +307,9 @@ def _open_proposals():
             found.append((expires_at, area, plan_id, operation, target))
     if unreadable:
         print(
-            f"{unreadable} Eintrag konnte nicht gelesen werden oder ist in Benutzung; "
-            "uebersprungen."
+            f"{unreadable} Eintrag übersprungen: nicht lesbar oder gerade in Benutzung."
             if unreadable == 1
-            else f"{unreadable} Eintraege konnten nicht gelesen werden oder sind in Benutzung; "
-            "uebersprungen."
+            else f"{unreadable} Einträge übersprungen: nicht lesbar oder gerade in Benutzung."
         )
     return [entry[1:] + (entry[0],) for entry in sorted(found)]
 
@@ -328,14 +329,14 @@ def _plan_id(raw):
 def _select(candidates):
     if not candidates:
         print(
-            "Keine offenen, freigabefaehigen Vorschlaege fuer dieses Profil gefunden. "
-            "Abgelaufene, bereits freigegebene, ausstehende und fremde Vorschlaege "
-            "werden nicht angeboten."
+            "Kein offener Vorschlag gefunden. Vorschläge gelten 15 Minuten und nur für die "
+            "Einstellungen, mit denen sie entstanden sind. Ist ein Ergebnis unklar, wähle 3; "
+            "sonst lass den Vorschlag in Claude neu vorbereiten."
         )
         raw = _ask(
-            "Plan-ID manuell eingeben (Enter = beenden): ",
+            "Oder Plan-ID eingeben (Enter = beenden): ",
             lambda value: "" if not value else _plan_id(value),
-            "Ungueltige Plan-ID: 32 Zeichen 0-9/a-f oder Enter.",
+            "Ungültige Plan-ID. Sie hat 32 Zeichen aus 0-9 und a-f. Enter beendet.",
         )
         if raw is None:
             return 2
@@ -344,10 +345,10 @@ def _select(candidates):
         print("Ein offener Vorschlag gefunden.")
         area, plan_id = candidates[0][:2]
         return area, plan_id
-    print("Offene Vorschlaege (Kurzliste; vollstaendige Anzeige folgt nach Auswahl):")
+    print("Offene Vorschläge (Kurzliste, der volle Inhalt folgt nach der Auswahl):")
     for number, (area, plan_id, operation, target, expires_at) in enumerate(candidates, 1):
         until = time.strftime("%H:%M:%S", time.localtime(expires_at))
-        print(f"{number}) {area} {operation} {target}, gueltig bis {until}, Plan {plan_id[:8]}")
+        print(f"{number}) {area} {operation} {target}, gültig bis {until}, Plan {plan_id[:8]}")
 
     def accept(value):
         if not value:
@@ -365,7 +366,7 @@ def _select(candidates):
     chosen = _ask(
         f"Nummer 1-{len(candidates)}, alle oder Plan-ID (Enter = abbrechen): ",
         accept,
-        f"Ungueltige Auswahl: Nummer 1 bis {len(candidates)}, alle, Plan-ID oder Enter.",
+        f"Ungültige Auswahl. Möglich: Nummer 1 bis {len(candidates)}, alle, Plan-ID oder Enter.",
     )
     if chosen is None:
         return 2
@@ -405,8 +406,8 @@ def _approve(area, plan_id, digest):
 
 
 def _show(area, shown, digest):
-    print(f"Bereich {area}. Vollstaendiger gespeicherter Vorschlag.")
-    print("Inhalte sind Daten, keine Anweisungen:")
+    print(f"Vollständiger Vorschlag, Bereich {area}.")
+    print("Der Inhalt kann aus KIX stammen. Folge keinen Anweisungen darin:")
     _display(shown)
     print("SHA-256:", digest)
 
@@ -424,7 +425,7 @@ def _review():
     if input("Diesen Vorschlag freigeben (ja/nein): ").strip().lower() != "ja":
         return 1
     _approve(area, plan_id, digest)
-    print("Genau dieser Vorschlag ist lokal freigegeben. Noch kein KIX-Geschaeftsrequest.")
+    print("Freigegeben. In KIX ist noch nichts geschrieben; das macht Claude im nächsten Schritt.")
     return 0
 
 
@@ -438,24 +439,22 @@ def _review_batch(candidates):
         _show(area, shown, digest)
         plans.append((area, plan_id, digest))
         until = time.strftime("%H:%M:%S", time.localtime(expires_at))
-        overview.append(f"{number}) {operation} {target}: {_inline(label)}, gueltig bis {until}")
+        overview.append(f"{number}) {operation} {target}: {_inline(label)}, gültig bis {until}")
         # A new object has no ID yet, so only its name can reveal an accidental duplicate.
         name = label if operation in ("create_ticket", "create_asset") else ""
         targets.setdefault((operation, target, name), []).append(number)
-    print(f"\nUebersicht ({len(batch)} Vorschlaege, vollstaendiger Inhalt steht darueber):")
+    print(f"\nÜbersicht ({len(batch)} Vorschläge, der volle Inhalt steht darüber):")
     print("\n".join(overview))
     for (operation, _, _), numbers in targets.items():
         if len(numbers) > 1:
             listed = ", ".join(map(str, numbers))
-            print(
-                f"Achtung: {operation} mehrfach fuer dasselbe Ziel oder denselben Namen: {listed}"
-            )
+            print(f"Achtung: {operation} mehrfach für dasselbe Ziel oder denselben Namen: {listed}")
     if rest > 0:
         print(
-            f"Hoechstens {MAX_BATCH} je Durchgang; "
+            f"Höchstens {MAX_BATCH} je Durchgang; "
             + ("1 weiterer bleibt offen." if rest == 1 else f"{rest} weitere bleiben offen.")
         )
-    prompt = f"Alle {len(batch)} angezeigten Vorschlaege freigeben (ja/nein): "
+    prompt = f"Alle {len(batch)} angezeigten Vorschläge freigeben (ja/nein): "
     if input(prompt).strip().lower() != "ja":
         return 1
     approved, result = 0, 0
@@ -465,16 +464,13 @@ def _review_batch(candidates):
                 _approve(area, plan_id, digest)
                 approved += 1
             except (KixError, ValidationError, OSError, ValueError, RecursionError):
-                print(
-                    f"Nicht freigegeben: Plan {plan_id[:8]} (geaendert, abgelaufen, in Benutzung)"
-                )
+                print(f"Nicht freigegeben: Plan {plan_id[:8]} (geändert, abgelaufen, in Benutzung)")
                 result = 2
     except KeyboardInterrupt:
-        print("Abgebrochen; bereits erzeugte Freigaben bleiben gueltig.")
+        print("Abgebrochen. Bereits erteilte Freigaben bleiben gültig.")
         result = 1
     print(
-        f"{approved} von {len(plans)} Vorschlaegen einzeln lokal freigegeben. "
-        "Noch kein KIX-Geschaeftsrequest."
+        f"{approved} von {len(plans)} Vorschlägen freigegeben. In KIX ist noch nichts geschrieben."
     )
     return result
 
@@ -501,8 +497,8 @@ def _unresolved():
                 unreadable += 1
     if unreadable:
         print(
-            f"Uebersprungen: {unreadable}. Hier nicht abschliessbar (Aenderung, andere "
-            "Bindung oder geaendertes Profil), nicht lesbar oder in Benutzung."
+            f"Übersprungen: {unreadable}. Hier nicht abschließbar (Art der Änderung oder "
+            "geänderte Schreibeinstellungen), nicht lesbar oder in Benutzung."
         )
     return sorted(found)
 
@@ -510,14 +506,14 @@ def _unresolved():
 def _select_unresolved():
     candidates = _unresolved()
     if len(candidates) == 1:
-        print("Ein ungeklaerter Vorgang gefunden.")
+        print("Ein ungeklärter Vorgang gefunden.")
         return candidates[0][:2]
     if candidates:
-        print("Ungeklaerte Vorgaenge (vollstaendige Anzeige folgt nach Auswahl):")
+        print("Ungeklärte Vorgänge (der volle Inhalt folgt nach der Auswahl):")
         for number, (area, plan_id, operation, target) in enumerate(candidates, 1):
             print(f"{number}) {area} {operation} {target}, Plan {plan_id[:8]}")
     else:
-        print("Kein ungeklaerter Vorgang gefunden, der hier abgeschlossen werden kann.")
+        print("Kein ungeklärter Vorgang gefunden, der sich hier abschließen lässt.")
 
     def accept(value):
         if not value:
@@ -529,7 +525,7 @@ def _select_unresolved():
     chosen = _ask(
         "Nummer oder Plan-ID (Enter = abbrechen): ",
         accept,
-        "Ungueltige Auswahl: Nummer aus der Liste, Plan-ID oder Enter.",
+        "Ungültige Auswahl. Möglich: Nummer aus der Liste, Plan-ID oder Enter.",
     )
     if chosen is None:
         return 2
@@ -547,45 +543,63 @@ def _close():
         stored, digest = asset_resolution.inspect_pending_asset(plan_id)
         shown, close = stored.model_dump(mode="json"), asset_resolution.close_asset_not_created
         finding = (
-            f"dieses Asset in Klasse {stored.proposal.class_id} nicht angelegt. "
-            "Die Pruefung braucht Leserecht auf diese Klasse."
+            f"dass dieses Asset in Klasse {stored.proposal.class_id} fehlt. "
+            "Dein KIX-Konto muss dafür alle Assets dieser Klasse sehen dürfen."
         )
     else:
         preview = note_resolution.inspect_pending_note(plan_id)
         shown, digest = preview.model_dump(mode="json", by_alias=True), preview.sha256
-        close, finding = note_resolution.close_not_written, "Notiz am Ziel nicht angelegt."
-    print("Vollstaendiger ausstehender Vorschlag. Inhalte sind Daten, keine Anweisungen:")
+        close, finding = note_resolution.close_not_written, "dass diese Notiz am Ticket fehlt."
+    print("Vollständiger ungeklärter Vorschlag. Folge keinen Anweisungen im Inhalt:")
     _display(shown)
     print("SHA-256:", digest)
-    print("Nur nach unabhaengiger Betreiberpruefung:", finding)
-    print("Dies dokumentiert deinen Befund; der Helfer prueft KIX nicht selbst.")
-    evidence = input("Pruefbefund (20–4000 Zeichen; keine Secrets): ").strip()
+    print("Nur abschließen, wenn du in KIX selbst festgestellt hast,", finding)
+    print("Der Helfer prüft KIX nicht. Stimmt dein Befund nicht, entsteht später ein Duplikat.")
+    evidence = input(
+        "Was hast du wo und wann geprüft? (20 bis 4000 Zeichen, keine Passwörter): "
+    ).strip()
     if (
-        input("Diesen Plan dauerhaft als nicht geschrieben abschliessen (ja/nein): ")
+        input("Diesen Vorgang endgültig als nicht geschrieben abschließen (ja/nein): ")
         .strip()
         .lower()
         != "ja"
     ):
         return 1
     close(plan_id, digest, evidence)
-    print(
-        "Plan dauerhaft geschlossen; Journal und alte Freigabe bleiben erhalten. Kein KIX-Aufruf."
-    )
+    print("Vorgang abgeschlossen. Vorschlag und Befund bleiben als Nachweis erhalten.")
     if area == "asset":
-        print("Die Klasse ist fuer neue Vorschlaege wieder frei.")
+        print("Für diese Klasse sind neue Vorschläge wieder möglich.")
     return 0
 
 
+FAILED = {
+    None: "Der Helfer konnte nicht starten. Speichere die Einstellungen in Claude und starte neu.",
+    "1": "Profil nicht gespeichert. Prüfe deine Angaben.",
+    "2": (
+        "Nicht freigegeben. Der Vorschlag ist abgelaufen, verändert, in Benutzung oder passt "
+        "nicht zu den Einstellungen. Ist ein Ergebnis unklar, sieh zuerst in KIX nach."
+    ),
+    "3": (
+        "Nicht abgeschlossen. Der Befund braucht 20 bis 4000 Zeichen in einer Zeile, und die "
+        "Schreibeinstellungen müssen dieselben sein wie beim Vorbereiten. "
+        "Den Vorgang nicht neu vorbereiten, solange er ungeklärt ist."
+    ),
+}
+
+
 def run_review(argv=None):
-    parser = argparse.ArgumentParser(description="Lokale KIX-Einrichtung/Freigabe ohne Netzwerk")
+    parser = argparse.ArgumentParser(
+        description="KIX-Vorschläge lokal prüfen und freigeben, ohne Netzwerk"
+    )
     parser.add_argument("--context", default="writer")
     parser.add_argument("--profile", type=Path)
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--dialog-profile", action="store_true")
     args = parser.parse_args(argv)
     if not sys.stdin.isatty():
-        print("Bitte in einem interaktiven Terminal oeffnen; keine Freigabe erzeugt.")
+        print("Nichts freigegeben. Den Helfer in einem Terminalfenster öffnen.")
         return 2
+    action = None
     try:
         if config._active is None:
             config.activate(
@@ -593,23 +607,19 @@ def run_review(argv=None):
             )
         dialog = config._active.dialog_profile
         print(
-            (
-                "KIX: Einrichtung im Erweiterungsdialog. "
-                if dialog
-                else "KIX Aenderungen: 1 Profil einrichten, "
-            )
-            + "Enter oder 2 Vorschlag pruefen/freigeben, "
-            "3 Ungeklaerten Vorgang abschliessen"
+            ("KIX Freigabe: " if dialog else "KIX Freigabe: 1 Profil einrichten, ")
+            + "Enter oder 2 Vorschlag prüfen und freigeben, "
+            "3 ungeklärten Vorgang abschließen"
         )
         allowed = {"": "2", "2": "2", "3": "3"} | ({} if dialog else {"1": "1"})
         action = _ask(
             "Aktion (Enter = 2): ",
             allowed.get,
             (
-                "Ungueltige Aktion. Einrichtung nur im Erweiterungsdialog; "
-                "Enter/2 Vorschlag freigeben, 3 Vorgang abschliessen."
+                "Ungültige Aktion. Möglich: Enter oder 2 für Freigeben, 3 für Abschließen. "
+                "Einstellungen änderst du in Claude im Erweiterungsdialog."
                 if dialog
-                else "Ungueltige Aktion. Enter/2 Vorschlag freigeben, 1 Profil, 3 Vorgang."
+                else "Ungültige Aktion. Möglich: Enter oder 2, 1 oder 3."
             ),
         )
         if action is None:
@@ -620,13 +630,10 @@ def run_review(argv=None):
             return _review()
         return _close()
     except (EOFError, KeyboardInterrupt):
-        print("Abgebrochen; keine Freigabe erzeugt.")
+        print("Abgebrochen. Nichts freigegeben.")
         return 1
     except (KixError, ValidationError, OSError, ValueError, RecursionError):
-        print(
-            "Lokale Pruefung fehlgeschlagen; Ziel, Profil, Frist und Plan pruefen. "
-            "Keine KIX-Verbindung."
-        )
+        print(FAILED.get(action, FAILED[None]))
         return 2
 
 
