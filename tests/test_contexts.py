@@ -134,7 +134,6 @@ def test_invalid_context_is_redacted_before_start(tmp_path, monkeypatch, kind):
         "write_settings",
         "asset_switch",
         "asset_settings",
-        "seed",
         "faq",
         "attachments",
     ],
@@ -144,7 +143,6 @@ def test_research_context_rejects_mutators_before_reader_file(tmp_path, monkeypa
     from kix_mcp_server.asset_config import AssetWriteSettings, AssetWriteSwitch
     from kix_mcp_server.attachment_config import AttachmentPolicy
     from kix_mcp_server.faq_config import FAQPolicy
-    from kix_mcp_server.seed.config import SeedSettings
     from kix_mcp_server.writes.config import WriteSettings, WriteSwitch
 
     directory = profile(tmp_path)
@@ -157,7 +155,6 @@ def test_research_context_rejects_mutators_before_reader_file(tmp_path, monkeypa
         write_settings=WriteSettings,
         asset_switch=AssetWriteSwitch,
         asset_settings=AssetWriteSettings,
-        seed=SeedSettings,
         faq=FAQPolicy,
         attachments=AttachmentPolicy,
     )

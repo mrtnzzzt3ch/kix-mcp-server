@@ -85,8 +85,7 @@ from kix_mcp_server.server import create_server
 create_server(modules=())
 tools = {n for n in sys.modules if n.startswith('kix_mcp_server.tools.')}
 assert tools == {'kix_mcp_server.tools.diagnostics'}
-blocked = ('kix_mcp_server.api.', 'kix_mcp_server.seed.', 'kix_systemanalyse_adapter')
-assert not any(n.startswith(blocked) for n in sys.modules)
+assert not any(n.startswith('kix_mcp_server.api.') for n in sys.modules)
 """
     result = subprocess.run(
         [sys.executable, "-c", script], capture_output=True, text=True, timeout=20

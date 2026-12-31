@@ -1,4 +1,4 @@
-# Quellenneutrale Erweiterung und Legacy-Migration0.24
+# Herkunftsangaben an Vorschlägen
 
 Der Server stellt KIX-Fähigkeiten bereit. Externe Programme wählen ihre Datenquellen,
 Formate, Nachweisablagen und fachlichen Abgleichstrategien selbst. Es gibt keine allgemeine
@@ -35,74 +35,12 @@ Quittung bleiben unverändert. Nachträgliche Herkunftsänderung, verdeckte Feld
 Änderungen blockieren. Herkunft wird niemals als neues Feld an KIX geschickt.
 Keine atomare Snapshot-/verteilte Sperr- oder globale Nebenwirkungsfreiheit behauptet.
 
-## Alte Manifeste und Pläne
+## Alte Vorschläge
 
-Intake-Format1 aus0.20–0.23 bleibt ausdrücklich **Legacy**. Seine Producerliste,16 Fact-
-Schlüssel und G/A/O-Regeln bleiben unverändert validiert, damit ältere Manifeste nicht
-still anders interpretiert werden. models/cmdb_intake.py und models/cmdb_plans.py reexportieren
-Kompatibilitätsmodelle; allgemeine Writer importieren diese Importkette nicht mehr.
+Vorschläge aus 0.22 und 0.23 können Herkunftsangaben im älteren Feld `intake` enthalten. Sie bleiben
+lesbar, und ihre Prüfsummen ändern sich nicht; `provenance` wird nur geschrieben, wenn es belegt ist.
+Beide Formen zugleich sind verboten. Vorschläge, Freigaben, offene Vorgänge und Quittungen werden weder
+umgeschrieben noch neu freigegeben.
 
-Alte AssetProposal.intake-Daten bleiben byte-/digestkompatibel; zusätzliches provenance=None
-wird nicht serialisiert. Beide Provenienzformen zugleich sind verboten. Pläne, Approvals,
-Pending und Quittungen werden weder migriert noch automatisch neu genehmigt. Im Zweifel
-blockiert ein bestehender unklarer Ausgang weitere Writes wie bisher. Keine Ersatzpläne als Retry.
-
-JSON inspect/compare/prepare-update bleiben bestehende Legacy-CLI, kein universeller Import
-für Kontakte/ERP oder beliebige Fremdformate. Die neutrale Produktfähigkeit ist die KIX-
-Assetoperation mit ihren Schutzgrenzen; ein externes Mapping ist separat verantwortlich.
-
-## Separat installierbarer YAML-Beispieladapter
-
-Der historische Systemanalyse-YAML-Konverter liegt jetzt als eigenes Paket
-kix-systemanalyse-adapter0.1.6 unter examples/systemanalyse-adapter. Er ist ein extrahiertes
-Kompatibilitätsbeispiel, keine Implementierung oder Integration der fremden Skills.
-Das normale Serverwheel und dessen sdist enthalten keinen Adaptercode. Der kleine
-cmdb_export-Shim lädt nur das ausdrücklich installierte feste Zusatzpaket; ohne dieses
-scheitert export-systemanalyse kontrolliert mit Exit2/Installationshinweis. Keine automatische
-Installation, Ersatzkonvertierung oder KIX-Anfrage. JSON und MCP funktionieren ohne Zusatz.
-
-Für normalen Betrieb aus dem Checkout:
-
-```sh
-uv sync --locked --no-dev
-uv run --frozen --no-dev kix-mcp-server
-```
-
-Für Entwicklung und Regressionstests installiert `uv sync --locked` die Dev-Gruppe einschließlich
-des separat paketierten Beispiels. uv-Workspace/Dev-Abhängigkeit ist nur die gemeinsame
-Testverwaltung im bestehenden Repository, keine Core-Laufzeitabhängigkeit. Grundlage:
-[uv-Workspace-Dokumentation](https://docs.astral.sh/uv/concepts/projects/workspaces/).
-
-Die beiden Pakete separat bauen:
-
-```sh
-uv build
-uv build --package kix-systemanalyse-adapter
-```
-
-In einer bestehenden Core-Umgebung den kompatiblen Adapter ausdrücklich installieren:
-
-```sh
-uv pip install --python .venv/bin/python dist/kix_systemanalyse_adapter-0.1.6-py3-none-any.whl
-.venv/bin/kix-cmdb export-systemanalyse --help
-```
-
-Der Adapter0.1.6 benötigt Host0.24–0.28 und PyYAML; ältere Adapter behalten ihre Hostgrenzen. Ein anschließendes `uv sync --no-dev` entfernt den
-Zusatz wieder; ein normales `uv run` kann die Dev-Gruppe erneut installieren. Für kontrollierte
-Laufzeitwahl die passenden --no-dev-Optionen oder direkt die installierten Programme verwenden.
-Eigene externe Anwendungen sollen den YAML-Konverter nicht als allgemeinen Importvertrag nutzen.
-
-PyYAML ist keine direkte Serverabhängigkeit mehr, bleibt derzeit aber transitiv über FastMCP
-möglich. Die Ausgliederung beweist keine YAML-freie Umgebung oder gemessene Laufzeitverbesserung.
-
-## Verifikation und folgende Etappen
-
-Corewheel ohne Beispiel separat installiert; Server/JSON-Import und kontrollierte Export-
-Ablehnung geprüft. CI prüft Corewheel/sdist und getrenntes Adapterwheel sowie Runtime ohne
-Dev-Gruppe. Frühere YAML-Angriffstests laufen weiter gegen das separat installierte Paket;
-Coverage zählt Core und Beispiel getrennt im gemeinsamen Bericht. Alte Provenienz-Digests
-sind eingefroren; neutraler Mockablauf verwendet genau einen Geschäfts-POST plus Rückprüfung
-und Replay. Keine Live-Verbindung oder Geschäftsänderung aus dieser Entwicklung.
-
-Funktionsauswahl, Kundenkontexte und bequemere Installation bleiben nachfolgende Etappen;
-kein HTTP-Konnektor oder bestehender Kunden-Isolationsnachweis wird daraus abgeleitet.
+Der CMDB-Import, der dieses Feld gefüllt hat, und der YAML-Beispieladapter wurden nach 0.41 entfernt.
+Eigene Programme wandeln ihre Quelldaten selbst um und nutzen den Weg oben.

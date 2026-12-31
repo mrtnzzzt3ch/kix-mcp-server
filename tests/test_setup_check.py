@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from kix_mcp_server.cmdb_intake import main
+from kix_mcp_server.cmdb_cli import main
 
 
 def test_setup_check_starts_installed_stdio_without_network(monkeypatch, capsys):

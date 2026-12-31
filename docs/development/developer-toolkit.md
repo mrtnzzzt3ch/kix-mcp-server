@@ -8,25 +8,20 @@ Deshalb empfehlen wir einen getrennten CLI-Werkzeugkasten neben dem Recherche-Se
 
 | Aufgabe | Vorhandener Baustein | Grenze |
 | --- | --- | --- |
-| Synthetische Tickets vorbereiten | `kix-seed plan` | Offline; IDs und Ziel müssen bekannt sein |
-| Geprüfte Testdaten einspielen | `kix-seed apply` | Separater Zugang, konkreter Plan/Digest, Betreiberprüfung und Journal; kein automatisches Löschen |
 | Einzelne Änderungen planen | Ticket-/Asset-Prepare und lokale `show`-/`approve`-CLI | Eigene Schalter/Profile; Freigabe an Inhalt, Ziel und Frist gebunden |
-| Einen vorhandenen Austauschvertrag prüfen/abgleichen | Begrenzte `kix-cmdb`-CLI | Legacy-Vertrag, kein allgemeiner CSV-/ERP-Import |
+| CMDB-Profil und Einrichtung prüfen | `kix-cmdb check-profile` und `check-setup` | Prüft Regeln und Zugang, überträgt keine Daten |
 | Tools und Leserprofile auswählen | Module und private Recherchekontexte | Konfiguration, keine Sandbox und kein Nachweis von KIX-Tenantrechten |
 
 Erste Orientierung ohne Netzwerkzugriff:
 
 ```sh
-uv run --frozen kix-seed --help
-uv run --frozen kix-seed plan --help
 uv run --frozen kix-write --help
 uv run --frozen kix-asset-write --help
 uv run --frozen kix-cmdb --help
 ```
 
-Für echte Seed-Läufe die [Testdaten-Anleitung](seed-generator.md) verwenden. Keine IDs aus Beispielen blind
-übernehmen. Das Desktop-Rechercheprofil darf diese Geschäftsschreibpfade nicht ausführen;
-der Werkzeugkasten wird getrennt konfiguriert.
+Keine IDs aus Beispielen blind übernehmen. Der Werkzeugkasten wird getrennt vom Desktop-Paket
+konfiguriert. Der frühere Testdatengenerator und der CMDB-Import wurden nach 0.41 entfernt.
 
 ## Nächster Entwurf: drei klar begrenzte Arbeitswege
 
@@ -37,8 +32,7 @@ Die folgenden Teile sind **geplant, noch nicht als allgemeine Funktionen impleme
 Ein benannter Datensatz beschreibt synthetische Tickets, Assets und Beziehungen.
 Zuerst offline erzeugen und validieren, dann den konkreten Zielplan prüfen und begrenzt
 anwenden. Ein Manifest hält erwartete Objekte und erhaltene IDs fest. Kein „alles zurücksetzen“
-und keine automatische Reparatur nach unklarem Schreibausgang. Der bestehende Ticket-Seed
-ist der erste Baustein, kein fertiger Generator für sämtliche KIX-Objekte.
+und keine automatische Reparatur nach unklarem Schreibausgang.
 
 ### 2. Gezielte Imports und Exports
 

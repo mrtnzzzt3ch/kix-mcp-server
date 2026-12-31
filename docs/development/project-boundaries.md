@@ -28,17 +28,15 @@ liegt außerhalb fachlicher Module:
 | Teil | Aufgabe | Stand0.26 |
 | --- | --- | --- |
 | api/session.py, auth, config | HTTPS, Sessions, Credentials, Fehler | Aus Ticketclient extrahiert |
-| models/base.py, local_files.py, cli.py | Strikte Modelle, private Dateien, sichere Argumentfehler | Aus Seed extrahiert |
+| models/base.py, local_files.py, cli.py | Strikte Modelle, private Dateien, sichere Argumentfehler | Gemeinsame Basis |
 | tools/common.py | Lazy Reader-Konfiguration | Aus Tickettools extrahiert |
 | Ticket/Asset/Kontakt/Organisation/FAQ/Link | Eigene KIX-Fachfunktionen | Vorhanden; Clients unabhängiger |
 | writes | Vorschau/Freigabe/Pending/Rückprüfung | Unverändert geschützt; nutzt neutrale Basis |
 | server.py/modules.py | Komposition und Transport | Feste erlaubte, explizit auswählbare Toolmodule |
-| cmdb_* | Import-/Abgleich-Kompatibilität0.20–0.22 | Legacy-JSON; YAML-Konverter separat, Assetkern neutral |
+| cmdb_profile.py, cmdb_cli.py | Gemeinsames CMDB-Profil und Einrichtungsprüfung | Import und Abgleich nach 0.41 entfernt |
 
 Keine neuen KIX-Routen, Felder, Rechte oder Laufzeitabhängigkeiten. Tool-/CLI-Namen und
-Wireformate bleiben erhalten; insbesondere alte Seed-Re-Exports und Plan-Digests.
-Private Dateihilfen behalten vorerst historische Seed-Fehlermeldungen, um Verhalten bei
-Fehlern nicht zusätzlich zu ändern. Die Aliasnamen sind keine fachliche Seed-Abhängigkeit.
+Wireformate bleiben erhalten; insbesondere Plan-Digests.
 
 ## Gestufte Umsetzung
 
@@ -66,18 +64,12 @@ aktuell lesend und minimal projiziert. Kontaktanlage, Dublettenbehandlung, ERP-I
 Kunden-Assetbeziehungen sind nicht pauschal implementiert oder für jede Installation belegt.
 Organisationsfilter sind keine Sicherheitsgrenze. Kein frei vom Modell wählbares Fremdkonto.
 
-## Legacy-Beispiele und offene Nachweise
+## Entfernte Altteile
 
-0.20–0.22 haben die Produktgrenze überschritten: Quellenenum audit/systemanalyse/kali,
-G/A/O und CI-YAML sind aus Beispielen entstanden. Sie bleiben zunächst als klar begrenzte
-Kompatibilität erhalten; keine Ausweitung dieser Producerliste als Ersatz für Entkopplung.
-Seit0.24 sind Quellen-/Nachweisnamen im optionalen neutralen Assetmodell frei; die alten
-intake-Pläne besitzen einen unveränderten Legacycodec. Der YAML-Konverter liegt als separates
-Beispiel außerhalb der Core-Distribution. Keine direkte PyYAML-Core-Abhängigkeit; transitiv
-über FastMCP weiterhin möglich. Siehe [Migration](source-neutrality.md).
-**Keine gemessene Laufzeitoptimierung oder vollständige Ablösung aller Legacy-CLI-Verträge.**
-Historische Berichte und synthetische Tests belegen technische Pfade, keine Abnahme echter
-Skills, Kundenisolation oder universeller Start-/Pro-Funktionalität.
+0.20–0.22 hatten die Produktgrenze überschritten: Import, Abgleich und YAML-Umwandlung waren auf ein
+einzelnes Anwenderprojekt zugeschnitten. Sie wurden nach 0.41 zusammen mit dem Testdatengenerator und den
+beiden früheren Einzelpaketen entfernt. Geblieben ist die Lesbarkeit alter Vorschläge mit
+[Herkunftsangaben](source-neutrality.md). Historische Berichte belegen technische Pfade, keine Abnahme.
 
 ## Claude-Installation
 

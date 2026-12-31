@@ -1,9 +1,7 @@
-"""Source-neutral plan provenance and optional adapter distribution boundaries."""
+"""Source-neutral plan provenance and unchanged digests of plans saved by older versions."""
 
 import ast
 import json
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -12,7 +10,7 @@ from test_asset_writes import asset_write as asset_write
 
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.models.asset_schema import fingerprint
-from kix_mcp_server.models.asset_writes import AssetProposal
+from kix_mcp_server.models.asset_writes import AssetProposal, StoredAssetPlan
 from kix_mcp_server.writes import asset_ops, asset_store
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,80 +126,8 @@ def test_general_write_layers_do_not_import_cmdb_contracts():
         )
 
 
-def test_json_paths_do_not_import_yaml_adapter():
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "import sys; import kix_mcp_server.cmdb_prepare; "
-            "assert 'kix_mcp_server.cmdb_export' not in sys.modules; "
-            "assert not any(n.startswith('kix_systemanalyse_adapter') for n in sys.modules)",
-        ],
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    assert result.returncode == 0, result.stderr
-
-
-def test_optional_adapter_is_a_separate_distribution():
-    import importlib.metadata
-    import tomllib
-
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    assert not any(d.lower().startswith("pyyaml") for d in project["project"]["dependencies"])
-    distribution = importlib.metadata.distribution("kix-systemanalyse-adapter")
-    adapter_project = tomllib.loads(
-        (ROOT / "examples/systemanalyse-adapter/pyproject.toml").read_text()
-    )
-    assert distribution.version == adapter_project["project"]["version"]
-    import kix_systemanalyse_adapter.adapter as adapter
-
-    assert "examples/systemanalyse-adapter" in str(Path(adapter.__file__).resolve())
-    assert "import yaml" not in (ROOT / "src/kix_mcp_server/cmdb_export.py").read_text()
-
-
-def test_export_without_optional_adapter_is_controlled(tmp_path):
-    script = """
-import importlib.abc, sys
-class Block(importlib.abc.MetaPathFinder):
-    def find_spec(self, fullname, *args):
-        if fullname.startswith('kix_systemanalyse_adapter'):
-            raise ModuleNotFoundError('blocked', name=fullname)
-sys.meta_path.insert(0, Block())
-from kix_mcp_server.server import create_server
-create_server()
-from kix_mcp_server.cmdb_intake import main
-raise SystemExit(main(sys.argv[1:]))
-"""
-    source = tmp_path / "source.yml"
-    source.write_text("schema: 1\nci: {}")
-    review = tmp_path / "review.json"
-    review.write_text("{}")
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            script,
-            "export-systemanalyse",
-            str(source),
-            "--review",
-            str(review),
-            "--output",
-            str(tmp_path / "output.json"),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    assert result.returncode == 2
-    assert "kix-systemanalyse-adapter" in result.stderr
-    assert "Traceback" not in result.stderr and result.stdout == ""
-    assert not (tmp_path / "output.json").exists()
-
-
 def legacy_proof():
-    from kix_mcp_server.models.cmdb_plans import AssetIntakeProvenance
+    from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
 
     return AssetIntakeProvenance(
         manifest_sha256="1" * 64,
@@ -290,7 +216,6 @@ async def test_two_provenance_arguments_rejected_before_auth(asset_write):
 @pytest.mark.parametrize("change", ["tamper", "hidden", "expired", "drift", "pending"])
 async def test_neutral_provenance_keeps_safety_guards(asset_write, change, monkeypatch):
     from kix_mcp_server.local_files import read_private, save_journal
-    from kix_mcp_server.models.asset_writes import StoredAssetPlan
 
     plan = await prepared()
     path = asset_store.path_for(plan["plan_id"])
@@ -320,10 +245,126 @@ async def test_neutral_provenance_keeps_safety_guards(asset_write, change, monke
     assert asset_write["post_count"] == (1 if change == "pending" else 0)
 
 
-def test_missing_adapter_import_is_redacted_in_process(monkeypatch):
-    from kix_mcp_server.cmdb_export import export_systemanalyse
-    from kix_mcp_server.cmdb_intake import IntakeError
+def legacy_wire():
+    return dict(
+        operation="update_asset",
+        plan_id="a" * 32,
+        target_url="https://example.invalid/api/v1",
+        writer_login="writer",
+        expires_at=2000000000,
+        class_id=4,
+        definition_id=19,
+        schema_hash="b" * 64,
+        allowed_fields=["General.Model"],
+        asset_id=1,
+        before_state={"asset_id": 1},
+        before_data_hash="c" * 64,
+        payload=dict(
+            Name="Synthetic", DeplStateID=16, InciStateID=1, Data=dict(General=dict(Model="new"))
+        ),
+        changes={"General.Model": dict(before="old", after="new")},
+    )
 
-    monkeypatch.setitem(sys.modules, "kix_systemanalyse_adapter.adapter", None)
-    with pytest.raises(IntakeError, match="Optional kix-systemanalyse-adapter"):
-        export_systemanalyse(b"private input", b"private review")
+
+def test_legacy_digest_is_frozen_before_intake_field_existed():
+    proposal = AssetProposal.model_validate_json(json.dumps(legacy_wire()))
+    assert "intake" not in proposal.model_dump(mode="json")
+    assert (
+        fingerprint(proposal.model_dump(mode="json"))
+        == "b5367019682be373a01a18de4bba176ea3808e0000d065e574ff62b2f45b62be"
+    )
+    assert (
+        "intake" not in json.loads(StoredAssetPlan(proposal=proposal).model_dump_json())["proposal"]
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["target", "writer", "asset", "scope", "root", "unapproved", "no_guard", "no_provenance"],
+)
+async def test_provenance_scope_is_checked_before_network(asset_write, monkeypatch, change):
+    snapshot = await guard()
+    before = len(asset_write["requests"])
+    arguments = dict(
+        asset_id=1,
+        attributes={"General.Model": "new"},
+        provenance=neutral(),
+        expected_snapshot=snapshot,
+    )
+    if change == "target":
+        arguments["expected_snapshot"] = snapshot.model_copy(
+            update={"target_url": "https://other.invalid/api/v1"}
+        )
+    elif change == "writer":
+        arguments["expected_snapshot"] = snapshot.model_copy(update={"writer_login": "other"})
+    elif change == "asset":
+        arguments["expected_snapshot"] = snapshot.model_copy(update={"asset_id": 2})
+    elif change == "scope":
+        arguments["attributes"] = {"General.Vendor": "new"}
+    elif change == "root":
+        arguments["name"] = "unexpected"
+    elif change == "unapproved":
+        monkeypatch.setenv("KIX_WRITE_ASSET_FIELDS", json.dumps({"4": ["General.Vendor"]}))
+    elif change == "no_guard":
+        arguments["expected_snapshot"] = None
+    else:
+        arguments["provenance"] = None
+    with pytest.raises(KixError):
+        await asset_ops.prepare_update(**arguments)
+    assert len(asset_write["requests"]) == before
+
+
+@pytest.mark.parametrize("drift", ["data", "metadata", "config"])
+async def test_changes_since_or_during_preparation_store_no_plan(asset_write, monkeypatch, drift):
+    snapshot = await guard()
+    if drift == "data":
+        asset_write["data"]["General"]["Model"] = "intervening"
+    else:
+
+        def during_schema():
+            if drift == "metadata":
+                asset_write["asset"]["Name"] = "changed"
+            else:
+                monkeypatch.setenv("KIX_WRITE_TIMEOUT", "20")
+
+        asset_write["on_schema"] = during_schema
+    with pytest.raises(KixError, match="changed"):
+        await asset_ops.prepare_update(
+            asset_id=1,
+            attributes={"General.Model": "new"},
+            provenance=neutral(),
+            expected_snapshot=snapshot,
+        )
+    assert asset_write["post_count"] == 0
+    assert not list(asset_store.DIRECTORY.glob("[a-f0-9]*.json"))
+
+
+async def test_saved_intake_plan_still_shows_origin(asset_write):
+    plan = await asset_ops.prepare_update(
+        asset_id=1,
+        attributes={"General.Model": "new"},
+        intake=legacy_proof(),
+        expected_snapshot=await guard(),
+    )
+    shown = asset_store.inspect_asset_plan(plan["plan_id"])
+    assert shown["intake"]["selected_fields"] == {"model": "General.Model"}
+    assert "provenance" not in shown
+
+
+@pytest.mark.parametrize("change", ["partial", "unknown", "attributed_unknown", "undated", "zone"])
+def test_saved_intake_origin_rejects_incomplete_evidence(change):
+    from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
+
+    raw = legacy_proof().model_dump(mode="json")
+    if change == "partial":
+        raw["source"]["run_status"] = "partial"
+    elif change == "unknown":
+        raw["evidence"]["model"] = {"kind": "O"}
+    elif change == "attributed_unknown":
+        raw["evidence"]["model"]["kind"] = "O"
+    elif change == "undated":
+        del raw["evidence"]["model"]["observed_at"]
+    else:
+        raw["source"]["observed_at"] = "2026-11-29T10:00:00"
+    with pytest.raises(ValidationError):
+        AssetIntakeProvenance.model_validate(raw)

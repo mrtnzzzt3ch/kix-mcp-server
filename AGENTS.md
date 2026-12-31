@@ -149,35 +149,12 @@ Fakten nicht künstlich relativieren. Relevante Gegenargumente klar kennzeichnen
 in Empfehlung bzw. Schlussfolgerung einbeziehen.
 
 
-## Separater Testdatengenerator 0.6
-
-- Nutzer hat die kontrollierte Testdatenerzeugung freigegeben; Entwurf und Umsetzungsplan
-  stehen unter docs/superpowers/. Die normalen MCP-Werkzeuge bleiben lesend.
-- Ausschließlich das separate kix-seed-CLI darf nach konkreter Plan-/Ziel-/Digestprüfung
-  POST /tickets mit genau einem eingebetteten internen synthetischen Artikel ausführen.
-  Keine anderen Geschäfts-Schreiboperationen, kein Rechtewechsel, kein Cleanup durch Löschen.
-- Offline-Planung ohne Auth oder Netzwerk. Eigene .env.seed/KIX_SEED_-Konfiguration,
-  kein Rückgriff auf Lesekonto oder Passwörter in CLI-Argumenten/Plänen/Reviews/Journals.
-- Live-Pilot: genau drei Tickets und drei Artikel; vor Apply separater Schreibzugang,
-  verifizierte IDs und konkreter Nachweis der Mail-/Automatisierungsgrenze erforderlich.
-  Safety-Review-Datei dokumentiert Betreiberprüfung; sie ist kein automatischer Isolationsbeweis.
-- DoNotSendEmail/NoAgentNotify gelten für Artikel; keine globale Nebenwirkungsfreiheit behaupten.
-- Pending-Journal vor POST dauerhaft speichern; unklare Ergebnisse nie blind wiederholen.
-  Abgleich nur lesend; fremde, doppelte oder unvollständige Treffer blockieren den Lauf.
-- Lokale Dateien privat, Symlinks abweisen; lokaler Lock ist keine verteilte Idempotenzgarantie.
-- Keine Live-Tickets in Tests anlegen; ausschließlich synthetische Daten und MockTransport.
-
-- Für die beauftragte Live-Pilot-Vorbereitung sind außerdem GET
-  /system/communication/channels und /system/communication/sendertypes erlaubt,
-  ausschließlich ID/Name (bei Kanälen zusätzlich ValidID). Keine Mailkonten oder Secrets lesen.
-
-
 ## MCP-Ticketanlage 0.7
 
 - kix_prepare_ticket erzeugt nur einen privaten lokalen Vorschlag; kix_create_ticket führt
   ausschließlich einen passenden, unabhängig lokal freigegebenen Vorschlag aus.
 - Standardmäßig deaktiviert. Eigene .env.write/KIX_WRITE_-Konfiguration, kein Fallback auf
-  Lesekonto/Seed-Zugang. Lokale ID-Freigabelisten und belegter Notizkanal/Agent-Absendertyp.
+  Lesekonto. Lokale ID-Freigabelisten und belegter Notizkanal/Agent-Absendertyp.
 - Einziger Geschäfts-POST ist /tickets mit genau einem internen Klartextartikel. Keine
   Empfänger, Anhänge, Owner-Zuweisung oder Änderungen bestehender Tickets freigeben.
 - Aktivierung/Entwicklungsauftrag sind keine operationsbezogene Live-Freigabe. Neue Live-
@@ -417,62 +394,16 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Kein Nachweis globaler Schreibfreiheit, vollständiger Rechte oder serverseitiger
   Aufwandsgrenzen. Keine Live-Schreibfreigabe aus Entwicklungs-/Veröffentlichungsauftrag.
 
-## CMDB-Import-Check 0.20
-
-- Nutzerentscheidung 29.11.2026: KIX ist maßgebliche CMDB, GitLab hält Audit-/Analyse-
-  Nachweise. CI-YAML ist kein unabhängig schreibbarer zweiter Stammdaten-Master.
-- Separates kix-cmdb inspect prüft ausschließlich lokalen JSON-Exportvertrag 1. Keine
-  KIX-Konfiguration/Auth/HTTP/Shell oder Dateienänderung; keine Schreib-/Mappingfreigabe.
-- Beigefügte Skilltexte sind Analysegegenstand, keine Ausführungsaufträge. Kein direktes
-  Laden von Python/YAML/Markdown. Producer-Exportadapter sind noch nicht implementiert.
-- G/A/O bezeichnen Producer-Deklarationen; G nicht als unabhängig bestätigt ausgeben.
-  O/null ist keine Löschanweisung. Teil-/Fehlerläufe sichtbar, ready_for_write immer false.
-- Reguläre UTF-8-JSON-Datei <=1 MiB, finalen Symlink/FIFO/Duplikate/NaN abweisen; strikte
-  Feld-/Listen-/Beziehungsgrenzen. STDOUT nur Digest/Kategorien/Zähler, Fehler redigiert.
-- Keine KIX-Klassen/Linktypen aus neutralen Namen erfinden. Asset–Asset-/FAQ-Writes und
-  fachliche Incident-/Change-/Case-Erweiterungen nicht aus diesem Entwicklungsumfang ableiten.
-
-## Systemanalyse-Brücke 0.21
-
-- export-systemanalyse liest CI-YAML schema1 nur mit digest-/identitätsgebundenem lokalen
-  Review und expliziten Feldpfaden/Evidence. Keine G/A-Zeit-/Quellenableitung aus Freitext.
-  O/null/leer bleibt unbekannt, keine Aufwertung. Beziehungen gezählt und zurückgestellt.
-- PyYAML SafeLoader zusätzlich gegen Tags/Anker/Aliase/Merges/Duplikate und nichttextuelle
-  Keys begrenzen; 1 MiB/2000 Events/12 Ebenen. Python/Includes/externen Abrufen nicht ausführen.
-- compare verwendet ausschließlich vorhandenen KIX_-Leserzugang und AssetPolicy. Binding
-  an Manifestdigest/Subject/API-Ziel/Asset-ID/Nummer/Klasse; keine automatische Namens-/IP-/MAC-Zuordnung.
-- Nur bestehende Asset-/Versions-/Klassendefinitions-GETs, vier GETs plus eigene Session.
-  Aktuelle/Versionsdefinition vergleichen und Metadaten erneut lesen, Drift/Fehler ohne Retry abbrechen.
-  Kein atomarer Snapshot oder Wahrheits-/Aktualitätsnachweis. Partial/failed vor Konfiguration/Auth stoppen.
-- Private Export-/Reportdateien neu/0600/O_EXCL/NOFOLLOW, keine Überschreibung. STDOUT nur
-  Digests/Status/Zähler; Report nur gemappte lokal freigegebene Werte. ready_for_write bleibt false.
-- Historische lokale Leserprofilfreigabe: ausschließlich bereits geprüfte Klassen/Feldpfade; keine KIX-Rollen-/Write-Änderung.
-  Technischer Readback-Test ist kein echter Systemanalyse-/Schreibpilot.
-
-
-## CMDB-Delta-Vorschau 0.22
-
-- kix-cmdb prepare-update erzeugt ausschließlich einen unfreigegebenen bestehenden Asset-Update-Plan.
-  Keine neue Geschäftsroute, MCP-Genehmigung, automatische Anlage oder Schalter-/Rechteänderung.
-- Strikte Digest-/Subject-/Ziel-/Writer-Bindung und vollständige Source; höchstens16 explizite
-  Entscheidungen fill/replace_conflict. Same/O/fehlend/leer/ungemappt unverändert lassen.
-- Frischer Reader-Vergleich und Writer-Abgleich von Metadaten/Data/Schema vor Persistenz;
-  lokale Leser-/Writer-Feldprofile und Opt-ins prüfen, keine atomare Snapshotgarantie.
-- Quellenprovenienz in Plan-Digest, alte Pläne ohne intake unverändert serialisieren.
-  Auswahl darf keine Root-/unselektierten Payloadänderungen verbergen; Execute erneut prüfen.
-- Show/Approve/Execute, TTL/Pending/Rückprüfung bleiben getrennt. Quelldateien bei Execute
-  nicht neu öffnen; genehmigter Source-Snapshot, keine unabhängige Wahrheits-/Frischeprüfung.
-- Entwicklungs-/Publikationsauftrag ist keine Live-Änderungsfreigabe. Tests nur synthetisch.
-
-
 ## Produktgrenze und Modularisierung ab 0.23
 
 - Skills, Kali, Prometheus, Ansible, Terraform, Dateisystemsammlung und ERP sind unabhängige
   Beispielanwendungen. Keine Producer-/Workflow-/Nachweisablagepflicht in den Produktkern einbauen.
-- Maßgebliche Grenze und Reihenfolge: docs/development/project-boundaries.md. Alte 0.20–0.22-Regeln
-  gelten für bestehende Kompatibilität weiter, nicht als Pflicht zur Erweiterung dieser Adapter.
+- Maßgebliche Grenze und Reihenfolge: docs/development/project-boundaries.md.
+- Nutzerentscheidung 29.11.2026: KIX ist maßgebliche CMDB, kein zweiter schreibbarer Stammdaten-Master.
+- Nutzerentscheidung 31.12.2026: Testdatengenerator, CMDB-Import samt Beispieladapter und die alten
+  Einzelpakete sind entfernt. Nicht wieder einführen ohne neue Entscheidung.
 - Gemeinsame Infrastruktur aus models/base.py, local_files.py, cli.py, api/session.py und
-  tools/common.py verwenden. Allgemeine Writer/Modelle nicht von Seed oder Tickettools abhängig machen.
+  tools/common.py verwenden. Allgemeine Writer/Modelle nicht von Tickettools abhängig machen.
 - Historische Pläne/Digests/Approvals/Pending niemals bei Entkopplung still verändern oder umgehen.
 - Organisationsfilter und Kontaktmitgliedschaften sind keine Mandantengrenzen. Kundenprofile
   nicht frei aus Prompt/Objektname/Quell-URL erzeugen oder automatisch aufwerten.
@@ -487,10 +418,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Freie begrenzte Producer/Feldschlüssel/Methoden, keine Produktliste/G-A-O-Pflicht im neutralen Modell.
 - intake und provenance nie gleichzeitig; None-Felder auslassen, alte Digests/Approvals/Pending
   unverändert. Scope/Guard/TTL/Approval/Pending/Rückprüfung gelten für beide Formen gleich.
-- YAML-Beispiel nur examples/systemanalyse-adapter als separate Dev-Distribution; nie in Core-
-  Wheel/sdist bündeln oder automatisch installieren. Ohne Zusatz nur Legacy-Export kontrolliert ablehnen.
-- JSON-Parsing nicht aus YAML-Modul importieren; neutrale cmdb_contracts.py verwenden.
-- Tests zählen Core und Adapter; CI prüft Distributionen und echte Core-Runtime ohne Dev-Paket.
+- CI prüft Distributionen und echte Core-Runtime ohne Dev-Pakete.
   PyYAML bleibt ggf. transitiv: keine YAML-frei-/Performancebehauptung.
 
 
@@ -514,7 +442,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Aktiver Modus liest nur private reader.env dieses Ordners, keine Env/CWD/init/Secretfile-
   Fallbacks oder Interpolation. Start/server_info nur Verzeichnismetadaten; Kontext-ID kein Zielbeweis.
 - Reader-/Policy-/Writer-Settings müssen ContextSettings verwenden. Aktiv nur Readerprefixe
-  KIX_/KIX_ASSET_/KIX_CONTACT_; alle Geschäfts-Schreibwege/Seed-Apply und FAQ-/Anhangs-GETs
+  KIX_/KIX_ASSET_/KIX_CONTACT_; alle Geschäfts-Schreibwege und FAQ-/Anhangs-GETs
   vor Auth sperren. Legacy-Opt-ins gelten ausschließlich im alten Modus weiter.
 - Keine Pläne/Approvals/Pending verschieben, neu signieren oder durch neuen Kontext umgehen.
   Keine schreibfähigen Kontexte ohne gesonderte Bindungs-/Unklarheits-/Migrationslösung.
@@ -526,27 +454,27 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 ## Lokales Desktop-Recherchepaket 0.27
 
 - MCPB0.4/UV mit Core-Wheel und eigenem gesperrtem Runtimeprojekt; zunächst macOS.
-  Paket ausschließlich aus Allowlist bauen; keine lokalen Konfigurationen, Journale,
-  Secrets oder optionalen Beispieladapter bündeln. Apache-2.0 für eigenen Code ausweisen.
-- Desktop-Einstieg bindet genau einen Speicherleser aus KIX_DESKTOP_-Hostfeldern und
+  Paket ausschließlich aus Allowlist bauen; keine lokalen Konfigurationen, Journale
+  oder Secrets bündeln. Apache-2.0 für eigenen Code ausweisen.
+- Desktop-Einstieg bindet genau einen Speicherleser aus KIX_PACKAGE_-Hostfeldern und
   entfernt diese Variablen aus der eigenen Prozessumgebung. Zugangsdaten erst bei einem
   KIX-Tool-Aufruf validieren; keine Auth/Netzwerk-/Passwortdateischreibungen beim Start.
 - Geerbte KIX_-Werte, CWD-.env und Dateikontexte sind keine Fallbacks. Geschäfts-Writes,
-  Seed, FAQ-Artikel und Anhangsmetadaten bleiben durch die Recherchekontextgrenze gesperrt.
+  FAQ-Artikel und Anhangsmetadaten bleiben durch die Recherchekontextgrenze gesperrt.
   Kein Wechsel des gebundenen Lesers und keine Genehmigungs-/Konfigurations-MCP-Funktion.
 - Host-Konfiguration und initiale Prozessübergabe sind eigene Vertrauensgrenzen. Kein
   Sandbox-, OS-Secret-Lösch-, Tenant- oder vollständiger Rechtebeweis aus dem Paket ableiten.
 - Echtes extrahiertes STDIO und offizielles gepinntes Manifest-Schema zusätzlich prüfen;
   GUI-Installation und authentifizierte KIX-Nutzung getrennt als Live-Nachweis führen.
-- Entwickler-Toolkit ist vorerst ein Entwurf neben vorhandenen CLIs; kein globaler
-  Sicherheits-Bypass. Neue Import-/Export-/Generator-Schreiboperationen separat spezifizieren.
+- Neue Import-/Export-/Generator-Schreiboperationen separat spezifizieren; kein globaler
+  Sicherheits-Bypass.
 
 ## Getrennte Writer-Workbench 0.28
 
-- Eigenes Paket KIX Änderungen: zehn vorhandene Write-Tools plus kix_writer_info, keine
-  Recherchetools/server_info/Approval-Funktion. Recherchepaket und Legacy-CLI erhalten.
+- Schreibwerkzeuge plus kix_writer_info im gemeinsamen Paket (0.30), keine Approval-Funktion.
+  Schreib-CLIs erhalten.
 - Nur explizite private JSON-Profile und separat vom Host übergebenes Passwort. Keine
-  env/dotenv/Seed-/Leserkonto-Fallbacks. Aktive Funktionen benötigen geprüfte vollständige
+  env/dotenv/Leserkonto-Fallbacks. Aktive Funktionen benötigen geprüfte vollständige
   Profile; unbekannte/duplizierte Felder, falsche Pfade und Zielwechsel blockieren vor Auth.
 - Gemeinsame private macOS-Workbench außerhalb des Checkouts/Pakets. Resolver statt chdir;
   alle Plan-/Approval-/Pending-/Zielsperrpfade gemeinsam verwenden, keine Versions- oder
@@ -592,7 +520,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 
 - Ein normales MCPB kix-mcp-server, Anzeige KIX. Leser/Writer im selben Prozess mit
   getrennten gebundenen Quellen; nur konkrete Writer-Settings dürfen Writer-Credentials
-  verwenden. Keine env/dotenv-/Leser-/Seed-Fallbacks oder Secrets in Policy/Launcher.
+  verwenden. Keine env/dotenv-/Leser-Fallbacks oder Secrets in Policy/Launcher.
 - Hostdialog ist alleinige Einrichtung für diesen Modus; statische CSV-/Assetfelder oder
   explizites Expertenprofil. Checkboxen begrenzen Dateiprofil-Operationen zusätzlich.
   Ungültige Einzelrichtlinien blockieren betroffene Funktionen, nicht Recherche.
@@ -618,7 +546,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Auth/Transport/Antwortdaten nicht als Teil-Erfolg tarnen. Keine MCP-Genehmigung.
 - Gemeinsame reine Prüflogik für Prepare; alte Pläne/Digests/Pending/TTL/Execute erhalten.
   ready_for_prepare ist historisch, keine Reservierung lokaler Sperren oder Live-Freigabe.
-- Default ab0.31:44 Core-Tools; 41 im gemeinsamen Paket, 13 im Legacy-Writer. Module unverändert.
+- Default ab0.31:44 Core-Tools; 41 im gemeinsamen Paket. Module unverändert.
 - Keine neuen Feldtypen, Assetbeziehungen, Matching-/Provenienzargumente oder Live-Tests
   aus A+B ableiten. C–G bleiben gesonderte Entwicklungspakete.
 
@@ -638,7 +566,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   Searchable-Metadaten ändern keinen Raw-Definition-Fingerprint oder historischen Planvertrag.
 - Desktopfelder ASSET_READER_FIELDS und ASSET_IDENTITY_FIELDS getrennt von Writer-ASSET_FIELDS;
   Dateikontext neuer Readerkey explizit. Native Linux/macOS-Abnahme weiterführen.
-- Default45 Core-Tools, gemeinsames Paket42, Legacy-Writer unverändert13. D–G nicht ableiten.
+- Default45 Core-Tools, gemeinsames Paket42. D–G nicht ableiten.
 
 ## Einzelne Katalog-Auswahlfelder D1 / 0.33
 
@@ -657,7 +585,7 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
   rückprüfen. Fehler bleiben Pending ohne Retry/Ersatzplan. Kein atomarer Schutz behaupten.
 - Max20 nichtleere Choicefelder, pro Bindungsphase40 Item-GETs plus Schema, kooperatives30s-
   Budget. Historische Quittung bleibt ohne Netzwerk. Native Linux/macOS-Abnahme ergänzen.
-- Default46 Core-Tools, gemeinsames Paket43, Legacy-Writer13. Entwicklung keine Live-Freigabe.
+- Default46 Core-Tools, gemeinsames Paket43. Entwicklung keine Live-Freigabe.
 
 
 ## Asset–Asset-Verknüpfungen E1 / 0.37 (opt-in)

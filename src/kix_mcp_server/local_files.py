@@ -1,4 +1,4 @@
-"""Domain-neutral private files; retain historical errors and durable write semantics."""
+"""Domain-neutral private files; durable write semantics."""
 
 import os
 import stat
@@ -13,7 +13,7 @@ from kix_mcp_server.api.errors import KixError
 def reject_symlinks(path: Path) -> None:
     for item in (path.absolute(), *path.absolute().parents):
         if item.is_symlink():
-            raise KixError("Seed paths must not contain symbolic links.")
+            raise KixError("Private paths must not contain symbolic links.")
 
 
 def secure_directory(directory: Path) -> None:
@@ -31,7 +31,7 @@ def secure_directory(directory: Path) -> None:
         or details.st_uid != os.getuid()
         or details.st_mode & 0o077
     ):
-        raise KixError("Seed directory must be owned by this user with permissions 0700.")
+        raise KixError("Private directory must be owned by this user with permissions 0700.")
 
 
 def read_private(path: Path, *, max_bytes: int = 65536) -> bytes:
@@ -44,10 +44,10 @@ def read_private(path: Path, *, max_bytes: int = 65536) -> bytes:
             or details.st_uid != os.getuid()
             or details.st_mode & 0o077
         ):
-            raise KixError("Seed files must be regular private files owned by this user.")
+            raise KixError("Private files must be regular files owned by this user.")
         content = source.read(max_bytes + 1)
     if len(content) > max_bytes:
-        raise KixError("Seed file exceeds the permitted size.")
+        raise KixError("Private file exceeds the permitted size.")
     return content
 
 

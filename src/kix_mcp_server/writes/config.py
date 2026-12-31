@@ -1,4 +1,4 @@
-"""Lazy opt-in configuration, separate from reader and seed credentials."""
+"""Lazy opt-in configuration, separate from reader credentials."""
 
 from typing import Annotated
 
