@@ -6,7 +6,9 @@ Auswahl- und Verweisfeld ([Nachweis](integration-validation.md#verweise-und-grup
 Dienste mit Verweis auf ihren Server (31.12.2026,
 [Nachweis](integration-validation.md#bestandsübernahme-teil-2-dienste-live-31122026));
 Standort, Gebäude, Räume und Geräte (31.12.2026,
-[Nachweis](integration-validation.md#bestandsübernahme-teil-2-standorte-und-räume-live-31122026)).**
+[Nachweis](integration-validation.md#bestandsübernahme-teil-2-standorte-und-räume-live-31122026));
+Software mit Produktversion und mehrwertiger Verweis vom Computer (31.12.2026,
+[Nachweis](integration-validation.md#bestandsübernahme-teil-2-software-live-31122026)).**
 
 Damit lassen sich in Assets zwei Feldarten setzen, die vorher gesperrt waren:
 

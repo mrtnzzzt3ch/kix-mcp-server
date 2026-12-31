@@ -83,7 +83,7 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
      auf Ubuntu und macOS erfolgreich.
    - [x] Release 0.41.0 (Desktop-Paket: 52 Werkzeuge), 31.12.2026
      ([Nachweis](docs/integration-validation.md#release-0410-31122026)).
-   - [ ] Teil 2: Standorte, Räume und Netze, danach Hardware, Software und Dienste als eigene
+   - [x] Teil 2: Standorte, Räume und Netze, danach Hardware, Software und Dienste als eigene
      Assets, verknüpft mit ihrer VM.
      - [x] Netz, Computer und Hardware mit Netzwerkanschluss übernommen (30.12.2026;
        [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-netz-computer-und-hardware-live-30122026-unveröffentlicht)).
@@ -91,7 +91,8 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
        [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-dienste-live-31122026)).
      - [x] Standort, Gebäude und Räume angelegt, Geräte ihrem Ort zugeordnet (31.12.2026,
        Release 0.41.0; [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-standorte-und-räume-live-31122026)).
-     - [ ] Software.
+     - [x] Programme mit Version als eigene Assets, auf ihrem Computer eingetragen (31.12.2026,
+       Release 0.41.0; [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-software-live-31122026)).
    - [ ] Abgenommen, wenn in KIX sichtbar ist, welche VM auf welchem Host läuft und welcher
      Dienst daran hängt. Beides ist seit 31.12.2026 im Testsystem eingetragen und zurückgelesen;
      die Abnahme durch den Betreiber steht aus.
