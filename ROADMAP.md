@@ -79,7 +79,8 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    - [x] Verweisfelder, Gruppen und Abschluss auf main (31.12.2026, PR #31 und #32): Merge
      `8bdee36`, [CI 52936093886](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/52936093886)
      auf Ubuntu und macOS erfolgreich.
-   - [ ] Release 0.41.0 (Desktop-Paket: 52 Werkzeuge).
+   - [x] Release 0.41.0 (Desktop-Paket: 52 Werkzeuge), 31.12.2026
+     ([Nachweis](docs/integration-validation.md#release-0410-31122026)).
    - [ ] Teil 2: Standorte, Räume und Netze, danach Hardware, Software und Dienste als eigene
      Assets, verknüpft mit ihrer VM.
      - [x] Netz, Computer und Hardware mit Netzwerkanschluss übernommen (30.12.2026;

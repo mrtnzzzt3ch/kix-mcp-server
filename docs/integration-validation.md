@@ -539,3 +539,18 @@ Ausschließlich eigens angelegte Test-Assets.
   Anlagen in Building. Der Helfer konnte zu diesem Zeitpunkt nur Notizen abschließen; seit PR #32
   auch abgelehnte Asset-Anlagen (siehe oben).
 - Nicht geprüft: mehrwertige Verweise, mehrere Zeilen oder IP-Adressen je Anschluss, das Löschen von Hand angelegter Verknüpfungen gleichen Typs.
+
+## Release 0.41.0 (31.12.2026)
+
+[Release v0.41.0](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.41.0), Desktop-Paket mit 52 Werkzeugen. Es enthält die oben als
+„unveröffentlicht“ geführten Funktionen; die Überschriften nennen den Stand am Tag der Prüfung.
+
+- Tag `v0.41.0` auf Merge `8b303d2` (PR #34).
+  [CI main 52937931265](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/52937931265) und
+  [CI Tag 52942666344](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/52942666344) auf Ubuntu und macOS erfolgreich.
+- Paket und Prüfsumme stammen aus dem macOS-Artefakt des main-Laufs auf demselben Commit. Nach der
+  Veröffentlichung öffentlich heruntergeladen, Prüfsumme bestätigt:
+  `bd1d82a11ecd471608ef052dd568f0eb3a1bd64a70966af7f465be96fb34233c`.
+- Tag und Release hat der Betreiber über die GitHub-Oberfläche angelegt; kein Tag umgeschrieben.
+- Nicht geprüft: Installation und Aktualisierung auf 0.41.0 in Claude Desktop. Live geprüft wurden
+  die Funktionen mit den Testpaketen vor dem Release.
