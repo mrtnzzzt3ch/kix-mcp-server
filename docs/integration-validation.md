@@ -608,6 +608,19 @@ außerhalb des Repos.
   Das Betriebssystem wurde bei allen drei Computern zusätzlich über das Lesewerkzeug geprüft, die
   Felder der Programme nur durch die Rückprüfung beim Schreiben.
 
+## Bestandsübernahme: Abnahme durch den Betreiber (31.12.2026)
+
+Der Betreiber hat die Zuordnung anhand einer Übersicht abgenommen, die ausschließlich lesend aus dem
+Testsystem erstellt wurde (`kix_list_assets`, `kix_list_asset_relations`,
+`kix_get_asset_attributes`).
+
+- 4 Hosts und 16 VMs: Jede VM ist mit genau einem Host verknüpft.
+- 20 Dienste: Jeder ist mit mindestens einem Gerät verknüpft, 13 davon mit einer VM.
+- 4 VMs und 3 weitere Rechner tragen keinen Dienst. Bei einer dieser VMs wünscht der Betreiber eine
+  Ergänzung am vorhandenen Dienst; sie ist nicht Teil dieses Nachweises.
+- Grenze: Geprüft wurde der Stand in KIX. Ein erneuter Abgleich mit der Virtualisierung fand bei der
+  Abnahme nicht statt.
+
 ## Verweise und Gruppen in Assets live (30.12.2026, unveröffentlicht)
 
 Testsystem wie oben, macOS mit Testpaket 0.40.4 vom Stand dieses Branches, Betreiberprofil mit

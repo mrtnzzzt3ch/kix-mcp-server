@@ -93,9 +93,9 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
        Release 0.41.0; [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-standorte-und-räume-live-31122026)).
      - [x] Programme mit Version als eigene Assets, auf ihrem Computer eingetragen (31.12.2026,
        Release 0.41.0; [Nachweis](docs/integration-validation.md#bestandsübernahme-teil-2-software-live-31122026)).
-   - [ ] Abgenommen, wenn in KIX sichtbar ist, welche VM auf welchem Host läuft und welcher
-     Dienst daran hängt. Beides ist seit 31.12.2026 im Testsystem eingetragen und zurückgelesen;
-     die Abnahme durch den Betreiber steht aus.
+   - [x] Vom Betreiber abgenommen (31.12.2026): In KIX ist sichtbar, welche VM auf welchem Host
+     läuft und welcher Dienst daran hängt
+     ([Nachweis](docs/integration-validation.md#bestandsübernahme-abnahme-durch-den-betreiber-31122026)).
    - [ ] Anleitung für andere Anwender mit erfundenem Beispielbestand.
 6. [ ] **Stapelbetrieb ohne MCP-Client:** vorbereitete Pläne auch ohne Modell ausführen und
    viele Pläne in einem Betreiberschritt freigeben, damit ein externer Ablauf (zum Beispiel
