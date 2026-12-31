@@ -6,4 +6,4 @@ import argparse
 class SafeParser(argparse.ArgumentParser):
     def error(self, message: str) -> None:
         self.print_usage()
-        self.exit(2, "Invalid seed arguments. Never pass credentials on the command line.\n")
+        self.exit(2, "Invalid arguments. Never pass credentials on the command line.\n")

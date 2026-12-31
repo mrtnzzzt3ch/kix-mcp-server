@@ -304,8 +304,8 @@ POST /auth und DELETE /session für die eigene Session. Öffentliche Grundlage b
 und TicketCreate der gleichen Revision. Freier Titel/Body sind im belegten Schema vorgesehen;
 Owner, Empfänger, Anhänge und DynamicFields werden nicht angeboten.
 
-Der bisherige feste Create-/Verify-Code ist in api/creation.py ausgelagert; SeedWriter bleibt
-synthetischer Adapter. Strikte Rohdatenprüfung (explizit CustomerVisible=0, MIME text/plain,
+Der bisherige feste Create-/Verify-Code ist in api/creation.py ausgelagert; der damalige SeedWriter war
+ein synthetischer Adapter und ist nach 0.41 entfernt. Strikte Rohdatenprüfung (explizit CustomerVisible=0, MIME text/plain,
 exakter Betreff/Body/Ticketbezug) unverändert. Die neue Plan-/Freigabekette ist rein lokal und
 kein KIX-Protokoll: private Dateien, Hash, 15-Minuten-TTL, lokale Operatorfreigabe und Pending-
 Status vor POST. Diese Kontrollen sind kein Nachweis einer menschlichen Identität gegen

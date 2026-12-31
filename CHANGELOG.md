@@ -4,6 +4,7 @@ Pakete zum Herunterladen: [Releases](https://github.com/mrtnzzzt3ch/kix-mcp-serv
 
 | Version | Neu |
 | --- | --- |
+| Noch nicht veröffentlicht | Entfernt: Testdatengenerator (`kix-seed`), CMDB-Import (`kix-cmdb inspect`, `export-systemanalyse`, `compare`, `prepare-update`) mit Beispieladapter, die alten Einzelpakete. Die Werkzeuge in Claude bleiben unverändert |
 | **0.41.0** (31.12.2026) | Queue, Priorität, Typ und Zuständige ändern; Verweise, Kontakte und Gruppen in Assets; Verknüpfungen im Desktop-Paket; mehrere Vorschläge gemeinsam freigeben; abgelehnte Asset-Anlagen abschließen |
 | 0.40.0 (22.12.2026) | Queues, Status, Prioritäten und Typen mit IDs auflisten |
 | 0.39.0 (19.12.2026) | Kontakte in Assets eintragen |

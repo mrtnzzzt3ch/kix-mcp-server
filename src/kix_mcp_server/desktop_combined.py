@@ -12,13 +12,30 @@ from mcp.types import ToolAnnotations
 from kix_mcp_server import workbench_config as config
 from kix_mcp_server.api.errors import KixError
 from kix_mcp_server.context import ContextConfigurationError, bind_desktop_reader
-from kix_mcp_server.desktop import DESKTOP_MODULES
-from kix_mcp_server.desktop_writer import WRITER_MODULES
 from kix_mcp_server.dialog_config import parse_writer
 from kix_mcp_server.local_files import save_journal, secure_directory
 from kix_mcp_server.models.workbench import AssetPolicy as WriterAssetPolicy
 from kix_mcp_server.server import create_server
 from kix_mcp_server.workbench_review import install_launcher
+
+PACKAGE_MODULES = (
+    "connection",
+    "tickets",
+    "ticket_history",
+    "assets",
+    "contacts",
+    "organisations",
+    "ticket_asset_links",
+    "faq_categories",
+    "asset_links",
+    "ticket_create",
+    "ticket_notes",
+    "ticket_states",
+    "asset_create",
+    "asset_update",
+    "link_writes",
+    "ticket_fields",
+)
 
 _errors = {}
 _policy_source = None
@@ -185,12 +202,7 @@ def bootstrap():
                 op: "Private writer workspace unavailable; check local setup."
                 for op in profile.operations
             }
-    server = create_server(
-        modules=DESKTOP_MODULES
-        + ("asset_links",)
-        + WRITER_MODULES
-        + ("link_writes", "ticket_fields")
-    )
+    server = create_server(modules=PACKAGE_MODULES)
     server.tool(
         annotations=ToolAnnotations(
             readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False

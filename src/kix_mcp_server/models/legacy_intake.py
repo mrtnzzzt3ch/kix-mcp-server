@@ -1,4 +1,4 @@
-"""Frozen version-1 example contract for compatibility; not a generic producer registry."""
+"""Frozen source and evidence models, only to read plans saved by versions 0.22 and 0.23."""
 
 from datetime import datetime
 from typing import Annotated, Literal, Self
@@ -22,7 +22,6 @@ Reference = Annotated[
     ),
 ]
 Identifier = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
-Text = Annotated[str, Field(min_length=1, max_length=2000)]
 FactKey = Literal[
     "name",
     "manufacturer",
@@ -73,44 +72,3 @@ class Source(IntakeModel):
 class Subject(IntakeModel):
     namespace: Identifier
     key: Identifier
-
-
-class Fact(IntakeModel):
-    key: FactKey
-    value: Text | Annotated[list[Text], Field(min_length=1, max_length=16)] | None
-    evidence: Evidence
-
-    @model_validator(mode="after")
-    def known_value(self) -> Self:
-        if (self.evidence.kind == "O") != (self.value is None):
-            raise ValueError("Unknown evidence requires null; declared values require content")
-        return self
-
-
-class Relation(IntakeModel):
-    target: Subject
-    direction: Literal["braucht", "wird_gebraucht_von"]
-    relation_type: Literal["laeuft_auf", "nutzt", "steuert", "sichert", "verbunden", "enthaelt"]
-    evidence: Evidence
-
-
-class IntakeManifest(IntakeModel):
-    contract_version: Annotated[int, Field(ge=1, le=1)]
-    source: Source
-    subject: Subject
-    facts: Annotated[list[Fact], Field(max_length=100)]
-    relations: Annotated[list[Relation], Field(max_length=100)]
-
-    @model_validator(mode="after")
-    def identities(self) -> Self:
-        keys = [f.key for f in self.facts]
-        if len(set(keys)) != len(keys):
-            raise ValueError("Duplicate facts")
-        edges = [
-            (r.target.namespace, r.target.key, r.direction, r.relation_type) for r in self.relations
-        ]
-        if len(set(edges)) != len(edges):
-            raise ValueError("Duplicate relations")
-        if any(r.target == self.subject for r in self.relations):
-            raise ValueError("Self relation")
-        return self

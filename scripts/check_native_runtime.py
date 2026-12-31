@@ -19,7 +19,6 @@ from kix_mcp_server.writes import asset_ops, asset_store
 
 # CI invokes this with an independently installed core runtime, no dev packages.
 assert find_spec("pytest") is None
-assert find_spec("kix_systemanalyse_adapter") is None
 
 SCHEMA = dict(
     ClassID=4,

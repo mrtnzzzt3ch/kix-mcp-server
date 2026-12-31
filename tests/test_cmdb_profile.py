@@ -70,7 +70,7 @@ def test_native_profile_does_not_union_with_old_allowlists(profile, monkeypatch)
 
 
 def test_check_profile_suppresses_private_values(profile, capsys):
-    from kix_mcp_server.cmdb_intake import main
+    from kix_mcp_server.cmdb_cli import main
 
     assert main(["check-profile", str(profile)]) == 0
     report = json.loads(capsys.readouterr().out)

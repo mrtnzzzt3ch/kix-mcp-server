@@ -1,12 +1,6 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.13.*"
-
-[manifest]
-members = [
-    "kix-mcp-server",
-    "kix-systemanalyse-adapter",
-]
 
 [[package]]
 name = "annotated-doc"
@@ -555,7 +549,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "jsonschema" },
-    { name = "kix-systemanalyse-adapter" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
@@ -574,26 +567,10 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "jsonschema", specifier = ">=4.26,<5" },
-    { name = "kix-systemanalyse-adapter", editable = "examples/systemanalyse-adapter" },
     { name = "pytest", specifier = ">=8.4,<10" },
     { name = "pytest-asyncio", specifier = ">=1.2,<2" },
     { name = "pytest-cov", specifier = ">=7,<8" },
     { name = "ruff", specifier = ">=0.14,<1" },
-]
-
-[[package]]
-name = "kix-systemanalyse-adapter"
-version = "0.1.6"
-source = { editable = "examples/systemanalyse-adapter" }
-dependencies = [
-    { name = "kix-mcp-server" },
-    { name = "pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "kix-mcp-server", editable = "." },
-    { name = "pyyaml", specifier = ">=6.0.4,<7" },
 ]
 
 [[package]]

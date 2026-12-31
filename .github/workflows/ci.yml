@@ -37,10 +37,8 @@ jobs:
       - name: Test local and STDIO contracts
         run: uv run --frozen pytest --cov --cov-report=term-missing
       - name: Build distributions
-        run: |
-          uv build
-          uv build --package kix-systemanalyse-adapter
-      - name: Check core and example boundaries
+        run: uv build
+      - name: Check distribution and runtime
         run: |
           uv run --frozen python scripts/check_distribution_boundaries.py
           UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/kix-runtime" uv sync --locked --no-dev

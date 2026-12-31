@@ -38,7 +38,6 @@ Tests nutzen nur erfundene Daten und nachgebildete Antworten, nie ein echtes KIX
 
 Eigenständige Hilfen für besondere Fälle, für den normalen Betrieb nicht nötig:
 
-- [Testdatengenerator](seed-generator.md) (`kix-seed`)
-- [Import-Prüfung für CMDB-Daten](cmdb-intake.md), [Abgleich](cmdb-systemanalyse-bridge.md) und
-  [Änderungsvorschau](cmdb-asset-preview.md) (`kix-cmdb`)
+- `kix-cmdb`: [CMDB-Profil prüfen](../cmdb-profile.md) und [Einrichtung prüfen](../native-installation.md)
+- `kix-write`, `kix-asset-write`, `kix-link-write`: gespeicherte Vorschläge anzeigen und freigeben
 - [Entwurf für einen Entwickler-Werkzeugkasten](developer-toolkit.md)

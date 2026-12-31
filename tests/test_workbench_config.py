@@ -19,11 +19,9 @@ def test_isolated_credentials_and_operation_gates(tmp_path, monkeypatch):
     assert config.base_url.host == "writer.example.invalid"
     assert "synthetic-secret" not in repr(config)
     from kix_mcp_server.config import KixSettings
-    from kix_mcp_server.seed.config import SeedSettings
 
-    for cls in (KixSettings, SeedSettings):
-        with pytest.raises(KixError, match="workbench"):
-            cls()
+    with pytest.raises(KixError, match="workbench"):
+        KixSettings()
 
 
 @pytest.mark.parametrize(

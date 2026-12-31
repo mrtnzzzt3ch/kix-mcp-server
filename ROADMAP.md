@@ -20,6 +20,7 @@ Die Nummern sind feste Kennungen aus der bisherigen Planung.
 | 5 | Bestandsübernahme als durchgehender Anwendungsfall | abgenommen (31.12.2026), [Anleitung](docs/inventory-transfer.md) |
 | 6b | Mehrere Vorschläge gemeinsam freigeben | fertig (0.41.0) |
 | – | Dokumentation für neue Anwender neu geordnet | in Arbeit |
+| – | Testdatengenerator, CMDB-Import und alte Einzelpakete entfernt | in Arbeit |
 | **4** | **FAQ-Artikel schreiben** | als Nächstes; bekannte Nebenwirkungen von KIX zuerst belegen |
 | **6** | **Stapelbetrieb ohne MCP-Client** | danach |
 
@@ -56,7 +57,7 @@ Zeitplan bleiben im Anwenderprojekt ([Produktgrenze](docs/development/project-bo
 - [ ] Freigabehelfer für Linux.
 - [ ] Schreiben in getrennten Kundenverbindungen; Sichtbarkeit mit echten Kundenkonten prüfen.
 - [ ] [Entwickler-Werkzeugkasten](docs/development/developer-toolkit.md): neutraler Import und Export,
-  weitere Testdaten.
+  Testdaten.
 - [ ] Zugriff aus der Ferne mit eigenem Anmelde- und Freigabekonzept.
 - [ ] Clientseitige Übertragung rein numerischer Assetnummern als Text untersuchen.
 - [ ] Teambezogene Einschränkung und weitere lesende Bereiche nach Bedarf.

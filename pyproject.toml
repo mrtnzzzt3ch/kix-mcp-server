@@ -21,14 +21,13 @@ dependencies = [
 [project.scripts]
 kix-mcp-server = "kix_mcp_server.server:main"
 kix-workbench = "kix_mcp_server.workbench_review:run_review"
-kix-seed = "kix_mcp_server.seed.cli:main"
 kix-write = "kix_mcp_server.writes.cli:main"
 kix-asset-write = "kix_mcp_server.writes.asset_cli:main"
 kix-link-write = "kix_mcp_server.writes.link_cli:main"
-kix-cmdb = "kix_mcp_server.cmdb_intake:main"
+kix-cmdb = "kix_mcp_server.cmdb_cli:main"
 
 [dependency-groups]
-dev = ["jsonschema>=4.26,<5", "kix-systemanalyse-adapter", "pytest>=8.4,<10", "pytest-asyncio>=1.2,<2", "pytest-cov>=7,<8", "ruff>=0.14,<1"]
+dev = ["jsonschema>=4.26,<5", "pytest>=8.4,<10", "pytest-asyncio>=1.2,<2", "pytest-cov>=7,<8", "ruff>=0.14,<1"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kix_mcp_server"]
@@ -47,19 +46,9 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.coverage.run]
-source = ["kix_mcp_server", "kix_systemanalyse_adapter"]
+source = ["kix_mcp_server"]
 branch = true
 
 [tool.coverage.report]
 show_missing = true
 fail_under = 100
-
-[tool.uv.workspace]
-members = ["examples/systemanalyse-adapter"]
-
-[tool.uv.sources]
-kix-systemanalyse-adapter = { workspace = true }
-kix-mcp-server = { workspace = true }
-
-[tool.hatch.build.targets.sdist]
-exclude = ["/examples"]
