@@ -12,6 +12,7 @@ Du musst nicht alle Dokumente lesen. Such dir den Weg aus, der zu deiner Aufgabe
 | Katalog-Auswahlfelder lesen und kontrolliert ändern | [Einzelne Auswahlwerte](asset-catalog-selections.md) |
 | Vorhandene Assets anhand von Identifikatoren vergleichen | [Asset-Identifikation](asset-identification.md) |
 | CMDB-Struktur erkunden und Vorschläge prüfen | [Discovery und Validierung](asset-discovery-and-validation.md) |
+| Meinen IT-Bestand (Geräte, VMs, Dienste, Programme) in KIX übernehmen | **[Schritt für Schritt mit Beispielbestand](inventory-transfer.md)** |
 | Claude mit KIX verbinden | [Installation](installation.md) |
 | KIX in Codex lesend testen | [Codex-STDIO-Pilot](codex-read-pilot.md) |
 | Den ersten echten Durchlauf prüfen | [Desktop-Live-Pilot](desktop-live-pilot.md) |

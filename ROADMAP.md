@@ -64,7 +64,7 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
      Ziel-Listen im Paketdialog, synthetisch getestet; Abnahme mit echtem Claude Desktop offen.
 4. [ ] **FAQ-Artikel schreiben:** anlegen und aktualisieren (bekannte Backend-Nebenwirkungen
    zuerst belegen).
-5. [ ] **Use-Case-Abnahme „Bestandsübernahme“:** eine kleine IT-Umgebung (Server, VMs,
+5. [x] **Use-Case-Abnahme „Bestandsübernahme“:** eine kleine IT-Umgebung (Server, VMs,
    Dienste, zugehörige Tickets und Verknüpfungen) ausschließlich über den MCP in ein
    Testsystem übernehmen. Allgemeines Szenario im Sinne der
    [Produktgrenze](docs/project-boundaries.md), keine Produktvorgabe; konkrete Daten und
@@ -96,7 +96,9 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    - [x] Vom Betreiber abgenommen (31.12.2026): In KIX ist sichtbar, welche VM auf welchem Host
      läuft und welcher Dienst daran hängt
      ([Nachweis](docs/integration-validation.md#bestandsübernahme-abnahme-durch-den-betreiber-31122026)).
-   - [ ] Anleitung für andere Anwender mit erfundenem Beispielbestand.
+   - [x] [Anleitung für andere Anwender](docs/inventory-transfer.md) mit erfundenem Beispielbestand;
+     die Beispielwerte sind gegen den Code geprüft, der Beispielbestand selbst ist nicht live
+     durchgespielt.
 6. [ ] **Stapelbetrieb ohne MCP-Client:** vorbereitete Pläne auch ohne Modell ausführen und
    viele Pläne in einem Betreiberschritt freigeben, damit ein externer Ablauf (zum Beispiel
    die Pipeline eines Anwenderprojekts) Assets regelmäßig nachführen kann. 6b ist
