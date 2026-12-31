@@ -71,11 +71,11 @@ KIX_WRITE_ASSET_CONTACT_FIELDS={"4":{"General.Owner":{"contact_ids":[42,43]}}}
   Dummy-Gruppen (z. B. das Standardfeld „Assigned Contact“ der Klasse Computer mit CountMax 25).
   Das Lesen (D2a) bleibt auf einen Wert beschränkt.
 - Das Schreibkonto braucht Leserecht auf `/contacts` ([KIX vorbereiten](kix-account-setup.md)).
-- Workbench und Desktop-Paket: unveröffentlicht (nach 0.40.0), siehe nächster Abschnitt.
+- Workbench und Desktop-Paket: ab 0.41, siehe nächster Abschnitt.
 
 ### Im Desktop-Paket und in der Workbench
 
-Unveröffentlicht (nach 0.40.0). Im Paketdialog **Änderungen aktivieren**, Assetanlage und/oder
+Ab 0.41. Im Paketdialog **Änderungen aktivieren**, Assetanlage und/oder
 Assetänderung einschalten, das Contact-Feld bei **Assetklassen und Feldpfade** eintragen und
 zusätzlich unter **Kontakte in Assets schreibend freigeben** die erlaubten Kontakt-IDs als JSON:
 

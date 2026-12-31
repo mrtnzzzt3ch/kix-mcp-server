@@ -42,7 +42,7 @@ Pläne verfallen nach 15 Minuten. Wie bei `kix-write` ist das bewusste Ausführe
 
 ## Im Desktop-Paket
 
-Unveröffentlicht (nach 0.40.0): Das gemeinsame Paket bringt `link_writes` und
+Ab 0.41: Das gemeinsame Paket bringt `link_writes` und
 `kix_list_asset_relations` mit; `.env.write` und `KIX_MCP_MODULES` entfallen dort. Im Dialog
 **Änderungen aktivieren**, das Schreibkonto eintragen und einschalten:
 

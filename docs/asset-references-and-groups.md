@@ -1,6 +1,6 @@
 # Verweise auf andere Assets und Gruppen mit Unterfeldern
 
-**Status: unveröffentlicht (nach 0.40.0), synthetisch getestet. Live auf dem Testsystem belegt
+**Status: ab 0.41, synthetisch getestet. Live auf dem Testsystem belegt
 (30.12.2026): einzelner Verweis samt automatischer Verknüpfung und je eine Gruppenzeile, auch mit
 Auswahl- und Verweisfeld ([Nachweis](integration-validation.md#verweise-und-gruppen-in-assets-live-30122026-unveröffentlicht)).**
 

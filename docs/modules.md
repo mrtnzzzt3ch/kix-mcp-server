@@ -77,7 +77,7 @@ server_info ist keinem optionalen Modul zugeordnet und bleibt immer vorhanden.
 | asset_update | 3 | Änderungsvorschau und genehmigte Aktualisierung |
 | asset_links (opt-in) | 1 | [Asset–Asset-Verknüpfungen](asset-relations.md); nicht im Standard |
 | link_writes (opt-in) | 4 | [Verknüpfungen anlegen/entfernen](link-writes.md) (F1); nicht im Standard |
-| ticket_fields (opt-in) | 2 | [Ticketfelder ändern](ticket-field-changes.md); nicht im Standard, unveröffentlicht |
+| ticket_fields (opt-in) | 2 | [Ticketfelder ändern](ticket-field-changes.md); nicht im Standard, ab 0.41 |
 
 Opt-in-Module gehören nicht zur Standardauswahl und erscheinen nur, wenn sie in
 KIX_MCP_MODULES bzw. der Python-Auswahl ausdrücklich genannt sind. Der Standardumfang

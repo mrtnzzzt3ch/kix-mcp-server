@@ -1,4 +1,4 @@
-# Ticketfelder ändern (opt-in, unveröffentlicht)
+# Ticketfelder ändern (opt-in, ab 0.41)
 
 Queue, Priorität, Typ, Besitzer und Verantwortlichen eines **offenen** Tickets ändern, nach
 demselben Muster wie die [Statusänderung](ticket-state-changes.md): Vorschau, unabhängige
@@ -66,7 +66,7 @@ sowie READ auf `/system/ticket/states` einschließlich `/system/ticket/states/ty
 
 ## Im Desktop-Paket
 
-Unveröffentlicht (nach 0.40.0). Das gemeinsame Paket bringt beide Werkzeuge mit; `.env.write`
+Ab 0.41. Das gemeinsame Paket bringt beide Werkzeuge mit; `.env.write`
 und `KIX_MCP_MODULES` entfallen dort. Im Dialog **Änderungen aktivieren**, das Schreibkonto
 eintragen und:
 

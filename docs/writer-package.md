@@ -156,7 +156,7 @@ Es gibt kein Genehmigungswerkzeug in Claude und keinen lokalen HTTP-Freigabeendp
 ### Mehrere Vorschläge gemeinsam freigeben
 
 Für zusammengehörige Änderungen, zum Beispiel mehrere neue Assets oder Verknüpfungen
-(unveröffentlicht nach 0.40.0):
+(ab 0.41):
 
 1. In der Auswahl **alle** eingeben.
 2. Der Helfer zeigt jeden Vorschlag vollständig mit SHA-256 und danach eine kompakte

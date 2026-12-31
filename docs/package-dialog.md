@@ -9,14 +9,14 @@ Die Paketfelder vergeben keine KIX-Berechtigungen und legen keine Nutzer an.
 
 ## Neu installieren
 
-1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.40.0)
-   **kix-mcp-server-0.40.0.mcpb** herunterladen.
+1. Von der [Downloadseite](https://github.com/mrtnzzzt3ch/kix-mcp-server/releases/tag/v0.41.0)
+   **kix-mcp-server-0.41.0.mcpb** herunterladen.
 2. In Claude unter **Einstellungen → Desktop-App → Erweiterungen** hineinziehen oder über
    **Erweiterte Einstellungen → Erweiterung installieren** auswählen.
 3. Verbindung und Lesekonto eintragen. Für reine Recherche alle Schreibschalter ausgeschaltet
    und die restlichen Schreibfelder leer lassen; die Schreibkontext-Vorgabe darf bleiben.
 4. Speichern, Einrichtung abwarten und Claude vollständig neu starten. In einem neuen Chat
-   `server_info` aufrufen: Version 0.40.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
+   `server_info` aufrufen: Version 0.41.0. Erst `kix_check_connection` prüft KIX mit dem Lesekonto.
 
 Das Formular kann nur statische Felder anzeigen. Schreibfelder bleiben deshalb auch dann
 sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen.
@@ -32,16 +32,16 @@ sichtbar, wenn du nur recherchierst. Das ist kein Auftrag, sie alle auszufüllen
 | Schreibkontext | Normalerweise writer; beim Umstieg unbedingt die bisherige Kennung behalten |
 | Separates Schreibkonto / Passwort | Kein Fallback auf Leser-, Seed- oder andere Zugangsdaten |
 | Fünf Funktionsschalter | Ticketanlage, interne Notiz, Statuswechsel, Assetanlage, Assetänderung einzeln erlauben |
-| Zwei Verknüpfungsschalter / Erlaubte Verknüpfungstypen | Unveröffentlicht (nach 0.40.0), siehe [Verknüpfungen](link-writes.md#im-desktop-paket) |
-| Ticketfelder ändern erlauben / fünf Ziel-Listen | Unveröffentlicht (nach 0.40.0), siehe [Ticketfelder ändern](ticket-field-changes.md#im-desktop-paket) |
+| Zwei Verknüpfungsschalter / Erlaubte Verknüpfungstypen | Ab 0.41, siehe [Verknüpfungen](link-writes.md#im-desktop-paket) |
+| Ticketfelder ändern erlauben / fünf Ziel-Listen | Ab 0.41, siehe [Ticketfelder ändern](ticket-field-changes.md#im-desktop-paket) |
 | Vorhandenes Betreiberprofil | Optionaler Experten-/Umstiegsweg, siehe unten |
 | Notizkanal-ID / Agent-Absendertyp-ID | Je genau eine an deiner Instanz geprüfte ID für interne Agentennotizen |
 | Erlaubte Queue-/Ausgangsstatus-/Prioritäts-/Tickettyp-IDs | Vier begrenzte Listen für Ticketfunktionen, z. B. 1,2; positive eindeutige IDs, keine Wildcards |
 | Erlaubte Zielstatus-IDs | Zusätzlich für Statuswechsel; nur nach bestehender Statusrichtlinie |
 | Assetklassen und Feldpfade | z. B. 4:SectionGeneral.Model,SectionSoftware.OperatingSystem;5:General.Name |
 | Erlaubte Asset-Einsatz-/Vorfallsstatus-IDs | Zwei geprüfte Listen für Assetfunktionen |
-| Kontakte in Assets schreibend freigeben | Unveröffentlicht (nach 0.40.0), siehe [Kontaktreferenzen](asset-contact-references.md#im-desktop-paket-und-in-der-workbench) |
-| Verweise auf andere Assets schreibend freigeben | Unveröffentlicht (nach 0.40.0), siehe [Verweise und Gruppen](asset-references-and-groups.md) |
+| Kontakte in Assets schreibend freigeben | Ab 0.41, siehe [Kontaktreferenzen](asset-contact-references.md#im-desktop-paket-und-in-der-workbench) |
+| Verweise auf andere Assets schreibend freigeben | Ab 0.41, siehe [Verweise und Gruppen](asset-references-and-groups.md) |
 
 IDs und Feldpfade sind installationsabhängig. Beispiele sind Syntaxbeispiele, keine
 Empfehlung für Rechte oder konkrete Daten. Der Dialog kennt keine dynamischen KIX-Auswahllisten.
@@ -188,7 +188,7 @@ String oder erfundene Buchstaben sind keine Lösung. Tatsächlich gesendete Argu
 
 ## Gezielte Nummernsuche ab0.34
 
-Das gemeinsame Paket bietet44 Werkzeuge. Für eine einzelne bekannte Assetnummer
+Das gemeinsame Paket bietet 52 Werkzeuge. Für eine einzelne bekannte Assetnummer
 `kix_identify_asset_by_number` mit verpflichtendem String verwenden. Bestehende
 Identifikator-/Leserprofile bleiben erhalten; keine weiteren Einstellungen erforderlich.
 Der kombinierte Aufruf bleibt kompatibel. [Vertrag und Grenzen](asset-identification.md).

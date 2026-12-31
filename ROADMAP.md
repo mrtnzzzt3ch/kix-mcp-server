@@ -33,7 +33,7 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
      synthetisch getestet, 100 % Coverage.
    - [x] F1 live auf dem Testsystem (19.12.2026): anlegen, Duplikat, entfernen.
    - [x] Release 0.38.0 mit F1.
-   - [x] Workbench-Helfer und Desktop-Paket für F1 (PR #23, unveröffentlicht nach 0.40.0;
+   - [x] Workbench-Helfer und Desktop-Paket für F1 (PR #23, ab 0.41;
      Abnahme mit echtem Claude Desktop offen).
 2. [ ] **D2b abschließen:** Kontaktreferenzen in Assets schreiben.
    - [x] Betreiberentscheidungen (19.12.2026), auf main neu aufgesetzt und vollständig
@@ -43,7 +43,7 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    - [x] Workbench-Helfer und Desktop-Paket für D2b: Profilfeld `asset.contact_fields` und
      Dialogfeld „Kontakte in Assets schreibend freigeben“, synthetisch getestet
      ([Bedienung](docs/asset-contact-references.md#im-desktop-paket-und-in-der-workbench));
-     unveröffentlicht nach 0.40.0.
+     ab 0.41.
    - [ ] Abnahme mit echtem Claude Desktop und Testsystem.
 3. [ ] **Ticketfelder ändern:** Queue, Priorität, Typ, Verantwortlicher/Besitzer – eigener
    Vorschau-/Freigabeablauf wie bei Statusänderungen.
@@ -70,7 +70,7 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
    - [x] Teil 1 (25.12.2026): Hosts, VMs und ihre Zuordnung übernommen und zurückgelesen.
    - [x] Vorarbeit: Verweisfelder (Standort, Netz, Software) und Gruppen mit Unterfeldern
      (Netzwerkanschluss, Netzadresse, Produktversion) schreiben, synthetisch getestet
-     ([Bedienung](docs/asset-references-and-groups.md)); unveröffentlicht nach 0.40.0.
+     ([Bedienung](docs/asset-references-and-groups.md)); ab 0.41.
    - [x] Vorarbeit live auf dem Testsystem (30.12.2026): Verweis, automatische Verknüpfung und
      Netzadresse ([Nachweis](docs/integration-validation.md#verweise-und-gruppen-in-assets-live-30122026-unveröffentlicht)).
    - [x] Netzwerkanschluss (Gruppe mit Auswahl- und Verweisfeld) live geprüft (30.12.2026).
@@ -78,7 +78,8 @@ Die Schritte im Einzelnen; ihre Nummern bleiben als Kennung bestehen:
      [Nachweis](docs/integration-validation.md#abgelehnte-asset-anlage-im-helfer-abgeschlossen-30122026-unveröffentlicht)).
    - [x] Verweisfelder, Gruppen und Abschluss auf main (31.12.2026, PR #31 und #32): Merge
      `8bdee36`, [CI 52936093886](https://github.com/mrtnzzzt3ch/kix-mcp-server/actions/runs/52936093886)
-     auf Ubuntu und macOS erfolgreich; Release offen.
+     auf Ubuntu und macOS erfolgreich.
+   - [ ] Release 0.41.0 (Desktop-Paket: 52 Werkzeuge).
    - [ ] Teil 2: Standorte, Räume und Netze, danach Hardware, Software und Dienste als eigene
      Assets, verknüpft mit ihrer VM.
      - [x] Netz, Computer und Hardware mit Netzwerkanschluss übernommen (30.12.2026;
