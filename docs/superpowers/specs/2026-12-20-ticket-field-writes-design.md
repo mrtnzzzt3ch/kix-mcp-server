@@ -90,7 +90,7 @@ Am 24.12.2026 im Gespräch mit dem Betreiber gewählt (er wollte von der Vorabpr
 Hand entlastet werden; Bestätigung mit dem Merge): Schritt 0 wird nicht vorab erledigt,
 sondern mit dem ersten Live-Lauf des neuen Werkzeugs. Das ist eine bewusste Ausnahme von
 „Keine Arbeit umsonst“; das Risiko (Nacharbeit an der Zielprüfung, falls echte Antworten vom Quelltext
-abweichen) ist benannt und in der [Bedienung](../../ticket-field-changes.md#live-test-auf-dem-testsystem)
+abweichen) ist benannt und in der [Bedienung](../../ticket-writes.md#was-erprobt-ist)
 als offener Test geführt.
 
 Abweichungen vom Vorschlag oben:

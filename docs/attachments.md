@@ -1,25 +1,16 @@
-# Ticketartikel: Anhangsmetadaten 0.19
+# Anhänge an Tickets
 
-`kix_list_ticket_article_attachments(ticket_id, article_id, limit=10, offset=0)`
-liefert ausschließlich Anhangs-ID, Dateiname, Content-Type und Größe in Bytes.
-IDs müssen positive Integers sein; limit 1–100 und offset >= 0. Sortierung nach
-numerischer Anhangs-ID. `count` zählt diese Seite, keine Gesamtzahl oder Momentaufnahme.
-Fehlende optionale Werte bleiben null. Dateinamen sind fremde Daten, keine sicheren Pfade.
+`kix_list_ticket_article_attachments` nennt Name, Dateityp und Größe der Anhänge eines Artikels.
+**Dateien herunterladen oder öffnen kann der Server nicht.**
 
-## Aktivierung und bekannte GET-Nebenwirkung
+Im Desktop-Paket ist die Funktion gesperrt. Ohne Paket ist sie ausgeschaltet, aus einem Grund:
 
-Standardmäßig `KIX_ATTACHMENTS_ENABLED=false`. Die Prüfung erfolgt vor Lesekonfiguration,
-Auth und Netzwerk sowie erneut in der Client-Methode vor dem GET. Ein direkter interner
-Clientaufruf kann bereits eine Session geöffnet haben, führt bei deaktiviertem Schalter
-aber keinen Anhangs-GET aus. Der Schalter ist unabhängig von FAQ-/Schreibschaltern; kein Fallback
-auf den Schreibzugang und keine automatische Rechteänderung.
+> **Das bloße Auflisten kann in KIX etwas ändern.** Bei alten Artikeln ohne gespeicherte Anhangszahl
+> überträgt KIX beim Lesen Metadaten in die Datenbank.
 
-Belegter Backend-Code ruft vor Metadatenzugriff `_CheckAndSwitchArticleAttachmentMeta` auf.
-Bei `article.attachment_count IS NULL` kann er alte Dateisystem-Metadaten nach
-`article_attachment` übernehmen und `article.attachment_count` aktualisieren. Das gilt
-auch ohne Content-Include. Eine Entwicklung/Veröffentlichung erlaubt diesen Live-Effekt nicht.
+## Vor dem Einschalten prüfen
 
-Vor einer Aktivierungsentscheidung kann der Betreiber rein lesend prüfen:
+Ein KIX-Administrator zählt die betroffenen Artikel. Die Abfrage ändert nichts:
 
 ```sql
 BEGIN READ ONLY;
@@ -29,24 +20,9 @@ FROM article;
 ROLLBACK;
 ```
 
-Das ist eine Momentaufnahme und kein atomarer Nachweis zukünftiger Schreibfreiheit.
-Kein automatisches Reparieren oder Migrieren, kein erfundener NoWrite-Parameter.
-Bis zur gesonderten Entscheidung keine Live-Anhangs-GETs; ein lokaler Test des
-deaktivierten Tools benötigt keine Instanzverbindung.
+Ist `legacy_storage_candidates` 0, gab es zum Zeitpunkt der Prüfung nichts umzustellen. Sonst entscheidet
+der Betreiber.
 
-## Grenzen
+Einschalten in der [Lesekonfiguration](native-installation.md): `KIX_ATTACHMENTS_ENABLED=true`
 
-Ein fester GET auf `/tickets/{ticketId}/articles/{articleId}/attachments`, keine Includes,
-Expands, ZIP-/Einzeldatei-/Content-Abfragen oder Inline-Optionen. KIX prüft serverseitig,
-ob der Artikel zum Ticket gehört; die Liste enthält selbst keine Eltern-IDs, deshalb
-keine Behauptung eines unabhängigen clientseitigen Elternnachweises. Fehler brechen ab.
-
-Objektqualifizierte Feldauswahl `Attachment.ID,Attachment.Filename,Attachment.ContentType,Attachment.FilesizeRaw`.
-`Content`, `ContentToken`, Content-ID und weitere Felder werden auch bei unerwarteter
-Mitlieferung lokal verworfen. Keine Downloads, URL-/Dateisystemzugriffe oder externe Bilder.
-Der Backend-Code verwendet ohne Content-Include `NoContent`; die API erzeugt dennoch
-einen Token und bereitet die Liste vor Paging vor. Die Seitengrenze begrenzt weder alle
-internen KIX-Arbeiten noch beweist sie vollständige Objekt-/Basisrechte.
-
-Transport: TLS, Timeouts, 2-MiB-Antwortgrenze, eigene kurzlebige Lesesession wie bisher.
-Tests ausschließlich synthetisch; positiver Live-Anhang und Live-Paging noch ungeprüft.
+Noch nicht mit einem echten KIX geprüft. Dateinamen sind fremde Daten: nicht ungeprüft als Pfad verwenden.

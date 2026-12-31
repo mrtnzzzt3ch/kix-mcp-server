@@ -1,166 +1,152 @@
-**Claude-Paket ab 0.30:** [Einrichtung direkt im Erweiterungsdialog](package-dialog.md).
-Diese Seite beschreibt weiterhin den gezielten CLI-/Quellcode-Weg.
+# Schreiben einrichten
 
-**KIX-seitig zuerst:** [Lesekonto, optionales Schreibkonto und Rollen](kix-account-setup.md).
+Damit darf Claude Änderungen **vorbereiten**. Ausgeführt wird nur, was du einzeln
+[freigibst](approval.md). Diese Seite gilt für das Desktop-Paket;
+[ohne Paket geht es hier weiter](native-installation.md#schreiben-ohne-desktop-paket).
 
-# Klassischer Writer: Quellcode und CLI
+**Beginne mit einem Testsystem** und mit nur einer Funktion.
 
-Für die Installation **ohne Checkout und JSON-Eintrag** das
-[gemeinsame KIX-Paket](package-dialog.md) verwenden. Die frühere separate
-[Writer-Erweiterung](writer-package.md) ist ein historischer Kompatibilitätsweg.
+## 1. Voraussetzungen
 
-## Wähle deinen Weg
+- Lesen funktioniert ([Installation](installation.md)).
+- In KIX gibt es ein [Schreibkonto mit beiden Rollen](kix-account-setup.md#4-rolle-mcp-schreiben-anlegen).
 
-| Gewünschte Aufgabe | Einrichtung |
+## 2. IDs herausfinden
+
+Du legst fest, in welchem Rahmen geschrieben werden darf. Dafür brauchst du Zahlen aus deinem KIX.
+Frag Claude:
+
+```text
+Liste mir aus KIX alle Queues, Status, Prioritäten und Tickettypen mit ihren IDs auf.
+```
+
+Für Assets zuerst im Paketdialog **CMDB-Kataloge lesend erkunden** einschalten, Claude neu starten und
+fragen:
+
+```text
+Liste mir die Assetklassen sowie die Einsatz- und Vorfallsstatus aus KIX mit ihren IDs auf.
+```
+
+Zwei Zahlen für Tickets zeigt die KIX-Oberfläche nicht an. Im Auslieferungsstand von KIX sind es:
+
+| Feld | Eintragen |
 | --- | --- |
-| Nur recherchieren | [Desktop-Paket](installation.md) |
-| Neue Tickets, interne Notizen, gezielte Statusänderungen | Quellcode-Server + `.env.write` + lokale Freigabe-CLI |
-| Assets anlegen oder über neue Versionen ändern | Derselbe Quellcode-Weg + zusätzliche Klassen-/Feld-/Statusprofile |
-| Synthetische Testtickets erzeugen | [Eigenes Seed-CLI](seed-generator.md), keine MCP-Schreibtools |
+| Notizkanal-ID | `1` (Kanal „note“) |
+| Agent-Absendertyp-ID | `1` (Absendertyp „agent“) |
 
-FAQ-, Kontakt-, Organisations- und Link-Schreiboperationen sind damit nicht freigegeben
-oder implementiert. Allgemeine Imports/Exports sind [ein separater Entwurf](developer-toolkit.md).
+Wurde KIX an dieser Stelle verändert, kann ein Administrator die Werte über die KIX-Schnittstelle
+nachsehen: `GET /system/communication/channels` und `GET /system/communication/sendertypes`.
 
-## 1. Server und zwei Zugänge vorbereiten
+## 3. Dialog ausfüllen
 
-Im vorhandenen Checkout mit Python3.13 und uv:
+In Claude **Einstellungen → Desktop-App → Erweiterungen → KIX** öffnen.
 
-```sh
-uv sync --locked --no-dev
-```
+**Immer:**
 
-Für Leserfunktionen die private `.env`, für Schreibfunktionen eine **separate** private
-`.env.write` im Arbeitsverzeichnis des Servers verwenden. Bereits vorhandene Dateien
-beibehalten und lokal prüfen. Das Passwort des minimal berechtigten Schreibkontos gehört
-nur in diese lokale Konfiguration; ein Lesekonto wird nicht automatisch zum Schreibkonto.
-Ein Dateirecherchekontext (`KIX_MCP_CONTEXT_DIR`) blockiert Geschäftsschreiben vollständig.
-Für den Writer darf dieser Prozessschalter deshalb nicht gesetzt sein.
+| Feld | Eintragen |
+| --- | --- |
+| Änderungen aktivieren (optional) | an |
+| Schreibkontext | `writer` stehen lassen |
+| Separates Schreibkonto | z. B. `example-writer` |
+| Passwort des Schreibkontos | nur hier eingeben |
 
-## 2. Genau die benötigten Funktionen konfigurieren
+**Dazu je nach Funktion:**
 
-Für einen **neuen Ticket-Writer** ist dies der vollständige Ausgangsblock für `.env.write`.
-Bereits bestehende Konfiguration nicht überschreiben. URL/Login/Passwort lokal ersetzen;
-die leeren Listen mit den **an der Zielinstanz geprüften IDs** füllen. Danach nur die
-gewünschten Schalter aktivieren. Mit leeren Listen bleibt die Einrichtung absichtlich ungültig.
+| Du möchtest | Schalter | Außerdem ausfüllen | Name in der Prüfung |
+| --- | --- | --- | --- |
+| Tickets anlegen | Ticketanlage erlauben | die sechs Ticketfelder unten | `create_ticket` |
+| Notizen schreiben | Interne Notizen erlauben | die sechs Ticketfelder unten | `add_note` |
+| Status ändern | Statusänderungen erlauben | die sechs Ticketfelder und **Erlaubte Zielstatus-IDs** | `set_state` |
+| Priorität, Queue, Typ, Zuständige ändern | Ticketfelder ändern erlauben | die sechs Ticketfelder und mindestens eine Liste **Erlaubte Ziel-…** | `set_fields` |
+| Assets anlegen | Assetanlage erlauben | die drei Assetfelder unten | `create_asset` |
+| Assets ändern | Assetänderungen erlauben | die drei Assetfelder unten | `update_asset` |
+| Verknüpfen | Verknüpfungen anlegen erlauben | **Erlaubte Verknüpfungstypen** | `create_link` |
+| Verknüpfungen lösen | Verknüpfungen entfernen erlauben | **Erlaubte Verknüpfungstypen** | `remove_link` |
 
-```dotenv
-KIX_WRITE_ENABLED=false
-KIX_WRITE_BASE_URL=https://kix-test.example.invalid/api/v1
-KIX_WRITE_USERNAME=writer
-KIX_WRITE_PASSWORD=
-KIX_WRITE_TIMEOUT=15
-# Platzhalter 0 durch belegte IDs für internen Notizkanal und Agent-Absendertyp ersetzen:
-KIX_WRITE_NOTE_CHANNEL_ID=0
-KIX_WRITE_AGENT_SENDER_TYPE_ID=0
-KIX_WRITE_ALLOWED_QUEUE_IDS=[]
-KIX_WRITE_ALLOWED_STATE_IDS=[]
-KIX_WRITE_ALLOWED_PRIORITY_IDS=[]
-KIX_WRITE_ALLOWED_TYPE_IDS=[]
-# Nur bei Bedarf einschalten:
-KIX_WRITE_NOTES_ENABLED=false
-KIX_WRITE_STATE_CHANGE_ENABLED=false
-KIX_WRITE_ALLOWED_TARGET_STATE_IDS=[]
-```
+**Die sechs Ticketfelder.** Sie werden für jede Ticketfunktion gebraucht, auch wenn du nur Notizen
+schreiben willst. Mehrere IDs mit Komma trennen:
 
-Für **Assets** dieselben Writer-Zugangsdaten und den allgemeinen Schalter verwenden;
-die Ticket-spezifischen Listen werden für reine Asset-Operationen nicht benötigt. Zusätzlich:
-
-```dotenv
-KIX_WRITE_ASSET_CREATE_ENABLED=false
-KIX_WRITE_ASSET_UPDATE_ENABLED=false
-KIX_WRITE_ASSET_FIELDS={}
-KIX_WRITE_ASSET_DEPLOYMENT_STATE_IDS=[]
-KIX_WRITE_ASSET_INCIDENT_STATE_IDS=[]
-```
-
-`KIX_WRITE_ASSET_FIELDS` ordnet ausdrücklich freigegebene Feldpfade ihren tatsächlichen
-Klassen-IDs zu. Kein allgemeines „alle Felder“-Profil. Zuerst eigene Definitionen prüfen;
-unterstützte Typen, Pflichtfelder und erhaltene Werte begrenzen mögliche Updates.
-
-Nach dem Befüllen genau die benötigte Funktion aktivieren:
-
-
-| Funktion | Erforderliche lokale Konfiguration | KIX-Rechte und geprüfte IDs |
+| Feld | Beispiel | Bedeutung |
 | --- | --- | --- |
-| Ticketanlage | `KIX_WRITE_ENABLED=true`, Writer-URL/Login/Passwort; Kanal-/Absendertyp sowie Queue-/Status-/Prioritäts-/Typ-Freigabelisten | Ticket-CREATE auf Ressourcen- und Basisebene; ID-Werte an der eigenen Instanz prüfen |
-| Interne Notiz | Zusätzlich `KIX_WRITE_NOTES_ENABLED=true`; dieselbe Ticket-Konfiguration | Ziel lesen und Artikel anlegen dürfen; Ticket-CREATE allein beweist das nicht |
-| Statuswechsel | Zusätzlich `KIX_WRITE_STATE_CHANGE_ENABLED=true`, `KIX_WRITE_ALLOWED_TARGET_STATE_IDS` | Ticket lesen/ändern und benötigte Statusdefinitionen lesen; nur unterstützte new/open/close-Typen |
-| Ticketfelder ändern (opt-in) | Zusätzlich `KIX_WRITE_TICKET_FIELDS_ENABLED=true` und Ziel-Listen je Feld; [Details](ticket-field-changes.md#konfiguration) | Ticket lesen/ändern, Status und Ziele einzeln lesen; nur offene Tickets; nicht live belegt |
-| Asset-Anlage | `KIX_WRITE_ENABLED=true`, `KIX_WRITE_ASSET_CREATE_ENABLED=true`, Writer-Zugang und Asset-Profile | Erlaubte Klassen/Felder/Zustände sowie passende Resource-/Base::Asset-Rechte |
-| Asset-Änderung | Zusätzlich bzw. separat `KIX_WRITE_ASSET_UPDATE_ENABLED=true` | Ziel lesen und neue Version anlegen dürfen; keine beliebigen Root-Patches |
+| Notizkanal-ID | `1` | siehe oben |
+| Agent-Absendertyp-ID | `1` | siehe oben |
+| Erlaubte Queue-IDs | `1,2` | nur Tickets in diesen Queues |
+| Erlaubte Ausgangsstatus-IDs | `1,2` | nur Tickets, die jetzt diesen Status haben |
+| Erlaubte Prioritäts-IDs | `2,3,4` | nur Tickets mit diesen Prioritäten |
+| Erlaubte Tickettyp-IDs | `1,2` | nur Tickets dieser Typen |
 
-**Vollständige Konfigurationsblöcke und die jeweiligen Grenzen:**
-[Ticketanlage](mcp-ticket-creation.md#getrennte-konfiguration) ·
-[Notizen](internal-ticket-notes.md#opt-in-und-rechte) ·
-[Statuswechsel](ticket-state-changes.md#separate-aktivierung) ·
-[Asset-Anlage/-Änderung](asset-details-and-writes.md#getrennte-lokale-feldfreigaben).
+**Die drei Assetfelder:**
 
-Keine Beispiel-IDs blind übernehmen. Dateien mit `chmod 600 .env .env.write` schützen.
-Benachrichtigungen und Automatisierungen der Zielinstanz vor konkreten Schreibtests prüfen.
-Ein interner Artikel garantiert keine globale Nebenwirkungsfreiheit.
+| Feld | Beispiel | Bedeutung |
+| --- | --- | --- |
+| Assetklassen und Feldpfade | `4:SectionGeneral.Vendor,SectionGeneral.Model` | welche Felder welcher Klasse |
+| Erlaubte Asset-Einsatzstatus-IDs | `16` | z. B. „Production“ |
+| Erlaubte Asset-Vorfallsstatus-IDs | `1` | z. B. „Operational“ |
 
-## 3. Claude über den Quellcode-Server verbinden
+- **Neue Tickets:** Hier gelten dieselben Listen für das neue Ticket. Sein Anfangsstatus, z. B. `new`, muss
+  also unter Ausgangsstatus stehen.
+- **Vorhandene Assets:** Trag auch die Status ein, die sie schon haben. Sonst lassen sie sich nicht ändern.
+- **Ein falscher Feldpfad sperrt die ganze Klasse**, und `kix_writer_info` meldet das nicht. Lass Claude
+  deshalb mit `kix_validate_asset` prüfen.
 
-Der JSON-Eintrag in `claude_desktop_config.json` sieht beispielsweise so aus. Die beiden
-absoluten Pfade ersetzen und den Eintrag unter dem bestehenden `mcpServers` ergänzen;
-nicht die gesamte Konfigurationsdatei ersetzen:
+Die Zahlen sind Beispiele. Trage deine eigenen ein. Wie du die Feldpfade findest, steht unter
+[Assets lesen](assets.md#felder-einer-klasse-ansehen). Auswahlwerte, Kontakte und Verweise brauchen
+[eine weitere Freigabe](asset-writes.md#auswahlwerte-kontakte-und-verweise).
 
-```json
-{
-  "mcpServers": {
-    "kix-workbench": {
-      "command": "/absoluter/pfad/zu/uv",
-      "args": [
-        "--directory", "/absoluter/pfad/kix-mcp-server",
-        "run", "--frozen", "--no-dev", "kix-mcp-server"
-      ],
-      "env": {
-        "KIX_MCP_MODULES": "[\"tickets\",\"ticket_create\",\"ticket_notes\",\"ticket_states\",\"assets\",\"asset_create\",\"asset_update\"]"
-      }
-    }
-  }
-}
+Verknüpfungstypen so eintragen: `ConfigItem-ConfigItem:DependsOn; Ticket-ConfigItem:Normal`.
+
+## 4. Neu starten und prüfen
+
+Speichern, Claude mit **⌘Q** beenden, neu öffnen. Dann im Chat:
+
+```text
+Ruf kix_writer_info auf.
 ```
 
-Dieses Beispiel zeigt die verfügbaren Schreibbereiche; für deinen Einsatz nur die
-benötigten Module auswählen. Die Modulauswahl aktiviert keinen Schreibschalter und
-verleiht keine KIX-Rechte. `--directory` bestimmt auch den Ort von `.env`, `.env.write`
-und lokalen Vorschlägen/Journals. Ein unerwartet geerbtes `KIX_MCP_CONTEXT_DIR` muss vor
-Start dieses Prozesses entfernt werden; die Moduleinstellung überschreibt es nicht.
+| In der Antwort | Soll |
+| --- | --- |
+| `enabled_operations` | nennt die Funktionen, die du eingeschaltet hast |
+| `configuration_errors` | leer |
+| `helper_path` | Pfad zum Freigabehelfer; leer, solange keine Funktion gültig eingerichtet ist |
 
-Claude vollständig beenden und neu starten. Für den ersten Writer-Test das Recherchepaket
-in Claude deaktivieren, um gleichnamige Tools eindeutig zuzuordnen. Ein Paket-Update migriert
-keine bestehende Writer-Konfiguration.
+Das prüft nur deine Eingaben, noch nicht die Rechte in KIX.
 
-## 4. Vorschau, lokale Freigabe, einzelne Ausführung
+## 5. Ausprobieren
 
-Am Beispiel einer Ticketanlage:
+Öffne jetzt einmal den [Freigabehelfer](approval.md#den-helfer-öffnen), damit du ihn später nicht suchen
+musst. Ab der Vorbereitung läuft eine Frist von 15 Minuten.
 
-1. Claude erstellt mit `kix_prepare_ticket` einen Vorschlag aus deinen tatsächlichen,
-   geprüften IDs und Inhalten. Dies ist noch keine Ticketanlage.
-2. Im **gleichen Checkout/Arbeitsverzeichnis** selbst prüfen:
+Dann ein Testticket heraussuchen. Du brauchst seine interne ID, nicht die sichtbare Nummer:
 
-   ```sh
-   uv run --frozen --no-dev kix-write show --plan-id '<Plan-ID>'
-   ```
+```text
+Such in KIX das Ticket mit der Nummer 2026123100001 und nenn mir Ticket-ID sowie die IDs von Queue, Status,
+Priorität und Typ.
+```
 
-3. Nur wenn Ziel und Inhalt stimmen und genau diese Operation freigegeben ist:
+Alle vier Werte müssen in deinen Listen aus Schritt 3 stehen. Jetzt die Notiz, mit deiner Ticket-ID:
 
-   ```sh
-   uv run --frozen --no-dev kix-write approve --plan-id '<Plan-ID>' --sha256 '<SHA-256 aus der Prüfung>'
-   ```
+```text
+Bereite in KIX eine interne Notiz für Ticket-ID 42 vor: Betreff „Test“, Text „Schreibtest“.
+```
 
-4. Claude darf anschließend `kix_create_ticket` für genau diese Plan-ID und diesen Digest
-   aufrufen. Für Notizen/Status gelten die entsprechenden Prepare-/Ausführungswerkzeuge;
-   Asset-Vorschläge prüfen und genehmigen über `kix-asset-write show`/`approve`.
+Claude antwortet mit einer Vorschau. In KIX ist noch nichts passiert.
 
-Die Freigabe läuft nach 15 Minuten ab Vorbereitung ab. Ein lokales `approve` ist kein
-KIX-Geschäftsrequest. Ein Timeout bei der eigentlichen Ausführung bedeutet hingegen nicht,
-dass nichts geschrieben wurde. Keine blinde Wiederholung, keinen Ersatzplan als Retry
-und keine Pending-Dateien löschen. Zuerst den tatsächlichen Zustand klären.
+**Weiter:** [Vorschlag prüfen und freigeben](approval.md)
 
-## Einordnung
+## Wenn etwas gesperrt ist
 
-Paket und Quellcode nutzen dieselben Geschäfts-/Freigabegrenzen. Alte Pläne und unklare
-Ergebnisse bleiben in ihrer bisherigen Ablage; [Umstieg und Betrieb](writer-package.md)
-erklären den Wechsel ohne automatische Migration.
+| Beobachtung | Was tun |
+| --- | --- |
+| Eine Funktion fehlt in `enabled_operations` | meist fehlt ein Feld; die Meldung sagt nicht immer welches, vergleiche mit Schritt 3 |
+| Gar keine KIX-Werkzeuge mehr da | [CMDB-Profil](settings.md#regeln-aus-einer-datei) und **Kennung dieser Verbindung** prüfen |
+| Alle Schreibfunktionen gesperrt | Schreibkonto oder Passwort fehlt, oder Profildatei und Dialogfelder sind gemischt |
+| Änderung im Dialog wirkt nicht | Claude mit ⌘Q ganz beenden; Fenster schließen genügt nicht |
+| Alter Vorschlag wird nach einer Änderung abgelehnt | Richtig so: neu vorbereiten, neu freigeben |
+| „denied“ bei der Vorbereitung | [Rechte des Schreibkontos](kix-account-setup.md#wenn-etwas-nicht-geht) prüfen |
+
+Eine fehlerhafte Schreibangabe sperrt nur Schreibfunktionen, Lesen geht weiter. Ausnahme: ein fehlerhaftes
+CMDB-Profil.
+
+## Wieder ausschalten
+
+**Änderungen aktivieren** ausschalten, speichern, ⌘Q, neu öffnen.

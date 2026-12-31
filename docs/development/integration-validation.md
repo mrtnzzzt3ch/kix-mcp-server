@@ -361,7 +361,7 @@ CLI-Freigabe sowie gebautes und geprüftes MCPB erfolgreich. Keine Live-KIX-Prü
 
 ## Linux-Betreiberabnahme L2 (19.12.2026)
 
-Stufe L2 aus dem [Plan](superpowers/plans/2026-12-17-linux-abnahme.md): eigene Wegwerf-VM
+Stufe L2 aus dem [Plan](../superpowers/plans/2026-12-17-linux-abnahme.md): eigene Wegwerf-VM
 (Ubuntu 24.04 LTS Cloud-Image, x86_64, 2 vCPU, 4 GB RAM), Release-Tag **v0.37.0**
 (`9e832343d4084e828dc4740c4aed02839adf4b0a`), Betreiber-Testsystem wie am 17.12.2026.
 Hostname, Konten und Objektkennungen werden wie in den übrigen Einträgen nicht aufgeführt.
@@ -395,7 +395,7 @@ Hostname, Konten und Objektkennungen werden wie in den übrigen Einträgen nicht
   STDIO, synthetischer Writer-Helfer). Linux-Build: 194.108 Byte, SHA-256
   `4e4f2bfe109db780353f1f8add11d1ee1a55a62cc006976ec689048c5eedb3b1`.
 
-Doku-Befunde aus der Abnahme sind in [Native Einrichtung](native-installation.md)
+Doku-Befunde aus der Abnahme sind in [Native Einrichtung](../native-installation.md)
 eingearbeitet: Variablenname `KIX_BASE_URL`, dotenv relativ zum Arbeitsverzeichnis,
 verdeckte Passworteingabe und SSH statt Konsole, Gateway-Block durch Proxy-Zugriffslisten,
 Schreib-Hauptschalter und Pflichtwerte der Ticketanlage, `kix-write approve` ohne

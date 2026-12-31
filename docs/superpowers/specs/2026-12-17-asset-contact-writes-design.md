@@ -3,7 +3,7 @@
 Entwurf im Abendlauf 17.12.2026, aufbauend auf D2a (PR #3, nur lesen) und dem Muster von
 D1/0.33 (`choice_guard`, `KIX_WRITE_ASSET_CHOICE_FIELDS`). Martin will ausdrücklich auch das
 Schreiben entwickeln. **Dieser Entwurf ist noch nicht implementiert** und keine Live-Freigabe.
-Belege: [API-Analyse, Abschnitt D2b](../../kix-api-analysis.md).
+Belege: [API-Analyse, Abschnitt D2b](../../development/kix-api-analysis.md).
 
 ## Umfang
 

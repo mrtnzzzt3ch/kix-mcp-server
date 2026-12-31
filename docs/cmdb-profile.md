@@ -1,13 +1,12 @@
-# Gemeinsames CMDB-Profil
+# CMDB-Profil: Asset-Regeln in einer Datei
 
-Ein privates JSON-Profil beschreibt Klassen, Feldpfade und Katalogbindungen für genau eine
-KIX-API-Adresse. Zugangsdaten, Funktionsschalter und die Freigabe konkreter Vorschläge werden
-weiter separat verwaltet. Ohne Profilauswahl gilt die bisherige Konfiguration.
+Statt vieler Dialogfelder beschreibt eine JSON-Datei, welche Assetfelder Claude lesen und schreiben darf.
+Lohnt sich ab mehreren Klassen. Passwörter stehen nicht darin.
 
-## Datei und lokale Prüfung
+**Nicht möglich im Profil:** Kontakte, Verweise auf andere Assets und Gruppen mit Unterfeldern (`#1`)
+schreiben. Dafür nimm die [Dialogfelder](settings.md).
 
-Datei mit Modus `0600` außerhalb des Repositorys ablegen. Die folgenden IDs, Pfade und der
-Katalogname sind synthetisch und müssen anhand der Zielinstanz geprüft werden.
+## Beispiel
 
 ```json
 {
@@ -15,17 +14,16 @@ Katalogname sind synthetisch und müssen anhand der Zielinstanz geprüft werden.
   "base_url": "https://kix.example.invalid/api/v1",
   "discovery": true,
   "classes": {
-    "4": {
+    "92": {
       "schema": true,
       "fields": {
-        "General.Serial": {"identify": true},
-        "General.Model": {"read": true, "write": true},
-        "General.Category": {
+        "SectionGeneral.ServiceName": {"read": true, "write": true},
+        "SectionGeneral.Criticality": {
           "read": true,
           "list_choices": true,
-          "catalog": "Example::Category",
+          "catalog": "ITSM::ConfigItem::Service::Criticality",
           "write": true,
-          "item_ids": [11]
+          "item_ids": [71, 72]
         }
       }
     }
@@ -35,40 +33,31 @@ Katalogname sind synthetisch und müssen anhand der Zielinstanz geprüft werden.
 }
 ```
 
-- `discovery` erlaubt die festen CMDB-Kataloge. `schema` schaltet die Schemaansicht frei
-  (die bestehende Schemaansicht über erlaubte Lesefelder ist ebenfalls verfügbar).
-- `identify`, `read` und `write` gewähren jeweils nur die bezeichnete Nutzung.
-  Für einen lesbaren Katalogwert braucht der Reader auch die explizite Katalogfreigabe
-  `list_choices`. Katalogschreiben braucht zusätzlich `write` und zulässige `item_ids`.
-- Beide Statuslisten gelten für Asset-Writer. Schreiboperationen bleiben separat
-  zu aktivieren. Vor einem Wechsel offene Vorgänge prüfen und dieselbe Ablage verwenden.
+| Eintrag | Bedeutung |
+| --- | --- |
+| `discovery` | Klassen und Status auflisten |
+| `schema` | Felder der Klasse anzeigen |
+| `read` | Inhalt lesen; bei Auswahlfeldern zusätzlich `list_choices` und `catalog` |
+| `identify` | zum [eindeutigen Finden](assets.md#ein-bestimmtes-asset-sicher-finden) verwenden |
+| `write` | schreiben; bei Auswahlfeldern zusätzlich `item_ids` |
 
-Lokal mit dem installierten Core ausführen:
+Die Zahlen und Pfade sind Beispiele. Deine eigenen findest du [so](assets.md#felder-einer-klasse-ansehen).
+
+## Verwenden
+
+1. Datei außerhalb des Programmordners speichern und schützen: `chmod 600 cmdb-profile.json`
+2. **Desktop-Paket:** im Feld **Gemeinsames CMDB-Profil** auswählen und alle anderen Assetfelder auf den
+   Standard zurücksetzen. Claude mit ⌘Q neu starten.
+3. **Ohne Paket:** im [Startskript](native-installation.md#3-startskript)
+   `export KIX_CMDB_PROFILE=/voller/pfad/cmdb-profile.json` ergänzen und die Einträge `KIX_ASSET_…` und
+   `KIX_WRITE_ASSET_…` für Felder und Status aus den Dateien entfernen. Vor einer
+   [Freigabe](native-installation.md#freigeben) dieselbe Variable auch im Terminal setzen.
+
+Die Adresse im Profil muss zu deiner Verbindung passen. **Bei einem Fehler im Profil startet die Erweiterung
+nicht**, auch Lesen geht dann nicht: Feld leeren und neu starten. Die Schalter fürs Schreiben bleiben zusätzlich nötig.
+
+Ohne Paket prüfst du die Datei so:
 
 ```sh
-kix-cmdb check-profile /absoluter/pfad/cmdb-profile.json
+"$HOME/apps/kix-mcp-server/.venv/bin/kix-cmdb" check-profile /voller/pfad/cmdb-profile.json
 ```
-
-Exitcode 0 meldet ein gültiges Schema und die Zahl der Klassen. Fehler liefern Exitcode 2.
-Die Prüfung liest nur die lokale Datei. KIX-Rechte, Schema der Zielinstanz und
-tatsächliche Host-Integration werden separat geprüft.
-
-## Claude Desktop
-
-Im gemeinsamen Paket **Gemeinsames CMDB-Profil** wählen, die alten CMDB-Felder auf Standard
-lassen. Ein altes Betreiberprofil mit reinen Ticketregeln kann weiter ausgewählt werden.
-Ein altes Profil mit CMDB-Schreibregeln und das gemeinsame Profil dürfen nicht gleichzeitig
-die Asset-Policy bestimmen. Ticketregeln bleiben unabhängig. Die API-Adresse im Dialog muss zum Profil passen.
-Nach Änderung vollständig neu starten. Vorhandene Installationen können beim bisherigen
-Formular oder der bisherigen Betreiberprofildatei bleiben.
-
-## Native Einrichtung unter Linux und macOS
-
-Im bestehenden STDIO-Launcher die Prozessvariable `KIX_CMDB_PROFILE` auf den absoluten
-Dateipfad setzen. Für separate lokale Asset-Freigaben dieselbe Variable und wie bisher
-denselben Arbeitsordner nutzen. Legacy-`.env` und `.env.write` liefern weiterhin ihre
-jeweiligen Zugangsdaten und Opt-ins. Bei Profilwahl die bisherigen CMDB-Allowlist-Variablen
-weglassen. Der native Pfad gilt für die Standardkonfiguration mit diesen getrennten Dateien;
-private reine Dateirecherchekontexte führen weiterhin ihre eigene Leserpolicy.
-Ein Profil mit unpassender Zieladresse wird abgewiesen. Der Linux-STDIO-Pfad setzt keine
-Claude-Desktop-Installation voraus. [Native Anleitung](native-installation.md).

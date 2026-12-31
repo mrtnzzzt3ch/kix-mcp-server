@@ -2,7 +2,7 @@
 
 Entwurf vom 17.12.2026 (Abendlauf, Roadmap E). Erster kleiner Schritt; keine Linktypen-
 Auflösung, keine Schreibwege (F), keine Referenzattribute (D). Belege:
-[API-Analyse E1](../../kix-api-analysis.md#e1--assetasset-verknüpfungen-lesen-entwurf-17122026).
+[API-Analyse E1](../../development/kix-api-analysis.md#e1--assetasset-verknüpfungen-lesen-entwurf-17122026).
 
 ## Umfang
 

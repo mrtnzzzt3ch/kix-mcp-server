@@ -13,7 +13,7 @@ Scans, Dateienänderungen oder Asset-/Ticket-/FAQ-Vorschläge/-Schreiboperatione
 uv run --frozen kix-cmdb inspect docs/examples/cmdb-manifest.json
 ```
 
-Das [synthetische Beispiel](examples/cmdb-manifest.json) liefert 3 Facts, davon einen als
+Das [synthetische Beispiel](../examples/cmdb-manifest.json) liefert 3 Facts, davon einen als
 gesehen deklariert (G), eine Nutzerangabe (A), einen offenen Wert (O), keine Beziehungen.
 Zusätzlich werden Dateidigest, Quellenart und Erhebungsstatus ausgegeben.
 `review_required` bleibt **true**, `ready_for_write` bleibt **false**, auch bei vollständigem
@@ -21,7 +21,7 @@ Lauf und vollständig deklarierten Facts. G beweist nicht, dass die Aussage stim
 
 ## Vertrag
 
-Vollständige Grenzen: [Entwurf/Spec](superpowers/specs/2026-11-29-cmdb-intake-design.md).
+Vollständige Grenzen: [Entwurf/Spec](../superpowers/specs/2026-11-29-cmdb-intake-design.md).
 Alle Objektfelder sind strikt; unbekannte Schlüssel werden abgewiesen. Version muss Integer 1
 sein. Quellenarten audit/systemanalyse/kali nutzen denselben Vertrag, keine freie Parserwahl.
 source.reference ist ein bloßer Bezeichner, kein Auftrag zum Öffnen von Dateien/URLs.
@@ -66,5 +66,4 @@ ignorierten `.kix-cmdb-intake/` halten und nicht als echte Fixtures committen.
 KIX ist laut Nutzerentscheidung die maßgebliche CMDB. GitLab bleibt Nachweisablage,
 CI-YAML höchstens Export/Snapshot. 0.21 vergleicht explizit gebundene Assets und tatsächliche,
 lokal freigegebene Definitionspfade lesend. Automatische Identitätsauflösung, Schreibvorschau-
-Anbindung und Einzelfreigabe bleiben Folgeschritte. Aktuelle Auswertung und Grenzen:
-[cmdb-skill-integration.md](cmdb-skill-integration.md).
+Anbindung und Einzelfreigabe bleiben Folgeschritte. 

@@ -46,9 +46,9 @@ Fehlern nicht zusätzlich zu ändern. Die Aliasnamen sind keine fachliche Seed-A
 2. **Quellenneutralität:** generische Provenienz aus Importkette lösen; anwendungsspezifischen
    YAML-Adapter aus regulärer Distribution herauslösen. Vorher kompatiblen Ersatz für
    bestehende CLI-/Plananwender festlegen. Kein stilles Ignorieren alter Freigaben/Pending.
-3. **Funktionsmodule0.25 umgesetzt:** [explizite Auswahl](modules.md) registrierter Domänen und Schreibfunktionen;
+3. **Funktionsmodule0.25 umgesetzt:** [explizite Auswahl](../modules.md) registrierter Domänen und Schreibfunktionen;
    stabile Toolnamen und sichere Standardwerte. Toolausblendung ersetzt keine KIX-Rechte.
-4. **Recherchekontexte0.26 umgesetzt:** [private Prozessprofile](customer-contexts.md), zunächst
+4. **Recherchekontexte0.26 umgesetzt:** [private Prozessprofile](../customer-contexts.md), zunächst
    ohne Geschäftsschreibpfade; keine Übertragung alter Pending in andere Kontexte.
    Organisation, Kontaktmitgliedschaft und Assetzuordnung nicht gleichsetzen. Explizite
    Datenbeziehungen und negative Zugriffstests; keine generische Mandantentrennung behaupten.
@@ -56,7 +56,7 @@ Fehlern nicht zusätzlich zu ändern. Die Aliasnamen sind keine fachliche Seed-A
    STDIO-/CLI-Einrichtung auf beiden Plattformen dokumentieren und prüfen; Konfiguration
    und private Daten getrennt vom Installationsverzeichnis halten. Linux-Einstieg vor
    CMDB-Paketen A+B, Linux-Workbench separat. Details und Nachweisgrenzen in der
-   [aktuellen Roadmap](../ROADMAP.md). Plattform-/Update-/Secret-/STDIO-Prüfung nötig.
+   [aktuellen Roadmap](../../ROADMAP.md). Plattform-/Update-/Secret-/STDIO-Prüfung nötig.
 6. **Optional Remote:** Streamable HTTP mit eigenem Authentifizierungs-, Benutzer-/Profil-
    und Betreiberfreigabekonzept. Keine öffentliche Exposition oder globale Writeraktivierung
    durch Entwicklungsfreigabe. Der lokale Approval-CLI ist kein fertiger Remote-Freigabedienst.

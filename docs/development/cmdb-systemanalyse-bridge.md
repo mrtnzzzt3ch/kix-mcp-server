@@ -37,9 +37,9 @@ uv run --frozen kix-cmdb export-systemanalyse \
 uv run --frozen kix-cmdb inspect .kix-cmdb-intake/export.json
 ```
 
-Die [YAML](examples/systemanalyse-ci.yml), der [Review](examples/systemanalyse-review.json),
-der [erwartete Export](examples/systemanalyse-export.json) und die
-[Binding-Vorlage](examples/systemanalyse-binding.json) sind ausschließlich synthetisch.
+Die [YAML](../examples/systemanalyse-ci.yml), der [Review](../examples/systemanalyse-review.json),
+der [erwartete Export](../examples/systemanalyse-export.json) und die
+[Binding-Vorlage](../examples/systemanalyse-binding.json) sind ausschließlich synthetisch.
 Zahlen/Pfade/Hostnamen sind Beispiele, keine Produktkonstanten oder echte Pilotzuordnung.
 Die Binding-Vorlage mappt nur Modell/Betriebssystem; der zusätzliche FQDN-Fact bleibt
 bewusst ungemappt und wird im Vergleich nur gezählt.
@@ -66,7 +66,7 @@ Review- und Exportdigest werden separat in der öffentlichen Summary ausgegeben.
 **Beziehungen sind zurückgestellt:** Der Export meldet deferred_relation_count, setzt aber
 manifest.relations=[] und importiert weder Kanten noch ihre weiteren Attribute. Das ist
 keine Aussage, dass das System keine Beziehungen besitzt. Der originale Nachweis bleibt
-unverändert in GitLab. Alle Parser-/Metadatenlimits: [Spec](superpowers/specs/2026-11-29-systemanalyse-reconcile-design.md).
+unverändert in GitLab. Alle Parser-/Metadatenlimits: [Spec](../superpowers/specs/2026-11-29-systemanalyse-reconcile-design.md).
 
 ## Explizites Binding und reale Feldfreigabe
 
