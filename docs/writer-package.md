@@ -212,11 +212,13 @@ löschen. Die gemeinsame Fehlermeldung für HTTP 401/403 verrät nicht, an welch
 der Fehler entstand. Eine erfolgreiche Vorbereitung beweist keine Artikel-Anlagerechte.
 Für bestehende Tickets kann zusätzlich UPDATE auf dem konkreten Ticket erforderlich sein.
 
-Ab Writer **0.29.0** bietet der lokale Helfer **3 – Ausstehende Notiz abschließen**:
+Der lokale Helfer bietet dafür **3 – Ungeklärten Vorgang abschließen** (seit 0.29.0, bis 0.40
+„Ausstehende Notiz abschließen“):
 
 1. Zuerst unabhängig mit ausreichenden KIX-Rechten alle Artikel des richtigen Tickets prüfen.
    Bei unvollständiger Sicht, passender Notiz oder widersprüchlichem Befund nicht abschließen.
-2. Im Helfer Aktion `3` und die alte Plan-ID eingeben. Vollständigen Vorschlag und SHA-256 prüfen.
+2. Im Helfer Aktion `3` wählen. Er findet ungeklärte Vorgänge selbst; bei mehreren die Nummer
+   eingeben. Vollständigen Vorschlag und SHA-256 prüfen.
 3. Den konkreten Prüfbefund angeben: welches Ticket, welche Sicht, wann geprüft und was fehlt.
    Keine Passwörter oder unnötigen personenbezogenen Daten eintragen.
 4. Nur bei belegtem Nichtanlegen mit `ja` bestätigen. Der Helfer arbeitet offline; er dokumentiert
@@ -237,3 +239,18 @@ Die alte Freigabe wird niemals auf einen neuen Plan übertragen.
 Kontext und Profilauswahl beibehalten. `kix_writer_info` muss 0.29.0 melden. Danach den von
 dieser Diagnose genannten Helfer neu öffnen; bereits offene alte Terminalfenster schließen.
 Das Update erhält die gemeinsame private Ablage und erweitert keine KIX-Rechte.
+
+## Wenn eine Asset-Anlage abgelehnt wurde
+
+Lehnt KIX eine Anlage ab, gilt ihr Ausgang lokal als ungeklärt. Solange sperrt sie alle weiteren
+Anlagen **derselben Klasse**. Häufige Ursache ist ein fehlendes Recht des Schreibkontos auf diese
+Klasse (`Base::Asset`, CREATE).
+
+1. In KIX mit Leserecht auf die Klasse prüfen, dass das Asset nicht existiert.
+2. Im Helfer Aktion `3` wählen, Vorschlag prüfen, Befund eintragen und mit `ja` bestätigen.
+3. Danach einen neuen Vorschlag erstellen. Der alte wird nie wieder ausgeführt.
+
+Der Befund steht im Journal. Die alte Sperrdatei wird umbenannt und bleibt als Nachweis erhalten.
+Das Profil darf seit dem Vorschlag nicht geändert worden sein; sonst passt die Bindung nicht.
+Asset-Änderungen, Verknüpfungen und Anlagen mit bekannter Asset-ID bleiben gesperrt: Dort kann KIX
+bereits etwas geschrieben haben. **Falsch bestätigt droht ein doppeltes Asset.**

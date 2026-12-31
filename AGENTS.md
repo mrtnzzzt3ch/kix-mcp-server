@@ -577,6 +577,16 @@ in Empfehlung bzw. Schlussfolgerung einbeziehen.
 - Vorschlag und alte Freigabe erhalten; Abschluss mit Befund, Zeit und Digest im Journal.
   Geschlossene Pläne nie freigeben/ausführen; andere Operationen/Artikel-ID bleiben gesperrt.
 
+## Lokaler Abschluss abgelehnter Asset-Anlagen (unveröffentlicht)
+
+- Betreiberentscheidung vom 30.12.2026: gleiche Regeln wie der Notizabschluss 0.29, zusätzlich
+  für gebundene ausstehende `create_asset`-Pläne ohne Asset-ID. Asset-Änderungen, Verknüpfungen
+  und Pläne mit Asset-ID bleiben gesperrt.
+- Unter Plan- und Klassensperre erneut prüfen; nur die Sperrdatei dieses Plans (Plan-ID und
+  SHA-256) freigeben. Sie wird umbenannt und bleibt als Nachweis erhalten, nie gelöscht.
+- Der Helfer findet ungeklärte Notizen und Anlagen offline selbst; Befund und ausdrückliches ja
+  bleiben Pflicht. Keine KIX-Abfrage, kein MCP-/HTTP-Abschluss, keine Wiederholung.
+
 
 ## Gemeinsamer Paketdialog 0.30
 

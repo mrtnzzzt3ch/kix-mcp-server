@@ -112,7 +112,7 @@ Grenzen machen alte Vorschläge wie bisher unbrauchbar. Ein neues Profil ist kei
 ## Freigabe und Fehlerklärung
 
 Der Helfer für Dialogprofile bietet nur **2 – Vorschlag prüfen/freigeben** (auch per
-Enter) und **3 – Ausstehende Notiz abschließen**. Einrichtung erfolgt ausschließlich im
+Enter) und **3 – Ungeklärten Vorgang abschließen**. Einrichtung erfolgt ausschließlich im
 Paketdialog; eine versehentliche **1** erzeugt nur einen Hinweis und eine neue Abfrage.
 Offene Vorschläge werden automatisch gefunden (siehe
 [Writer-Paket, Abschnitt 6](writer-package.md#6-selbst-prüfen-und-freigeben)).
@@ -122,6 +122,7 @@ separates Thema. Kein Approval über MCP und keine automatische Geschäftsänder
 Vollständigen Vorschlag unabhängig prüfen, genau diesen freigeben und erst dann ausführen.
 Frist, Hash-/Zielbindung, Rückprüfung und Pending-Sperren bleiben unverändert. Details und
 Grenzen des [lokalen Notizabschlusses](writer-package.md#wenn-die-notizanlage-fehlgeschlagen-ist)
+und des [Abschlusses abgelehnter Asset-Anlagen](writer-package.md#wenn-eine-asset-anlage-abgelehnt-wurde)
 gelten weiterhin. Das Aktualisieren oder Deaktivieren einer Erweiterung klärt keinen offenen Vorgang.
 
 **Passwörter:** Claude übernimmt die sensiblen Felder und übergibt sie an den lokalen Prozess.

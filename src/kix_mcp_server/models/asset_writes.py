@@ -11,6 +11,7 @@ from kix_mcp_server.models.base import StrictModel
 from kix_mcp_server.models.legacy_provenance import AssetIntakeProvenance
 from kix_mcp_server.models.local_binding import LocalPlanBinding
 from kix_mcp_server.models.provenance import ChangeProvenance
+from kix_mcp_server.models.write_plans import NoteResolution
 
 
 class AssetVersionPayload(StrictModel):
@@ -105,7 +106,8 @@ class AssetReceipt(StrictModel):
 
 class StoredAssetPlan(StrictModel):
     proposal: AssetProposal
-    status: Literal["planned", "pending", "confirmed"] = "planned"
+    status: Literal["planned", "pending", "confirmed", "closed_not_written"] = "planned"
     asset_id: int | None = Field(default=None, gt=0)
     receipt: AssetReceipt | None = None
     receipt_hash: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    resolution: NoteResolution | None = Field(default=None, exclude_if=lambda value: value is None)

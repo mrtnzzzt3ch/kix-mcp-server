@@ -455,6 +455,20 @@ Ziel-Liste für Prioritäten.
   Benachrichtigungen. Objektkennungen werden wie in den übrigen Einträgen nicht aufgeführt.
 
 
+## Abgelehnte Asset-Anlage im Helfer abgeschlossen (30.12.2026, unveröffentlicht)
+
+Testsystem wie oben, macOS mit einem lokalen Testpaket 0.40.5 aus diesem Stand und dem Stand der
+Asset-Verweise. Ausgangslage: eine wegen fehlender Klassenrechte abgelehnte Anlage in der Klasse
+Building, lokal `pending` ohne Asset-ID, Klasse gesperrt.
+
+- Vor dem Abschluss mit Leserecht auf alle Klassen geprüft: Klasse Building leer.
+- Aktion 3 im Helfer fand den Vorgang ohne Eingabe einer Plan-ID, obwohl seine Frist abgelaufen
+  war. Nach Befund und `ja`: Plan `closed_not_written`, Sperrdatei umbenannt und erhalten.
+- Danach in derselben Klasse neu vorbereitet, im Helfer freigegeben, angelegt und zurückgelesen;
+  `replayed false`. Es entstand genau ein Asset dieses Namens.
+- Nicht live geprüft: mehrere ungeklärte Vorgänge, Notiz und Asset gemischt, Abschluss nach
+  Profiländerung, unterbrochener Abschluss (nur synthetisch).
+
 ## Bestandsübernahme Teil 1 und Sammelfreigabe live (25.12.2026, unveröffentlicht)
 
 Testsystem wie oben, Claude Desktop unter macOS mit Testpaket 0.40.3 vom Stand auf main,
